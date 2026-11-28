@@ -135,6 +135,8 @@ export const Navbar: FC = () => {
   }, [isOpen]);
 
   const isActiveRoute = (href: string) => {
+    // '#' marks a dropdown-only parent (e.g. Projects) with no page of its own
+    if (href === '#') return false;
     const path = location.pathname.replace(/\/$/, '');
     const target = href.split(/[?#]/)[0].replace(/\/$/, '');
     if (target === '') return path === '';
@@ -156,10 +158,10 @@ export const Navbar: FC = () => {
               className='size-[13px] shrink-0 md:size-3.5'
               aria-hidden='true'
             />
-            <span className='truncate md:hidden'>
+            <span className='truncate xl:hidden'>
               Volunteer-run, not an official site
             </span>
-            <span className='hidden md:inline'>
+            <span className='hidden xl:inline'>
               {config.portal.name} is a volunteer-run community portal, not an
               official government website.
             </span>
@@ -212,13 +214,13 @@ export const Navbar: FC = () => {
           </Link>
 
           {/* Desktop nav */}
-          <ul className='hidden items-center gap-1 lg:flex'>
+          <ul className='hidden items-center xl:flex'>
             {mainNavigation.map(item => {
               const active = isActiveRoute(item.href);
               const hasChildren = !!item.children?.length;
               const open = openDropdown === item.label;
               const itemClass = cn(
-                'flex items-center gap-1 rounded-lg px-3 py-2 text-[15px] font-medium whitespace-nowrap transition-colors',
+                'flex items-center gap-1 rounded-lg px-2.5 py-2 text-[15px] font-medium whitespace-nowrap transition-colors',
                 active
                   ? 'bg-ba-blue-weak text-ba-blue'
                   : 'text-ba-text hover:bg-ba-surface'
@@ -323,7 +325,7 @@ export const Navbar: FC = () => {
               }}
               aria-label={isOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isOpen}
-              className='flex size-11 items-center justify-center rounded-xl border border-ba-line text-ba-ink transition-colors hover:bg-ba-surface lg:hidden'
+              className='flex size-11 items-center justify-center rounded-xl border border-ba-line text-ba-ink transition-colors hover:bg-ba-surface xl:hidden'
             >
               {isOpen ? (
                 <XIcon className='size-5' />
@@ -337,7 +339,7 @@ export const Navbar: FC = () => {
         {/* 3. PHONE MENU */}
         {isOpen && (
           <div
-            className='fixed inset-x-0 bottom-0 z-40 overflow-y-auto border-t border-ba-line bg-white lg:hidden'
+            className='fixed inset-x-0 bottom-0 z-40 overflow-y-auto border-t border-ba-line bg-white xl:hidden'
             style={{ top: menuTop }}
           >
             <div className='ba-container flex flex-col gap-1 pt-3 pb-10'>
