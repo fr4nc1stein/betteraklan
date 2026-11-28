@@ -1,20 +1,9 @@
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 
-import { SidebarLayout } from '@/components/layout/SidebarLayout';
-
-import AirportsSidebar from './components/AirportsSidebar';
-
+/**
+ * Airports live under Tourism › Getting here, so the Tourism layout already
+ * provides the section tabs. This layout just renders the child route.
+ */
 export default function AirportsPageLayout() {
-  const location = useLocation();
-  const isDeepPage = location.pathname !== '/airports';
-
-  return (
-    <SidebarLayout
-      sidebar={<AirportsSidebar />}
-      collapsible={true}
-      defaultCollapsed={isDeepPage}
-    >
-      <Outlet />
-    </SidebarLayout>
-  );
+  return <Outlet />;
 }

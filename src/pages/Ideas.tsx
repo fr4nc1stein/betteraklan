@@ -2,7 +2,6 @@ import { FC, ReactNode, useState } from 'react';
 
 import { useNavigate } from 'react-router-dom';
 
-import { Button } from '@bettergov/kapwa/button';
 import {
   GithubIcon,
   LightbulbIcon,
@@ -14,7 +13,7 @@ import {
 
 import { config } from '@/lib/lguConfig';
 import { SEO } from '@/components/layout/SEO';
-import { Card, CardContent } from '../components/ui/Card';
+import { PageHead, buttonPrimary, buttonSecondary } from '@/components/site';
 
 interface ProjectIdea {
   id: string;
@@ -81,26 +80,26 @@ const initialProjectIdeas: ProjectIdea[] = [
 const getPriorityColor = (priority: string) => {
   switch (priority) {
     case 'high':
-      return 'bg-kapwa-bg-danger-weak text-kapwa-text-danger';
+      return 'bg-ba-red-weak text-ba-red';
     case 'medium':
-      return 'bg-kapwa-bg-warning-weak text-kapwa-text-warning';
+      return 'bg-ba-warm text-ba-rust';
     case 'low':
-      return 'bg-kapwa-bg-success-weak text-kapwa-text-success';
+      return 'bg-ba-surface text-ba-green';
     default:
-      return 'bg-kapwa-bg-surface-raised text-kapwa-text-strong';
+      return 'bg-ba-surface text-ba-ink';
   }
 };
 
 const getComplexityColor = (complexity: string) => {
   switch (complexity) {
     case 'simple':
-      return 'bg-kapwa-bg-info-weak text-kapwa-text-info';
+      return 'bg-ba-blue-weak text-ba-blue';
     case 'moderate':
-      return 'bg-kapwa-bg-accent-purple-weak text-kapwa-text-accent-purple';
+      return 'bg-ba-surface text-ba-body';
     case 'complex':
-      return 'bg-kapwa-bg-accent-orange-weak text-kapwa-text-accent-orange';
+      return 'bg-ba-warm text-ba-rust';
     default:
-      return 'bg-kapwa-bg-surface-raised text-kapwa-text-strong';
+      return 'bg-ba-surface text-ba-ink';
   }
 };
 
@@ -118,7 +117,7 @@ const Ideas: FC = () => {
     window.open(githubUrl, '_blank');
   };
   return (
-    <div className='bg-kapwa-bg-surface-raised min-h-screen'>
+    <main className='grow bg-white'>
       <SEO
         title='Project Ideas'
         description='Explore innovative project ideas to improve government transparency, accountability, and citizen engagement.'
@@ -129,93 +128,72 @@ const Ideas: FC = () => {
           'innovation',
         ]}
       />
+      <PageHead
+        breadcrumbs={[{ label: 'Ideas' }]}
+        title='Project Ideas'
+        description='Civic tech concepts that bring citizens and government closer through better design.'
+      />
 
-      <div className='container mx-auto px-4 py-8 md:py-12'>
-        {/* Header */}
-        <header className='mb-8 text-center md:mb-12'>
-          <div className='mb-4 flex items-center justify-center'>
-            <div className='bg-kapwa-bg-surface text-kapwa-text-brand mr-4 rounded-full p-3'>
-              <LightbulbIcon className='h-8 w-8' />
-            </div>
-            <h1 className='text-kapwa-text-strong kapwa-heading-xl font-extrabold'>
-              Project Ideas
-            </h1>
-          </div>
-          <p className='text-kapwa-text-support mx-auto max-w-3xl text-sm md:text-lg'>
-            Innovative concepts to enhance government transparency,
-            accountability, and citizen engagement. These ideas aim to bridge
-            the gap between citizens and government through technology and
-            better design.
-          </p>
-        </header>
-
+      <div className='ba-container pb-16'>
         {/* Stats */}
         <div className='mb-8 grid grid-cols-2 gap-4 md:mb-12 md:grid-cols-5'>
-          <div className='bg-kapwa-bg-surface rounded-lg p-4 text-center shadow-xs'>
-            <div className='text-kapwa-text-brand text-2xl font-bold'>
+          <div className='rounded-2xl bg-ba-surface p-4 text-center'>
+            <div className='text-ba-blue text-2xl font-bold'>
               {projectIdeas.length}
             </div>
-            <div className='text-kapwa-text-on-disabled text-sm'>
-              Total Ideas
-            </div>
+            <div className='text-ba-muted text-sm'>Total Ideas</div>
           </div>
-          <div className='bg-kapwa-bg-surface rounded-lg p-4 text-center shadow-xs'>
-            <div className='text-kapwa-text-danger text-2xl font-bold'>
+          <div className='rounded-2xl bg-ba-surface p-4 text-center'>
+            <div className='text-ba-red text-2xl font-bold'>
               {projectIdeas.filter(idea => idea.priority === 'high').length}
             </div>
-            <div className='text-kapwa-text-on-disabled text-sm'>
-              High Priority
-            </div>
+            <div className='text-ba-muted text-sm'>High Priority</div>
           </div>
-          <div className='bg-kapwa-bg-surface rounded-lg p-4 text-center shadow-xs'>
-            <div className='text-kapwa-text-info text-2xl font-bold'>
+          <div className='rounded-2xl bg-ba-surface p-4 text-center'>
+            <div className='text-ba-blue text-2xl font-bold'>
               {new Set(projectIdeas.map(idea => idea.category)).size}
             </div>
-            <div className='text-kapwa-text-on-disabled text-sm'>
-              Categories
-            </div>
+            <div className='text-ba-muted text-sm'>Categories</div>
           </div>
-          <div className='bg-kapwa-bg-surface rounded-lg p-4 text-center shadow-xs'>
-            <div className='text-kapwa-text-success text-2xl font-bold'>
+          <div className='rounded-2xl bg-ba-surface p-4 text-center'>
+            <div className='text-ba-green text-2xl font-bold'>
               {projectIdeas.filter(idea => idea.complexity === 'simple').length}
             </div>
-            <div className='text-kapwa-text-on-disabled text-sm'>
-              Simple Projects
-            </div>
+            <div className='text-ba-muted text-sm'>Simple Projects</div>
           </div>
-          <div className='bg-kapwa-bg-surface rounded-lg p-4 text-center shadow-xs'>
-            <div className='text-kapwa-text-accent-purple text-2xl font-bold'>
+          <div className='rounded-2xl bg-ba-surface p-4 text-center'>
+            <div className='text-ba-ink text-2xl font-bold'>
               {projectIdeas.reduce((sum, idea) => sum + idea.upvotes, 0)}
             </div>
-            <div className='text-kapwa-text-on-disabled text-sm'>
-              Total Votes
-            </div>
+            <div className='text-ba-muted text-sm'>Total Votes</div>
           </div>
         </div>
 
         {/* Submit New Idea Button */}
         <div className='mb-8 flex justify-center'>
           <div className='flex flex-col gap-3 sm:flex-row'>
-            <Button
+            <button
+              type='button'
               onClick={handleSubmitIdea}
-              variant='primary'
-              leftIcon={<GithubIcon className='h-5 w-5' />}
+              className={buttonPrimary}
             >
+              <GithubIcon className='h-5 w-5' />
               Submit Idea
-            </Button>
-            <Button
+            </button>
+            <button
+              type='button'
               onClick={handleSubmitPR}
-              variant='outline'
-              leftIcon={<PlusIcon className='h-5 w-5' />}
+              className={buttonSecondary}
             >
+              <PlusIcon className='h-5 w-5' />
               Contribute a Pull Request
-            </Button>
+            </button>
           </div>
         </div>
 
         {/* Project Ideas List */}
-        <main>
-          <h2 className='text-kapwa-text-strong mb-6 text-2xl font-bold'>
+        <div>
+          <h2 className='mb-6 text-2xl font-extrabold text-ba-ink'>
             All Project Ideas
           </h2>
           <div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
@@ -224,29 +202,28 @@ const Ideas: FC = () => {
                 (a, b) => b.upvotes - b.downvotes - (a.upvotes - a.downvotes)
               )
               .map(idea => (
-                <Card
+                <div
                   key={idea.id}
-                  hoverable
-                  className='bg-kapwa-bg-surface h-full'
+                  className='h-full rounded-2xl border border-ba-line bg-white p-6'
                 >
-                  <CardContent className='p-6'>
+                  <div>
                     <div className='mb-4 flex items-start justify-between'>
                       <div className='flex flex-1 items-center'>
-                        <div className='bg-kapwa-bg-surface text-kapwa-text-brand mr-3 rounded-lg p-2'>
+                        <div className='mr-3 rounded-xl bg-ba-blue-weak p-2 text-ba-blue'>
                           {idea.icon}
                         </div>
                         <div className='flex-1'>
-                          <h3 className='text-kapwa-text-strong mb-1 text-xl font-semibold'>
+                          <h3 className='mb-1 text-xl font-extrabold text-ba-ink'>
                             {idea.title}
                           </h3>
-                          <span className='bg-kapwa-bg-hover text-kapwa-text-support inline-block rounded-sm px-2 py-1 text-xs font-medium'>
+                          <span className='bg-ba-surface text-ba-body inline-block rounded-full px-2 py-1 text-xs font-medium'>
                             {idea.category}
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    <p className='text-kapwa-text-support mb-4 leading-relaxed'>
+                    <p className='text-ba-body mb-4 leading-relaxed'>
                       {idea.description}
                     </p>
 
@@ -270,41 +247,42 @@ const Ideas: FC = () => {
                         Complexity
                       </span>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               ))}
           </div>
-        </main>
+        </div>
 
         {/* Call to Action */}
-        <section className='bg-kapwa-bg-surface mt-12 rounded-lg p-8 text-center shadow-xs'>
-          <h2 className='text-kapwa-text-strong mb-4 text-2xl font-bold'>
+        <section className='mt-12 rounded-2xl bg-ba-surface p-8 text-center'>
+          <h2 className='mb-4 text-2xl font-extrabold text-ba-ink'>
             Have an Idea?
           </h2>
-          <p className='text-kapwa-text-support mx-auto mb-6 max-w-2xl'>
+          <p className='text-ba-body mx-auto mb-6 max-w-2xl'>
             We&apos;re always looking for innovative ways to improve government
             services and citizen engagement. Submit your ideas via GitHub or
             learn more about our mission.
           </p>
           <div className='flex flex-col justify-center gap-4 sm:flex-row'>
-            <Button
+            <button
+              type='button'
               onClick={handleSubmitIdea}
-              variant='primary'
-              leftIcon={<GithubIcon className='h-5 w-5' />}
+              className={buttonPrimary}
             >
+              <GithubIcon className='h-5 w-5' />
               Submit via GitHub
-            </Button>
-            <Button
+            </button>
+            <button
+              type='button'
               onClick={() => navigate('/about')}
-              variant='outline'
-              size='default'
+              className={buttonSecondary}
             >
               Learn More About Us
-            </Button>
+            </button>
           </div>
         </section>
       </div>
-    </div>
+    </main>
   );
 };
 

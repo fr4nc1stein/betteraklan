@@ -1,43 +1,83 @@
 import { useMemo, useState } from 'react';
 
-import { Link } from 'react-router-dom';
+import { BookOpenIcon, UsersIcon } from 'lucide-react';
 
-import { BookOpenIcon, ChevronLeft, User2, UsersIcon } from 'lucide-react';
+import { ArrowLink, PageHead } from '@/components/site';
 
-import { PageHero } from '@/components/layout/PageLayouts';
-import { Card, CardContent } from '@/components/ui/Card';
-import { EmptyState } from '@/components/ui/EmptyState';
-import SearchInput from '@/components/ui/SearchInput';
+import { lguLabels } from '@/lib/lguLabels';
 
-import { toTitleCase } from '@/lib/stringUtils';
+import {
+  Avatar,
+  HelpWanted,
+  SearchField,
+  SourceLine,
+  SuggestLink,
+} from '../components/DirectoryUI';
+import {
+  Committee,
+  formatPersonName,
+  provincialBoard,
+  withHonorific,
+} from '../lib/directory';
 
-import legislativeData from '@/data/directory/legislative.json';
-
-interface CommitteeMember {
-  name: string;
-  role?: string;
-}
-
-interface Committee {
-  committee: string;
-  chairperson: string;
-  members?: CommitteeMember[];
-}
+const CommitteeCard = ({ committee }: { committee: Committee }) => {
+  const chair = committee.chairperson
+    ? withHonorific(committee.chairperson)
+    : undefined;
+  return (
+    <article className='flex flex-col rounded-[18px] border border-ba-line bg-white px-5 py-2'>
+      <div className='flex items-start gap-3 py-3'>
+        <span
+          className='flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-ba-blue-weak text-ba-blue'
+          aria-hidden='true'
+        >
+          <BookOpenIcon className='size-4' />
+        </span>
+        <h2 className='text-base leading-snug font-bold text-ba-ink'>
+          {formatPersonName(committee.committee)}
+        </h2>
+      </div>
+      <ul>
+        {chair && (
+          <li className='flex items-center gap-3 border-t border-ba-line py-2.5'>
+            <Avatar name={chair} index={2} />
+            <div className='flex min-w-0 flex-col gap-px'>
+              <p className='text-[15px] font-semibold text-ba-ink'>{chair}</p>
+              <p className='text-[13px] text-ba-muted'>Chairperson</p>
+            </div>
+          </li>
+        )}
+        {committee.members?.map((m, i) => {
+          const name = withHonorific(m.name);
+          return (
+            <li
+              key={`${m.name}-${i}`}
+              className='flex items-center gap-3 border-t border-ba-line py-2.5'
+            >
+              <Avatar name={name} index={i + 3} />
+              <div className='flex min-w-0 flex-col gap-px'>
+                <p className='text-[15px] font-semibold text-ba-ink'>{name}</p>
+                <p className='text-[13px] text-ba-muted'>
+                  {m.role ?? 'Member'}
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </article>
+  );
+};
 
 export default function MunicipalCommitteesPage() {
-  const [searchTerm, setSearchTerm] = useState('');
-
-  const sbData = legislativeData.find(
-    item => item.slug === '12th-sangguniang-bayan'
-  );
-
+  const [query, setQuery] = useState('');
   const committees = useMemo(
-    () => (sbData?.permanent_committees ?? []) as Committee[],
-    [sbData]
+    () => provincialBoard?.permanent_committees ?? [],
+    []
   );
 
-  const filteredCommittees = useMemo(() => {
-    const q = searchTerm.toLowerCase();
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
     if (!q) return committees;
     return committees.filter(
       c =>
@@ -45,127 +85,75 @@ export default function MunicipalCommitteesPage() {
         c.chairperson?.toLowerCase().includes(q) ||
         c.members?.some(m => m.name.toLowerCase().includes(q))
     );
-  }, [committees, searchTerm]);
+  }, [committees, query]);
 
   return (
     <>
-      <PageHero
-        title='Standing Committees'
-        description={`Active committees of the ${sbData?.chamber ?? 'Sangguniang Panlalawigan'}.`}
-        breadcrumb={[
+      <PageHead
+        breadcrumbs={[
           { label: 'Government', href: '/government' },
-          { label: 'Elected Officials', href: '/government/elected-officials' },
           {
-            label: 'Committees',
-            href: '/government/elected-officials/committees',
+            label: 'Elected officials',
+            href: '/government/elected-officials',
           },
+          { label: 'Standing committees' },
         ]}
-        heroActions={
-          <SearchInput
-            value={searchTerm}
-            onChangeValue={setSearchTerm}
-            placeholder='Search committees...'
-            className='md:w-72'
+        title='Standing committees'
+        description={`Committees of the Provincial Board (${lguLabels.body}): who chairs each one and who sits on it.`}
+      >
+        {committees.length > 0 && (
+          <SearchField
+            value={query}
+            onChange={setQuery}
+            label='Search committees'
+            placeholder='Search a committee or a board member'
+            className='w-full md:max-w-[560px]'
           />
-        }
-      />
+        )}
+      </PageHead>
 
-      {/* Back link */}
-      <div className='flex items-center gap-1.5'>
-        <Link
-          to='/government/elected-officials'
-          className='text-kapwa-text-brand hover:text-kapwa-text-brand-bold flex items-center gap-1 text-[11px] font-bold tracking-widest uppercase transition-colors'
-        >
-          <ChevronLeft className='h-3.5 w-3.5' />
-          All Officials
-        </Link>
+      <div className='ba-container flex flex-col gap-6 pt-2 pb-14 md:pb-16'>
+        {committees.length === 0 ? (
+          <HelpWanted
+            icon={UsersIcon}
+            title='Standing committees aren’t listed yet'
+            text='Know who chairs which committee? Help us add them.'
+            action='Add committee info'
+            issueTitle={`Add ${lguLabels.body} standing committees`}
+          />
+        ) : (
+          <>
+            <p className='text-sm text-ba-muted' aria-live='polite'>
+              {filtered.length === committees.length
+                ? `${committees.length} committees`
+                : `${filtered.length} of ${committees.length} committees match “${query.trim()}”`}
+            </p>
+            {filtered.length > 0 ? (
+              <div className='grid items-start gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3'>
+                {filtered.map(c => (
+                  <CommitteeCard key={c.committee} committee={c} />
+                ))}
+              </div>
+            ) : (
+              <p className='rounded-[18px] bg-ba-surface px-5 py-8 text-center text-[15px] text-ba-muted'>
+                No committee matches “{query.trim()}”.
+              </p>
+            )}
+          </>
+        )}
+
+        <ArrowLink to='/government/elected-officials'>
+          All elected officials
+        </ArrowLink>
+
+        <SourceLine>
+          Source: BetterAklan directory of the {lguLabels.body}. Spot an error?{' '}
+          <SuggestLink title='Update to standing committees'>
+            Tell us
+          </SuggestLink>
+          .
+        </SourceLine>
       </div>
-
-      {filteredCommittees.length === 0 ? (
-        <EmptyState
-          icon={BookOpenIcon}
-          title='No Committees Found'
-          message={`We couldn't find any committees matching "${searchTerm}".`}
-        />
-      ) : (
-        <div className='grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3'>
-          {filteredCommittees.map((committee, index) => (
-            <Card
-              key={index}
-              hover
-              className='border-kapwa-border-weak flex h-full flex-col shadow-xs'
-            >
-              <CardContent className='flex h-full flex-col space-y-4 p-4'>
-                {/* Top Row: Icon & Title */}
-                <div className='flex items-start gap-3'>
-                  <div className='bg-kapwa-bg-accent-orange-weak text-kapwa-text-accent-orange border-kapwa-border-weak shrink-0 rounded-lg border p-2 shadow-sm'>
-                    <BookOpenIcon className='h-5 w-5' />
-                  </div>
-                  <div className='min-w-0 flex-1'>
-                    <h3 className='text-kapwa-text-strong text-base font-bold leading-tight'>
-                      {toTitleCase(committee.committee)}
-                    </h3>
-                    <p className='text-kapwa-text-disabled mt-0.5 text-[10px] font-bold tracking-widest uppercase'>
-                      Standing Committee
-                    </p>
-                  </div>
-                </div>
-
-                {/* Chairperson Highlight Box */}
-                <div className='border-kapwa-border-weak bg-kapwa-bg-surface-raised/50 flex items-center gap-2 rounded-xl border px-3 py-2.5'>
-                  <div className='border-kapwa-border-weak bg-kapwa-bg-surface text-kapwa-text-disabled shrink-0 rounded-full border p-1 shadow-sm'>
-                    <User2 className='h-3.5 w-3.5' />
-                  </div>
-                  <div className='min-w-0'>
-                    <p className='text-kapwa-text-disabled mb-0.5 text-[9px] font-bold tracking-tighter uppercase'>
-                      Chairperson
-                    </p>
-                    <p className='text-kapwa-text-strong truncate text-xs font-bold leading-tight'>
-                      {toTitleCase(committee.chairperson)}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Member List */}
-                {committee.members && committee.members.length > 0 && (
-                  <div className='border-kapwa-border-weak border-t pt-2'>
-                    <div className='mb-2.5 flex items-center gap-1.5'>
-                      <UsersIcon className='text-kapwa-text-accent-orange h-3 w-3' />
-                      <p className='text-kapwa-text-disabled text-[9px] font-bold tracking-widest uppercase'>
-                        Members ({committee.members.length})
-                      </p>
-                    </div>
-                    <div className='space-y-1.5'>
-                      {committee.members.map((member, i) => (
-                        <div
-                          key={i}
-                          className='flex items-center justify-between gap-2'
-                        >
-                          <p className='text-kapwa-text-support truncate text-[11px] font-medium'>
-                            {toTitleCase(member.name)}
-                          </p>
-                          {member.role && (
-                            <span className='text-kapwa-text-disabled bg-kapwa-bg-surface-raised shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase'>
-                              {member.role}
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
-
-      {/* Summary footer */}
-      {filteredCommittees.length > 0 && (
-        <p className='text-kapwa-text-disabled text-center text-xs'>
-          Showing {filteredCommittees.length} of {committees.length} committees
-        </p>
-      )}
     </>
   );
 }

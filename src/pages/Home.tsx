@@ -1,58 +1,50 @@
 import { FC } from 'react';
 
-// import InfoWidgets from '../components/home/InfoWidgets';
-// import PromotionBanner from '../components/home/PromotionBanner';
-// import JoinUsBanner from '../components/home/JoinUsBanner';
-import FlightsTeaserSection from '@/components/home/FlightsTeaserSection';
-import GovernmentSection from '@/components/home/GovernmentSection';
-import Hero from '@/components/home/Hero';
-// import NewsSection from '@/components/home/NewsSection';
-// import JoinUsStrip from '../components/home/JoinUsStrip';
-import ServicesSection from '@/components/home/ServicesSection';
-import TimelineSection from '@/components/home/TimelineSection';
-import WeatherMapSection from '@/components/home/WeatherMapSection';
+import {
+  GetInvolved,
+  HistoryCulture,
+  HomeHero,
+  Leaders,
+  OpenGovernment,
+  ServicesOverview,
+  TodayStrip,
+  VisitAklan,
+  YourTown,
+  homePhotos,
+} from '@/components/home';
+import { PhotoCredits } from '@/components/site';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 
 import { config } from '@/lib/lguConfig';
 
-const Home: FC = () => {
-  return (
-    <main className='grow'>
-      {/* Documented animation pattern: animate-in fade-in */}
-      <div className='animate-in fade-in duration-700'>
-        <ErrorBoundary name='Hero'>
-          <Hero />
-        </ErrorBoundary>
+/**
+ * Home page v2 (Figma 71:4547 desktop, 73:4835 phone): search first, then
+ * today's info, services, your town, Visit Aklan, open government, leaders,
+ * history and the volunteer call-out. One responsive page; the phone layout
+ * is the same page below 768px.
+ */
+const Home: FC = () => (
+  <main className='grow bg-white'>
+    <HomeHero />
 
-        {/* Using space-y-16 for consistent section spacing per design system */}
-        <div className='space-y-16 py-12'>
-          <ErrorBoundary name='Services'>
-            <ServicesSection />
-          </ErrorBoundary>
+    <ErrorBoundary name='Today in Aklan'>
+      <TodayStrip />
+    </ErrorBoundary>
 
-          <ErrorBoundary name='Timeline'>
-            <TimelineSection />
-          </ErrorBoundary>
+    <ServicesOverview />
+    <YourTown />
 
-          <ErrorBoundary name='WeatherMap'>
-            <WeatherMapSection />
-          </ErrorBoundary>
+    {config.features.tourism && <VisitAklan />}
 
-          {config.features.airports && (
-            <ErrorBoundary name='FlightsTeaser'>
-              <FlightsTeaserSection />
-            </ErrorBoundary>
-          )}
+    <OpenGovernment />
+    <Leaders />
+    <HistoryCulture />
+    <GetInvolved />
 
-          {/* <NewsSection /> */}
-
-          <ErrorBoundary name='Government'>
-            <GovernmentSection />
-          </ErrorBoundary>
-        </div>
-      </div>
-    </main>
-  );
-};
+    <div className='ba-container pb-6'>
+      <PhotoCredits photos={homePhotos} />
+    </div>
+  </main>
+);
 
 export default Home;

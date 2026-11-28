@@ -1,242 +1,319 @@
 import { Link, useParams } from 'react-router-dom';
 
 import {
-  ArrowRight,
-  Briefcase,
-  CheckCircle2,
+  ChevronRightIcon,
+  ClipboardListIcon,
+  ExternalLinkIcon,
   GlobeIcon,
   MailIcon,
+  MapPinIcon,
   PhoneIcon,
   UserIcon,
 } from 'lucide-react';
+
 import {
-  Breadcrumb,
-  BreadcrumbHome,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/navigation/Breadcrumb';
-import { Badge } from '@/components/ui/Badge';
-import { Card, CardContent } from '@/components/ui/Card';
+  NotListed,
+  PageHead,
+  buttonPrimary,
+  buttonSecondary,
+} from '@/components/site';
 
-import { toTitleCase } from '@/lib/stringUtils';
-import { toTelUri } from '@/lib/utils';
-import { lguLabels } from '@/lib/lguLabels';
-
-import departmentsData from '@/data/directory/departments.json';
 import mergedServicesData from '@/data/citizens-charter/merged-services.json';
+
+import {
+  HelpWanted,
+  InfoRow,
+  SourceLine,
+  SuggestLink,
+} from '../components/DirectoryUI';
+import {
+  capitolTrunkline,
+  offices,
+  phoneLabel,
+  splitLocal,
+  telHref,
+} from '../lib/directory';
+
+interface ServiceRecord {
+  slug: string;
+  service: string;
+  plainLanguageName?: string;
+  officeSlug?: string | string[];
+  category?: { name: string; slug: string };
+}
+
+const services = mergedServicesData as ServiceRecord[];
+
+const crumbs = [
+  { label: 'Government', href: '/government' },
+  { label: 'Departments', href: '/government/departments' },
+];
 
 export default function DepartmentDetail() {
   const { department: slug } = useParams();
+  const office = offices.find(o => o.slug === slug);
 
-  // 1. Data Lookup
-  const dept = departmentsData.find(d => d.slug === slug);
+  if (!office) {
+    return (
+      <>
+        <PageHead
+          breadcrumbs={[...crumbs, { label: 'Not found' }]}
+          title='Office not found'
+          description='We could not find that provincial office. It may have been renamed or merged.'
+        />
+        <div className='ba-container pb-16'>
+          <Link to='/government/departments' className={buttonPrimary}>
+            See all provincial offices
+          </Link>
+        </div>
+      </>
+    );
+  }
 
-  // Filter services from merged-services.json
-  const associatedServices = mergedServicesData.filter(s => {
-    const officeSlug = s.officeSlug;
-    const slugs = Array.isArray(officeSlug)
-      ? officeSlug
-      : officeSlug
-        ? [officeSlug]
+  const officeServices = services.filter(s => {
+    const slugs = Array.isArray(s.officeSlug)
+      ? s.officeSlug
+      : s.officeSlug
+        ? [s.officeSlug]
         : [];
-    return slugs.includes(slug || '');
+    return slugs.includes(office.slug);
   });
 
-  if (!dept)
-    return (
-      <div
-        className='text-kapwa-text-disabled p-20 text-center font-bold tracking-widest uppercase'
-        role='alert'
-      >
-        Office Not Found
-      </div>
-    );
+  const related = offices.filter(
+    o => o.group.id === office.group.id && o.slug !== office.slug
+  );
 
-  const contactValue = Array.isArray(dept.trunkline)
-    ? dept.trunkline[0]
-    : dept.trunkline;
+  const primaryPhone = office.phones[0];
+  const primaryTel = telHref(primaryPhone);
 
   return (
-    <div className='animate-in fade-in space-y-6 pb-20 duration-500'>
-      {/* Skip Link for Accessibility */}
-      <a
-        href='#main-content'
-        className='focus:bg-kapwa-bg-surface focus:text-kapwa-text-strong focus:ring-kapwa-border-focus sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:ring-2'
-      >
-        Skip to main content
-      </a>
-
-      {/* --- BREADCRUMBS --- */}
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbHome href='/' />
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink href='/government/departments'>
-              Departments
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>{toTitleCase(dept.office_name)}</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-
-      {/* --- COMPACT IDENTITY HEADER --- */}
-      <Card
-        hover={false}
-        className='rounded-xl p-6'
-        role='banner'
-        aria-label='Department information header'
-      >
-        {/* Top Row: Name + Badge */}
-        <div className='mb-4 flex items-center justify-between gap-4'>
-          <div className='flex items-center gap-3'>
-            <Briefcase
-              aria-hidden='true'
-              className='text-kapwa-text-brand h-5 w-5'
-            />
-            <h1 className='text-kapwa-text-strong kapwa-heading-xl font-extrabold'>
-              {toTitleCase(dept.office_name)}
-            </h1>
-          </div>
-          <Badge variant='secondary' dot>
-            Official Profile
-          </Badge>
-        </div>
-
-        {/* Middle: Address */}
-        {dept.address && (
-          <p className='text-kapwa-text-support mb-4 text-sm'>
-            {dept.address}, {lguLabels.location}
-          </p>
-        )}
-
-        {/* Bottom: Contact Row */}
-        <div className='flex flex-col gap-4 text-sm md:flex-row md:gap-6'>
-          {contactValue && (
-            <a
-              href={toTelUri(contactValue) || '#'}
-              className='text-kapwa-text-support hover:text-kapwa-text-brand flex items-center gap-2 transition-colors'
-            >
-              <PhoneIcon aria-hidden='true' className='h-4 w-4' />
-              <span>{contactValue}</span>
+    <>
+      <PageHead
+        breadcrumbs={[...crumbs, { label: office.name }]}
+        title={office.name}
+        description={`${office.group.label} office at the ${office.address ?? 'Provincial Capitol'}. Who heads it, how to reach it and what it can help you with.`}
+        actions={
+          primaryPhone && primaryTel ? (
+            <a href={primaryTel} className={buttonPrimary}>
+              <PhoneIcon className='size-4' aria-hidden='true' />
+              Call {phoneLabel(primaryPhone).replace(/^Local/, 'local')}
             </a>
-          )}
-          {dept.website && (
-            <a
-              href={dept.website}
-              target='_blank'
-              rel='noreferrer'
-              className='text-kapwa-text-support hover:text-kapwa-text-brand flex items-center gap-2 transition-colors'
-            >
-              <GlobeIcon aria-hidden='true' className='h-4 w-4' />
-              <span>Website</span>
-            </a>
-          )}
-          {dept.email && (
-            <a
-              href={`mailto:${dept.email}`}
-              className='text-kapwa-text-support hover:text-kapwa-text-brand flex items-center gap-2 transition-colors'
-            >
-              <MailIcon aria-hidden='true' className='h-4 w-4' />
-              <span>{dept.email}</span>
-            </a>
-          )}
-        </div>
-      </Card>
+          ) : undefined
+        }
+      />
 
-      {/* --- MAIN CONTENT --- */}
-      <main id='main-content' className='space-y-6'>
-        {/* Office Leadership */}
-        {dept.department_head?.name && (
-          <div
-            className='space-y-2'
-            role='group'
-            aria-label='Office Leadership'
+      <div className='ba-container grid gap-6 pt-2 pb-14 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8'>
+        <div className='flex min-w-0 flex-col gap-8'>
+          {/* Contact */}
+          <section
+            aria-labelledby='contact-heading'
+            className='flex flex-col gap-4'
           >
-            <p className='sr-only'>Office Leadership</p>
-            <p className='text-kapwa-text-disabled pl-1 text-[10px] font-bold tracking-widest uppercase'>
-              Office Leadership
-            </p>
-            <Card hover={false} className='rounded-xl'>
-              <div className='flex flex-col gap-4 md:flex-row md:items-center md:gap-6'>
-                <div className='border-kapwa-border-brand text-kapwa-text-brand bg-kapwa-bg-surface flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2'>
-                  <UserIcon className='h-8 w-8' />
-                </div>
-                <div className='flex-1'>
-                  <h3 className='text-kapwa-text-strong text-xl font-bold'>
-                    {dept.department_head.name}
-                  </h3>
-                  <Badge variant='secondary' className='mt-1'>
-                    Department Head
-                  </Badge>
-                  {dept.department_head.email && (
-                    <a
-                      href={`mailto:${dept.department_head.email}`}
-                      className='text-kapwa-text-brand mt-2 flex items-center gap-2 text-sm'
-                    >
-                      <MailIcon className='h-4 w-4' />
-                      {dept.department_head.email}
-                    </a>
-                  )}
-                </div>
-              </div>
-            </Card>
-          </div>
-        )}
-
-        {/* Department Services */}
-        {associatedServices.length > 0 && (
-          <div
-            className='space-y-2'
-            role='group'
-            aria-label='Department Services'
-          >
-            <p className='sr-only'>Department Services</p>
-            <p className='text-kapwa-text-disabled pl-1 text-[10px] font-bold tracking-widest uppercase'>
-              Department Services
-            </p>
-            <div className='grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3'>
-              {associatedServices.map(service => (
-                <Link
-                  key={service.slug}
-                  to={`/services/${service.slug}`}
-                  className='group block'
-                >
-                  <Card
-                    hover
-                    className='hover:border-kapwa-border-brand border-kapwa-border-weak h-full shadow-xs'
+            <h2
+              id='contact-heading'
+              className='text-[22px] font-extrabold tracking-[-0.12px] text-ba-ink md:text-2xl'
+            >
+              How to reach the office
+            </h2>
+            <div className='rounded-[18px] border border-ba-line bg-white px-5 py-1.5 shadow-[0_4px_7px_rgba(10,23,51,0.04)]'>
+              <InfoRow icon={UserIcon} label='Head of office'>
+                {office.head ?? <NotListed className='text-[13px]' />}
+                {office.headEmail && (
+                  <a
+                    href={`mailto:${office.headEmail}`}
+                    className='mt-0.5 block text-sm text-ba-blue hover:underline'
                   >
-                    <CardContent className='flex h-full items-center justify-between gap-3 p-4'>
-                      <div className='flex min-w-0 items-center gap-3'>
-                        <div className='bg-kapwa-bg-surface text-kapwa-text-brand group-hover:bg-kapwa-bg-brand-default border-kapwa-border-brand group-hover:text-kapwa-text-inverse shrink-0 rounded-lg border p-2 shadow-sm transition-colors'>
-                          <CheckCircle2 className='h-5 w-5' />
-                        </div>
-                        <div className='min-w-0'>
-                          <p className='text-kapwa-text-brand mb-0.5 truncate text-[10px] font-bold tracking-widest uppercase'>
-                            Service
-                          </p>
-                          <p className='group-hover:text-kapwa-text-brand-bold text-kapwa-text-support text-sm leading-tight font-bold transition-colors'>
-                            {service.plainLanguageName || service.service}
-                          </p>
-                        </div>
-                      </div>
-                      <ArrowRight className='group-hover:text-kapwa-text-brand text-kapwa-text-support h-4 w-4 shrink-0 transition-all group-hover:translate-x-1' />
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
+                    {office.headEmail}
+                  </a>
+                )}
+              </InfoRow>
+              <InfoRow
+                icon={PhoneIcon}
+                label={office.phones.length > 1 ? 'Phone numbers' : 'Phone'}
+              >
+                {office.phones.length > 0 ? (
+                  <ul className='flex flex-col gap-1'>
+                    {office.phones.map(p => {
+                      const tel = telHref(p);
+                      const { trunk, local } = splitLocal(p);
+                      const viaCapitol = local && trunk === capitolTrunkline;
+                      return (
+                        <li key={p}>
+                          {tel ? (
+                            <a
+                              href={tel}
+                              className='font-semibold text-ba-blue hover:underline'
+                            >
+                              {viaCapitol ? `Local ${local}` : p}
+                            </a>
+                          ) : (
+                            <span className='font-semibold'>{p}</span>
+                          )}
+                          {viaCapitol && (
+                            <span className='text-sm text-ba-muted'>
+                              {' '}
+                              · call {trunk}, then dial {local}
+                            </span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <NotListed className='text-[13px]' />
+                )}
+              </InfoRow>
+              <InfoRow icon={MailIcon} label='Email'>
+                {office.email ? (
+                  <a
+                    href={`mailto:${office.email}`}
+                    className='font-semibold text-ba-blue hover:underline'
+                  >
+                    {office.email}
+                  </a>
+                ) : (
+                  <NotListed className='text-[13px]' />
+                )}
+              </InfoRow>
+              {office.website && (
+                <InfoRow icon={GlobeIcon} label='Website'>
+                  <a
+                    href={office.website}
+                    target='_blank'
+                    rel='noreferrer'
+                    className='inline-flex items-center gap-1.5 font-semibold text-ba-blue hover:underline'
+                  >
+                    {office.website.replace(/^https?:\/\//, '')}
+                    <ExternalLinkIcon className='size-3.5' aria-hidden='true' />
+                  </a>
+                </InfoRow>
+              )}
+              {office.address && (
+                <InfoRow icon={MapPinIcon} label='Address'>
+                  {office.address}
+                </InfoRow>
+              )}
             </div>
-          </div>
-        )}
-      </main>
-    </div>
+          </section>
+
+          {/* Services */}
+          <section
+            aria-labelledby='services-heading'
+            className='flex flex-col gap-4'
+          >
+            <div className='flex items-end justify-between gap-4'>
+              <h2
+                id='services-heading'
+                className='text-[22px] font-extrabold tracking-[-0.12px] text-ba-ink md:text-2xl'
+              >
+                Services from this office
+              </h2>
+              {officeServices.length > 0 && (
+                <span className='text-[13px] whitespace-nowrap text-ba-muted'>
+                  {officeServices.length}{' '}
+                  {officeServices.length === 1 ? 'service' : 'services'}
+                </span>
+              )}
+            </div>
+            {officeServices.length > 0 ? (
+              <ul className='overflow-hidden rounded-[18px] border border-ba-line bg-white'>
+                {officeServices.map(s => (
+                  <li
+                    key={s.slug}
+                    className='border-t border-ba-line first:border-t-0'
+                  >
+                    <Link
+                      to={`/services/${s.slug}`}
+                      className='group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-ba-surface/70'
+                    >
+                      <span className='flex min-w-0 flex-1 flex-col gap-0.5'>
+                        <span className='text-[15px] font-semibold text-ba-ink group-hover:text-ba-blue'>
+                          {s.plainLanguageName || s.service}
+                        </span>
+                        {s.category && (
+                          <span className='text-[13px] text-ba-muted'>
+                            {s.category.name}
+                          </span>
+                        )}
+                      </span>
+                      <ChevronRightIcon
+                        className='size-[18px] shrink-0 text-ba-faint'
+                        aria-hidden='true'
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <HelpWanted
+                icon={ClipboardListIcon}
+                title='No services listed for this office yet'
+                text='Know what this office can help with? Tell us so others can find it.'
+                action='Suggest a service'
+                issueTitle={`Add services for ${office.name}`}
+              />
+            )}
+          </section>
+        </div>
+
+        {/* Side column */}
+        <aside className='flex flex-col gap-4'>
+          {related.length > 0 && (
+            <section
+              aria-labelledby='related-heading'
+              className='overflow-hidden rounded-[18px] border border-ba-line bg-white'
+            >
+              <div className='flex items-center gap-3 bg-ba-surface px-5 py-3.5'>
+                <span
+                  className='flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-white text-ba-blue'
+                  aria-hidden='true'
+                >
+                  <office.group.icon className='size-4' />
+                </span>
+                <h2
+                  id='related-heading'
+                  className='min-w-0 flex-1 text-base font-bold text-ba-ink'
+                >
+                  More in {office.group.label.toLowerCase()}
+                </h2>
+              </div>
+              <ul>
+                {related.map(o => (
+                  <li key={o.slug} className='border-t border-ba-line'>
+                    <Link
+                      to={`/government/departments/${o.slug}`}
+                      className='group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-ba-surface/70'
+                    >
+                      <span className='min-w-0 flex-1 text-sm font-semibold text-ba-ink group-hover:text-ba-blue'>
+                        {o.name}
+                      </span>
+                      <ChevronRightIcon
+                        className='size-4 shrink-0 text-ba-faint'
+                        aria-hidden='true'
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <Link to='/government/departments' className={buttonSecondary}>
+            All {offices.length} provincial offices
+          </Link>
+        </aside>
+
+        <div className='lg:col-span-2'>
+          <SourceLine>
+            Source: BetterAklan provincial directory and the Citizen’s Charter.
+            Numbers change, so{' '}
+            <SuggestLink title={`Update for ${office.name}`}>
+              tell us
+            </SuggestLink>{' '}
+            if something is wrong.
+          </SourceLine>
+        </div>
+      </div>
+    </>
   );
 }

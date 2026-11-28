@@ -1,22 +1,16 @@
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 
-import { SidebarLayout } from '@/components/layout/SidebarLayout';
+import { TourismTabs } from '@/components/site';
 
-import TourismSidebar from './components/TourismSidebar';
-
+/**
+ * Every Tourism page (overview, town pages, where to stay, getting here)
+ * shares the "Visit Aklan" second-level menu under the site header.
+ */
 export default function TourismPageLayout() {
-  const location = useLocation();
-
-  // Logic: Collapse if not on the index
-  const isDeepPage = location.pathname !== '/tourism';
-
   return (
-    <SidebarLayout
-      sidebar={<TourismSidebar />}
-      collapsible={true}
-      defaultCollapsed={isDeepPage}
-    >
+    <main className='grow bg-white'>
+      <TourismTabs />
       <Outlet />
-    </SidebarLayout>
+    </main>
   );
 }

@@ -1,292 +1,192 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
-import { Coins, Landmark, Wallet } from 'lucide-react';
-
-import { StatGrid } from '@/components/ui/StatCard';
-import { Badge } from '@/components/ui/Badge';
-import { DetailSection } from '@/components/layout/PageLayouts';
-import { PageHero } from '@/components/layout/PageLayouts';
-
-import FinancialPieChart from '@/pages/transparency/components/FinancialPieChart';
-
-import { formatPesoAdaptive } from '@/lib/format';
+import {
+  Breakdown,
+  Panel,
+  RankedBars,
+  SegmentedSwitch,
+  SourceBox,
+  StatTile,
+} from '@/components/data-display/DataBlocks';
+import { formatPesoWords } from '@/components/data-display/dataFormat';
 
 import ariData from '@/data/statistics/ari.json';
 
-const COLORS = {
-  national: '#0066eb',
-  local: '#cc3e00',
-  special: '#059669',
-  other: '#64748b',
-};
+import { StatisticsHead } from './components/StatisticsHead';
 
-// Hide proposed years (e.g. 2026) for now — not yet actual/current income.
+/** The ARI figures are in millions of pesos. */
+const M = 1_000_000;
+
+// Proposed years (e.g. 2026) are not actual or current income yet.
 const visibleAriData = ariData.filter(d => d.status !== 'proposed');
 
+const yearOf = (period: string) => period.replace(/^\D+-?/, '');
+
 export default function ProvincialIncomePage() {
-  const [selectedPeriod, setSelectedPeriod] = useState(
+  const [period, setPeriod] = useState(
     visibleAriData[visibleAriData.length - 1].period
   );
-
   const data =
-    visibleAriData.find(d => d.period === selectedPeriod) ??
+    visibleAriData.find(d => d.period === period) ??
     visibleAriData[visibleAriData.length - 1];
 
-  const drillDownIncomeData = useMemo(
-    () => [
-      {
-        name: 'National Tax Allotment',
-        value: data.other_income_sources.national_tax_allotment,
-        color: COLORS.national,
-      },
-      {
-        name: 'Locally Sourced Revenue',
-        value: data.locally_sourced_revenue.total_locally_sourced_revenue,
-        color: COLORS.local,
-        details: [
-          {
-            name: 'Tax Revenue',
-            value: data.locally_sourced_revenue.tax_revenue.total_tax_revenue,
-          },
-          {
-            name: 'Non-Tax Revenue',
-            value:
-              data.locally_sourced_revenue.non_tax_revenue
-                .total_non_tax_revenue,
-          },
-        ],
-      },
-      {
-        name: 'Other National Shares',
-        value:
-          data.other_shares_from_national_tax_collection.total_other_shares,
-        color: COLORS.special,
-      },
-      {
-        name: 'Interest Income',
-        value: data.other_income_sources.interest_income,
-        color: COLORS.other,
-      },
-    ],
-    [data]
-  );
+  const lsr = data.locally_sourced_revenue;
+  const nta = data.other_income_sources.national_tax_allotment;
+  const otherShares =
+    data.other_shares_from_national_tax_collection.total_other_shares;
+  const interest = data.other_income_sources.interest_income;
+  const total = data.summary_indicators.annual_regular_income;
+  const year = yearOf(data.period);
+
+  const localSources = [
+    {
+      label: 'Economic enterprises',
+      value: lsr.non_tax_revenue.receipts_from_economic_enterprises,
+    },
+    {
+      label: 'Real property tax',
+      value: lsr.tax_revenue.real_property_tax_general_fund,
+    },
+    { label: 'Other taxes', value: lsr.tax_revenue.other_taxes },
+    { label: 'Business tax', value: lsr.tax_revenue.tax_on_business },
+    {
+      label: 'Service and user charges',
+      value: lsr.non_tax_revenue.service_user_charges,
+    },
+    { label: 'Regulatory fees', value: lsr.non_tax_revenue.regulatory_fees },
+  ].sort((a, b) => b.value - a.value);
+  const topLocal = localSources[0];
+
+  const zeroParts = [
+    otherShares === 0 && 'other national tax shares',
+    interest === 0 && 'interest income',
+  ].filter(Boolean);
 
   return (
     <>
-      {/* PageHero - documented pattern for layout headers */}
-      <PageHero
-        title='Provincial Income'
-        description={`Detailed analysis of revenue sources, fiscal autonomy, and national tax dependency — ${data.period} Budget, Province of Aklan.`}
-      >
-        <div className='flex flex-wrap justify-center gap-2'>
-          <Badge variant='primary' dot>
-            {data.period}
-          </Badge>
-          <Badge variant='slate'>BLGF Data</Badge>
-        </div>
-        <div className='mt-4 flex justify-center gap-1'>
-          {visibleAriData.map(d => (
-            <button
-              key={d.period}
-              onClick={() => setSelectedPeriod(d.period)}
-              className={`rounded-xl px-4 py-2 text-sm font-bold transition-colors ${
-                d.period === selectedPeriod
-                  ? 'bg-kapwa-brand-600 text-kapwa-text-inverse'
-                  : 'border-kapwa-border-weak bg-kapwa-bg-surface text-kapwa-text-support hover:bg-kapwa-bg-surface-raised border'
-              }`}
-            >
-              {d.period}
-            </button>
-          ))}
-        </div>
-      </PageHero>
+      <StatisticsHead
+        crumb='Provincial income'
+        title='Provincial income'
+        description="Where the Province of Aklan's regular income comes from each year, from its Annual Budget Report."
+        actions={
+          <SegmentedSwitch
+            label='Budget year'
+            value={period}
+            onChange={setPeriod}
+            options={visibleAriData.map(d => ({
+              value: d.period,
+              label: yearOf(d.period),
+            }))}
+          />
+        }
+      />
 
-      {'note' in data && data.note && (
-        <div className='mb-kapwa-lg border-kapwa-border-weak bg-kapwa-bg-surface-raised mx-auto max-w-2xl rounded-xl border p-4 text-center'>
-          <p className='text-kapwa-text-disabled text-xs leading-relaxed'>
-            {data.note}
-          </p>
-        </div>
-      )}
+      <div className='ba-container flex flex-col gap-5 md:gap-6'>
+        <section
+          aria-label='Headline numbers'
+          className='grid grid-cols-2 gap-3 pt-1 md:gap-5 lg:grid-cols-4'
+        >
+          <StatTile
+            label={`Regular income, ${year}`}
+            value={formatPesoWords(total * M)}
+            note={
+              data.status === 'actual'
+                ? 'Actual money received in the year'
+                : 'Current-year figure from the budget report'
+            }
+          />
+          <StatTile
+            label='Raised locally'
+            value={data.summary_indicators.dependency_rates.lsr_dependency}
+            note={`${formatPesoWords(lsr.total_locally_sourced_revenue * M)} from local taxes, fees and enterprises`}
+          />
+          <StatTile
+            label='From the national government'
+            value={data.summary_indicators.dependency_rates.nta_dependency}
+            note={`${formatPesoWords(nta * M)} as National Tax Allotment (NTA)`}
+          />
+          <StatTile
+            label='Largest local source'
+            value={topLocal.label}
+            note={`${formatPesoWords(topLocal.value * M)}, ${Math.round(
+              (topLocal.value / lsr.total_locally_sourced_revenue) * 100
+            )}% of local income`}
+          />
+        </section>
 
-      {/* KPI Cards - using StatGrid with StatCard */}
-      <div className='mb-kapwa-lg'>
-        <StatGrid
-          columns={data.status === 'proposed' ? 2 : 3}
-          stats={[
-            ...(data.status === 'proposed'
-              ? []
-              : [
-                  {
-                    label: 'Total Income',
-                    value: formatPesoAdaptive(
-                      data.summary_indicators.annual_regular_income * 1_000_000
-                    ).fullString,
-                    subtext: 'Annual Revenue',
-                    variant: 'primary' as const,
-                  },
-                ]),
-            {
-              label: 'Local Sufficiency',
-              value: `${data.summary_indicators.dependency_rates.lsr_dependency}`,
-              subtext: 'LSR Share',
-              variant: 'secondary',
-            },
-            {
-              label: 'NTA Dependency',
-              value: `${data.summary_indicators.dependency_rates.nta_dependency}`,
-              subtext: 'National Allotment',
-              variant: 'slate',
-              icon: Wallet,
-            },
-          ]}
-        />
-      </div>
-
-      {/* Chart wrapped in DetailSection */}
-      <div className='mb-kapwa-lg'>
-        <DetailSection title='Revenue Composition' icon={Landmark}>
-          <div className='flex justify-center'>
-            <FinancialPieChart
-              title='Overview'
-              icon={Landmark}
-              data={drillDownIncomeData}
-              colors={[
-                COLORS.national,
-                COLORS.local,
-                COLORS.special,
-                COLORS.other,
+        <div className='grid items-start gap-5 lg:grid-cols-2'>
+          <Panel
+            title={`Where the money came from in ${year}`}
+            footnote={
+              zeroParts.length > 0
+                ? `${zeroParts.join(' and ').replace(/^./, c => c.toUpperCase())} were reported as zero.`
+                : undefined
+            }
+          >
+            <p className='-mt-2 text-[14px] text-ba-muted'>
+              {formatPesoWords(total * M)} regular income.
+            </p>
+            <Breakdown
+              items={[
+                {
+                  label: 'National Tax Allotment',
+                  value: nta * M,
+                  hint: 'Share of national taxes given to the province',
+                },
+                {
+                  label: 'Local fees and enterprises',
+                  value: lsr.non_tax_revenue.total_non_tax_revenue * M,
+                  hint: 'Hospitals, ports and other services, plus fees',
+                },
+                {
+                  label: 'Local taxes',
+                  value: lsr.tax_revenue.total_tax_revenue * M,
+                  hint: 'Real property, business and other taxes',
+                },
+                { label: 'Other national tax shares', value: otherShares * M },
+                { label: 'Interest income', value: interest * M },
               ]}
             />
-          </div>
-        </DetailSection>
-      </div>
+          </Panel>
 
-      {/* Full Financial Itemization */}
-      <DetailSection title='Full Financial Itemization' icon={Coins}>
-        <div className='grid grid-cols-1 gap-8 md:grid-cols-3'>
-          <div className='space-y-4'>
-            <h4 className='text-kapwa-text-accent-orange border-b pb-2 text-[10px] font-black tracking-widest uppercase'>
-              Local Tax
-            </h4>
-            <div className='text-kapwa-text-support space-y-2 text-sm font-bold'>
-              <div className='bg-kapwa-bg-surface-raised flex justify-between rounded-lg p-2'>
-                <span>Real Property</span>
-                <span>
-                  {
-                    formatPesoAdaptive(
-                      data.locally_sourced_revenue.tax_revenue
-                        .real_property_tax_general_fund
-                    ).fullString
-                  }
-                </span>
-              </div>
-              <div className='bg-kapwa-bg-surface-raised flex justify-between rounded-lg p-2'>
-                <span>Business Tax</span>
-                <span>
-                  {
-                    formatPesoAdaptive(
-                      data.locally_sourced_revenue.tax_revenue.tax_on_business
-                    ).fullString
-                  }
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className='space-y-4'>
-            <h4 className='text-kapwa-text-brand border-b pb-2 text-[10px] font-black tracking-widest uppercase'>
-              Non-Tax
-            </h4>
-            <div className='text-kapwa-text-support space-y-2 text-sm font-bold'>
-              <div className='bg-kapwa-bg-surface-raised flex justify-between rounded-lg p-2'>
-                <span>Fees</span>
-                <span>
-                  {
-                    formatPesoAdaptive(
-                      data.locally_sourced_revenue.non_tax_revenue
-                        .regulatory_fees
-                    ).fullString
-                  }
-                </span>
-              </div>
-              <div className='bg-kapwa-bg-surface-raised flex justify-between rounded-lg p-2'>
-                <span>Enterprises</span>
-                <span>
-                  {
-                    formatPesoAdaptive(
-                      data.locally_sourced_revenue.non_tax_revenue
-                        .receipts_from_economic_enterprises
-                    ).fullString
-                  }
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className='space-y-4'>
-            <h4 className='border-b pb-2 text-[10px] font-black tracking-widest text-kapwa-text-success uppercase'>
-              External
-            </h4>
-            <div className='text-kapwa-text-support space-y-2 text-sm font-bold'>
-              <div className='bg-kapwa-bg-surface-raised flex justify-between rounded-lg p-2'>
-                <span>Allotment</span>
-                <span>
-                  {
-                    formatPesoAdaptive(
-                      data.other_income_sources.national_tax_allotment
-                    ).fullString
-                  }
-                </span>
-              </div>
-              <div className='bg-kapwa-bg-surface-raised flex justify-between rounded-lg p-2'>
-                <span>Other Shares</span>
-                <span>
-                  {
-                    formatPesoAdaptive(
-                      data.other_shares_from_national_tax_collection
-                        .total_other_shares
-                    ).fullString
-                  }
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </DetailSection>
-
-      {/* Footer */}
-      <footer className='border-kapwa-border-weak space-y-4 border-t pt-10 text-center'>
-        <div className='bg-kapwa-bg-success-weak text-kapwa-text-success mx-auto flex h-6 w-6 items-center justify-center rounded-full'>
-          <svg
-            className='h-4 w-4'
-            fill='none'
-            viewBox='0 0 24 24'
-            stroke='currentColor'
+          <Panel
+            title='Local income in detail'
+            footnote={`Total raised locally: ${formatPesoWords(
+              lsr.total_locally_sourced_revenue * M
+            )}.`}
           >
-            <path
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              strokeWidth={2}
-              d='M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'
+            <RankedBars
+              labelWidth='w-[128px] md:w-[180px]'
+              rows={localSources.map((s, i) => ({
+                key: s.label,
+                label: s.label,
+                value: s.value,
+                display:
+                  s.value >= 1000
+                    ? `₱${(s.value / 1000).toFixed(2)}B`
+                    : `₱${s.value.toLocaleString()}M`,
+                highlight: i === 0,
+              }))}
             />
-          </svg>
+          </Panel>
         </div>
-        <div className='space-y-1'>
-          <p className='text-kapwa-text-strong text-[10px] font-bold tracking-widest uppercase'>
-            Verified Data Audit
-          </p>
-          <p className='text-kapwa-text-disabled text-[10px] font-bold tracking-widest uppercase'>
-            Source:{' '}
-            <a
-              href='https://data.bettergov.ph/datasets/9/resources/31'
-              target='_blank'
-              rel='noreferrer'
-              className='hover:text-kapwa-text-brand underline'
-            >
-              Bureau of Local Government Finance (BLGF)
-            </a>
-          </p>
-        </div>
-      </footer>
+
+        <SourceBox>
+          Source: {data.source}.
+          {'note' in data && data.note ? ` ${data.note}` : ''} Income statistics
+          for every province are also published by the Bureau of Local
+          Government Finance (BLGF) on{' '}
+          <a
+            href='https://data.bettergov.ph/datasets/9/resources/31'
+            target='_blank'
+            rel='noreferrer'
+            className='font-medium text-ba-blue hover:underline'
+          >
+            data.bettergov.ph
+          </a>
+          .
+        </SourceBox>
+      </div>
     </>
   );
 }

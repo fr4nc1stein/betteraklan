@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 
 import { SEO } from '@/components/layout/SEO';
+import { PageHead } from '@/components/site';
 import { config } from '@/lib/lguConfig';
 
 interface SitemapSection {
@@ -322,7 +323,7 @@ const SitemapPage: FC = () => {
   ];
 
   return (
-    <div className='py-12 min-h-screen bg-kapwa-bg-surface-raised'>
+    <main className='grow bg-white'>
       <SEO
         title='Sitemap'
         description='Complete sitemap — find all pages and services available on this portal.'
@@ -334,75 +335,62 @@ const SitemapPage: FC = () => {
           'website map',
         ]}
       />
+      <PageHead
+        breadcrumbs={[{ label: 'Sitemap' }]}
+        title='Sitemap'
+        description='A complete guide to every page and service on this site.'
+      />
 
-      <div className='container mx-auto px-4 py-8 md:py-12'>
-        <div className='mx-auto max-w-5xl'>
-          <div className='overflow-hidden rounded-xl bg-kapwa-bg-surface shadow-xs'>
-            <div className='p-6 border-b border-kapwa-border-weak md:p-8'>
-              <h1 className='text-kapwa-text-strong kapwa-heading-xl font-extrabold'>
-                Sitemap
-              </h1>
-              <p className='mt-2 text-kapwa-text-support'>
-                A complete guide to all pages and services available on
-                {config.portal.name}
-              </p>
-            </div>
+      <div className='ba-container pb-16'>
+        <div className='space-y-12'>
+          {sitemapSections.map((section, index) => (
+            <div key={index}>
+              <div className='mb-4 flex items-center'>
+                <div className='mr-3 rounded-xl bg-ba-blue-weak p-2 text-ba-blue'>
+                  {section.icon}
+                </div>
+                <h2 className='text-xl font-extrabold text-ba-ink'>
+                  {section.title}
+                </h2>
+              </div>
 
-            <div className='p-6 md:p-8'>
-              <div className='space-y-12'>
-                {sitemapSections.map((section, index) => (
-                  <div key={index}>
-                    <div className='flex items-center mb-4'>
-                      <div className='p-2 mr-3 rounded-md bg-kapwa-bg-surface text-kapwa-text-brand'>
-                        {section.icon}
-                      </div>
-                      <h2 className='text-xl font-bold text-kapwa-text-strong'>
-                        {section.title}
-                      </h2>
+              <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
+                {section.links.map((link, linkIndex) => (
+                  <Link
+                    key={linkIndex}
+                    to={link.url}
+                    className='group flex flex-col rounded-2xl border border-ba-line p-4 transition-colors hover:border-ba-blue-line hover:bg-ba-blue-weak'
+                  >
+                    <div className='mb-2 flex items-center justify-between'>
+                      <h3 className='font-semibold text-ba-ink group-hover:text-ba-blue'>
+                        {link.title}
+                      </h3>
+                      <ChevronRight className='h-4 w-4 text-ba-faint group-hover:text-ba-blue' />
                     </div>
-
-                    <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
-                      {section.links.map((link, linkIndex) => (
-                        <Link
-                          key={linkIndex}
-                          to={link.url}
-                          className='flex flex-col p-4 rounded-lg border transition-colors group hover:border-kapwa-border-brand hover:bg-kapwa-bg-surface-brand border-kapwa-border-weak'
-                        >
-                          <div className='flex justify-between items-center mb-2'>
-                            <h3 className='font-medium group-hover:text-kapwa-text-brand text-kapwa-text-strong'>
-                              {link.title}
-                            </h3>
-                            <ChevronRight className='w-4 h-4 group-hover:text-kapwa-text-link text-kapwa-text-disabled' />
-                          </div>
-                          {link.description && (
-                            <p className='text-sm text-kapwa-text-support'>
-                              {link.description}
-                            </p>
-                          )}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
+                    {link.description && (
+                      <p className='text-sm text-ba-muted'>
+                        {link.description}
+                      </p>
+                    )}
+                  </Link>
                 ))}
               </div>
             </div>
-          </div>
-
-          <div className='mt-8 text-sm text-center text-kapwa-text-support'>
-            <p>
-              Can&apos;t find what you&apos;re looking for? Try using our{' '}
-              <Link
-                to='/search'
-                className='text-kapwa-text-brand hover:underline'
-              >
-                search feature
-              </Link>
-              .
-            </p>
-          </div>
+          ))}
         </div>
+
+        <p className='mt-12 text-sm text-ba-muted'>
+          Can&apos;t find what you&apos;re looking for? Try using our{' '}
+          <Link
+            to='/search'
+            className='font-semibold text-ba-blue hover:underline'
+          >
+            search feature
+          </Link>
+          .
+        </p>
       </div>
-    </div>
+    </main>
   );
 };
 

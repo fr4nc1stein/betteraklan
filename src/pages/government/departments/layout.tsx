@@ -1,22 +1,9 @@
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 
-import { SidebarLayout } from '@/components/layout/SidebarLayout';
-
-import DepartmentsSidebar from './components/DepartmentsSidebar';
-
-export default function DepartmentsPageLayout() {
-  const location = useLocation();
-
-  // Logic: Collapse if not on the index
-  const isDeepPage = location.pathname !== '/government/departments';
-
-  return (
-    <SidebarLayout
-      sidebar={<DepartmentsSidebar />}
-      collapsible={true}
-      defaultCollapsed={isDeepPage}
-    >
-      <Outlet />
-    </SidebarLayout>
-  );
+/**
+ * Provincial departments directory and office pages. Full width: the Government section tabs come from the parent layout
+ * and each page renders its own PageHead.
+ */
+export default function DepartmentsLayout() {
+  return <Outlet />;
 }

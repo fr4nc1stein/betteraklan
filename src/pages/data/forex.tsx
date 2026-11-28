@@ -12,6 +12,8 @@ import {
   YAxis,
 } from 'recharts';
 
+import { PageHead } from '@/components/site';
+
 import { fetchForexData, getCurrencyIconName } from '../../lib/forex';
 import { ForexRate } from '../../types';
 import { getCurrencyFlag } from '../../data/currencyFlags';
@@ -141,30 +143,39 @@ const ForexPage: FC = () => {
     : [];
 
   return (
-    <div className='bg-kapwa-bg-surface-raised min-h-screen'>
-      <div className='container mx-auto px-4 py-8 md:py-12'>
+    <main className='grow bg-white'>
+      <PageHead
+        breadcrumbs={[{ label: 'Data' }, { label: 'Exchange rates' }]}
+        title='Exchange rates'
+        description='Official Bangko Sentral ng Pilipinas reference rates for the Philippine Peso.'
+      />
+      <div className='ba-container pb-16'>
         {isLoading ? (
           <div className='flex h-64 items-center justify-center'>
-            <div className='border-kapwa-border-brand h-12 w-12 animate-spin rounded-full border-t-2 border-b-2'></div>
+            <div className='h-12 w-12 animate-spin rounded-full border-t-2 border-b-2 border-ba-blue'></div>
           </div>
-        ) : error ? (
-          <div className='bg-kapwa-bg-danger-weak text-kapwa-text-danger rounded-sm border-l-4 border-red-500 p-4 shadow-md'>
-            <p className='font-bold'>Error</p>
-            <p>{error}</p>
+        ) : error || forexRates.length === 0 ? (
+          <div className='rounded-2xl bg-ba-surface p-8 text-center'>
+            <p className='font-extrabold text-ba-ink'>
+              Exchange rates aren&apos;t available right now
+            </p>
+            <p className='mt-1 text-ba-muted'>
+              Please check back in a little while.
+            </p>
           </div>
         ) : (
           <div className='grid grid-cols-1 gap-8 lg:grid-cols-4'>
             {/* Currency Selection Panel */}
-            <div className='bg-kapwa-bg-surface overflow-hidden rounded-lg shadow-md'>
-              <div className='border-kapwa-border-weak bg-kapwa-bg-surface sticky top-0 z-10 border-b p-6 pb-4'>
+            <div className='overflow-hidden rounded-2xl border border-ba-line bg-white'>
+              <div className='border-ba-line bg-white sticky top-0 z-10 border-b p-6 pb-4'>
                 {!isSearchOpen ? (
                   <div className='flex items-center justify-between'>
-                    <h2 className='text-kapwa-text-support text-xl font-bold'>
+                    <h2 className='text-xl font-extrabold text-ba-ink'>
                       Currencies
                     </h2>
                     <button
                       onClick={() => setIsSearchOpen(true)}
-                      className='text-kapwa-text-disabled hover:bg-kapwa-bg-hover hover:text-kapwa-text-support rounded-md p-2 transition-colors'
+                      className='text-ba-faint hover:bg-ba-surface hover:text-ba-ink rounded-xl p-2 transition-colors'
                     >
                       <LucideIcons.Search className='h-5 w-5' />
                     </button>
@@ -172,7 +183,7 @@ const ForexPage: FC = () => {
                 ) : (
                   <div className='relative'>
                     <div className='pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3'>
-                      <LucideIcons.Search className='text-kapwa-text-disabled h-5 w-5' />
+                      <LucideIcons.Search className='text-ba-faint h-5 w-5' />
                     </div>
                     <input
                       type='text'
@@ -185,7 +196,7 @@ const ForexPage: FC = () => {
                         }
                       }}
                       autoFocus
-                      className='focus:ring-kapwa-border-brand focus:border-kapwa-border-brand border-kapwa-border-weak bg-kapwa-bg-surface block w-full rounded-md border py-2 pr-10 pl-10 leading-5 placeholder-gray-500 focus:placeholder-gray-400 focus:ring-1 focus:outline-none sm:text-sm'
+                      className='focus:ring-ba-blue focus:border-ba-blue border-ba-line bg-white block w-full rounded-xl border py-2 pr-10 pl-10 leading-5 placeholder-gray-500 focus:placeholder-gray-400 focus:ring-1 focus:outline-none sm:text-sm'
                     />
                     <div className='absolute inset-y-0 right-0 flex items-center pr-3'>
                       <button
@@ -193,7 +204,7 @@ const ForexPage: FC = () => {
                           setSearchTerm('');
                           setIsSearchOpen(false);
                         }}
-                        className='hover:text-kapwa-text-support text-kapwa-text-disabled'
+                        className='hover:text-ba-ink text-ba-faint'
                       >
                         <LucideIcons.X className='h-4 w-4' />
                       </button>
@@ -208,10 +219,10 @@ const ForexPage: FC = () => {
                       <button
                         key={rate.code}
                         onClick={() => setSelectedCurrency(rate.code)}
-                        className={`flex w-full cursor-pointer items-center justify-between rounded-md px-4 py-3 text-left transition-all ${
+                        className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left transition-all ${
                           selectedCurrency === rate.code
-                            ? 'bg-kapwa-bg-brand-weak text-kapwa-text-brand-bold'
-                            : 'hover:bg-kapwa-bg-hover'
+                            ? 'bg-ba-blue-weak text-ba-blue'
+                            : 'hover:bg-ba-surface'
                         }`}
                       >
                         <div className='flex items-center gap-3'>
@@ -220,7 +231,7 @@ const ForexPage: FC = () => {
                           </span>
                           <div>
                             <div className='font-medium'>{rate.code}</div>
-                            <div className='text-kapwa-text-support text-xs'>
+                            <div className='text-ba-body text-xs'>
                               {formatCurrencyName(rate.currency)}
                             </div>
                           </div>
@@ -233,11 +244,11 @@ const ForexPage: FC = () => {
                   </div>
                 ) : (
                   <div className='flex h-full flex-col items-center justify-center pt-8 text-center'>
-                    <LucideIcons.SearchX className='text-kapwa-text-disabled mb-4 h-12 w-12' />
-                    <h3 className='text-kapwa-text-support mb-2 text-lg font-medium'>
+                    <LucideIcons.SearchX className='text-ba-faint mb-4 h-12 w-12' />
+                    <h3 className='text-ba-body mb-2 text-lg font-medium'>
                       No currencies found
                     </h3>
-                    <p className='text-kapwa-text-disabled mb-4 text-sm'>
+                    <p className='text-ba-faint mb-4 text-sm'>
                       {searchTerm
                         ? `No currencies match "${searchTerm}"`
                         : 'No currencies available'}
@@ -245,7 +256,7 @@ const ForexPage: FC = () => {
                     {searchTerm && (
                       <button
                         onClick={() => setSearchTerm('')}
-                        className='text-kapwa-text-brand hover:text-kapwa-text-brand text-sm font-medium'
+                        className='text-sm font-semibold text-ba-blue hover:underline'
                       >
                         Clear search
                       </button>
@@ -258,34 +269,34 @@ const ForexPage: FC = () => {
             {/* Currency Details and Chart */}
             {selectedCurrencyData && (
               <div className='lg:col-span-3'>
-                <div className='bg-kapwa-bg-surface mb-8 rounded-lg p-6 shadow-md'>
+                <div className='mb-8 rounded-2xl border border-ba-line bg-white p-6'>
                   <div className='mb-6 flex flex-col items-start justify-between md:flex-row md:items-center'>
                     <div className='mb-4 flex items-center md:mb-0'>
-                      <div className='bg-kapwa-bg-brand-weak mr-4 rounded-full p-3'>
+                      <div className='bg-ba-blue-weak mr-4 rounded-full p-3'>
                         {getCurrencyIcon(
                           selectedCurrencyData.code,
-                          'h-8 w-8 text-kapwa-text-brand'
+                          'h-8 w-8 text-ba-blue'
                         )}
                       </div>
                       <div>
-                        <h2 className='text-kapwa-text-support text-2xl font-bold'>
+                        <h2 className='text-2xl font-extrabold text-ba-ink'>
                           {selectedCurrencyData.code}
                         </h2>
-                        <p className='text-kapwa-text-strong'>
+                        <p className='text-ba-body'>
                           {formatCurrencyName(selectedCurrencyData.currency)}
                         </p>
                       </div>
                     </div>
-                    <div className='bg-kapwa-bg-hover rounded-lg p-4'>
-                      <div className='text-kapwa-text-support mb-1 text-sm'>
+                    <div className='rounded-xl bg-ba-surface p-4'>
+                      <div className='text-ba-body mb-1 text-sm'>
                         Current Rate
                       </div>
-                      <div className='text-kapwa-text-support text-3xl font-bold'>
+                      <div className='text-3xl font-extrabold text-ba-ink'>
                         {selectedCurrencyData.rate
                           ? `₱${selectedCurrencyData.rate.toFixed(4)}`
                           : 'Data Unavailable'}
                       </div>
-                      <div className='text-kapwa-text-support text-xs'>
+                      <div className='text-ba-body text-xs'>
                         Philippine Peso
                       </div>
                     </div>
@@ -297,10 +308,10 @@ const ForexPage: FC = () => {
                       <button
                         key={period}
                         onClick={() => setTimeframe(period)}
-                        className={`rounded-md px-3 py-1 text-sm ${
+                        className={`rounded-xl px-3 py-1 text-sm ${
                           timeframe === period
-                            ? 'bg-kapwa-bg-brand-default text-white'
-                            : 'hover:bg-kapwa-bg-active bg-kapwa-bg-surface-raised text-kapwa-text-support'
+                            ? 'bg-ba-blue text-white'
+                            : 'hover:bg-ba-line bg-ba-surface text-ba-body'
                         }`}
                       >
                         {period}
@@ -363,24 +374,22 @@ const ForexPage: FC = () => {
                 </div>
 
                 {/* Conversion Calculator */}
-                <div className='bg-kapwa-bg-surface rounded-lg p-6 shadow-md'>
-                  <h3 className='text-kapwa-text-support mb-4 text-xl font-bold'>
+                <div className='rounded-2xl border border-ba-line bg-white p-6'>
+                  <h3 className='mb-4 text-xl font-extrabold text-ba-ink'>
                     Currency Converter
                   </h3>
                   <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
                     <div>
-                      <label className='text-kapwa-text-support mb-2 block text-sm font-medium'>
+                      <label className='text-ba-body mb-2 block text-sm font-medium'>
                         Philippine Peso (PHP)
                       </label>
-                      <div className='relative rounded-md shadow-xs'>
+                      <div className='relative rounded-xl shadow-xs'>
                         <div className='pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3'>
-                          <span className='text-kapwa-text-strong sm:text-sm'>
-                            ₱
-                          </span>
+                          <span className='text-ba-body sm:text-sm'>₱</span>
                         </div>
                         <input
                           type='number'
-                          className='focus:ring-kapwa-border-brand focus:border-kapwa-border-brand border-kapwa-border-weak block w-full rounded-md py-3 pr-12 pl-7 sm:text-sm'
+                          className='focus:ring-ba-blue focus:border-ba-blue border-ba-line block w-full rounded-xl py-3 pr-12 pl-7 sm:text-sm'
                           placeholder='0.00'
                           value={phpAmount}
                           onChange={e => setPhpAmount(e.target.value)}
@@ -388,13 +397,13 @@ const ForexPage: FC = () => {
                       </div>
                     </div>
                     <div>
-                      <label className='text-kapwa-text-support mb-2 block text-sm font-medium'>
+                      <label className='text-ba-body mb-2 block text-sm font-medium'>
                         {selectedCurrencyData.code} (
                         {formatCurrencyName(selectedCurrencyData.currency)})
                       </label>
-                      <div className='relative rounded-md shadow-xs'>
+                      <div className='relative rounded-xl shadow-xs'>
                         <div className='pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3'>
-                          <span className='text-kapwa-text-strong sm:text-sm'>
+                          <span className='text-ba-body sm:text-sm'>
                             {selectedCurrencyData.code === 'USD'
                               ? '$'
                               : selectedCurrencyData.code === 'EUR'
@@ -408,7 +417,7 @@ const ForexPage: FC = () => {
                         </div>
                         <input
                           type='text'
-                          className='focus:ring-kapwa-border-brand focus:border-kapwa-border-brand border-kapwa-border-weak bg-kapwa-bg-surface-raised block w-full rounded-md py-3 pr-12 pl-7 sm:text-sm'
+                          className='focus:ring-ba-blue focus:border-ba-blue border-ba-line bg-ba-surface block w-full rounded-xl py-3 pr-12 pl-7 sm:text-sm'
                           readOnly
                           value={
                             selectedCurrencyData.rate && phpAmount
@@ -422,7 +431,7 @@ const ForexPage: FC = () => {
                       </div>
                     </div>
                   </div>
-                  <p className='text-kapwa-text-support mt-4 text-sm'>
+                  <p className='text-ba-body mt-4 text-sm'>
                     Exchange rates are provided by Bangko Sentral ng Pilipinas
                     (BSP). Last updated:{' '}
                     {new Date().toLocaleDateString('en-US', {
@@ -440,38 +449,38 @@ const ForexPage: FC = () => {
         )}
 
         {/* Forex Information Section */}
-        <div className='bg-kapwa-bg-surface mt-12 rounded-lg p-6 shadow-md'>
-          <h2 className='text-kapwa-text-support mb-4 text-2xl font-bold'>
+        <div className='mt-12 rounded-2xl border border-ba-line bg-white p-6'>
+          <h2 className='mb-4 text-2xl font-extrabold text-ba-ink'>
             About Foreign Exchange Rates
           </h2>
-          <p className='text-kapwa-text-support mb-4'>
+          <p className='text-ba-body mb-4'>
             The foreign exchange rates displayed on this page are sourced from
             the Bangko Sentral ng Pilipinas (BSP), the central bank of the
             Philippines. These rates represent the official reference rates for
             the Philippine Peso against major world currencies.
           </p>
           <div className='mt-6 grid grid-cols-1 gap-6 md:grid-cols-2'>
-            <div className='border-kapwa-border-brand border-l-4 pl-4'>
-              <h3 className='text-kapwa-text-support mb-2 text-lg font-semibold'>
+            <div className='border-l-4 border-ba-blue-line pl-4'>
+              <h3 className='mb-2 text-lg font-extrabold text-ba-ink'>
                 Understanding Exchange Rates
               </h3>
-              <p className='text-kapwa-text-strong'>
+              <p className='text-ba-body'>
                 Exchange rates indicate how much of one currency can be
                 exchanged for another. The rates shown here represent the amount
                 of Philippine Pesos (PHP) needed to purchase one unit of the
                 foreign currency.
               </p>
             </div>
-            <div className='border-kapwa-border-brand border-l-4 pl-4'>
-              <h3 className='text-kapwa-text-support mb-2 text-lg font-semibold'>
+            <div className='border-l-4 border-ba-blue-line pl-4'>
+              <h3 className='mb-2 text-lg font-extrabold text-ba-ink'>
                 Official BSP Rates
               </h3>
-              <p className='text-kapwa-text-strong'>
+              <p className='text-ba-body'>
                 For official foreign exchange reference rates and more detailed
                 information, please visit the{' '}
                 <a
                   href='https://www.bsp.gov.ph/SitePages/Statistics/ExchangeRate.aspx'
-                  className='text-kapwa-text-brand hover:underline'
+                  className='text-ba-blue hover:underline'
                   target='_blank'
                   rel='noopener noreferrer'
                 >
@@ -483,7 +492,7 @@ const ForexPage: FC = () => {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 

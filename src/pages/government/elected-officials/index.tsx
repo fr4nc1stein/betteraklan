@@ -1,437 +1,337 @@
-import { useMemo } from 'react';
-
 import { Link } from 'react-router-dom';
 
-import { SiFacebook } from '@icons-pack/react-simple-icons';
-import { Button } from '@bettergov/kapwa/button';
 import {
-  ArrowRight,
+  ArrowRightIcon,
   BookOpenIcon,
-  Briefcase,
-  Gavel,
-  GlobeIcon,
-  Landmark,
+  Building2Icon,
+  ExternalLinkIcon,
   MapPinIcon,
-  ShieldCheck,
-  UserIcon,
+  PhoneIcon,
   UsersIcon,
 } from 'lucide-react';
 
-import {
-  ContactContainer,
-  ContactItem,
-} from '@/components/data-display/ContactInfo';
-import { DetailSection, PageHero } from '@/components/layout/PageLayouts';
-import { Badge } from '@/components/ui/Badge';
-import { Card, CardContent } from '@/components/ui/Card';
+import { NotListed, PageHead, buttonSecondary } from '@/components/site';
 
-import { toTitleCase } from '@/lib/stringUtils';
+import { config } from '@/lib/lguConfig';
+import { lguLabels } from '@/lib/lguLabels';
+import { cn } from '@/lib/utils';
 
+import departmentsData from '@/data/directory/departments.json';
 import executiveData from '@/data/directory/executive.json';
-import legislativeData from '@/data/directory/legislative.json';
 
-// --- Types ---
+import {
+  Avatar,
+  HelpWanted,
+  SourceLine,
+  SuggestLink,
+} from '../components/DirectoryUI';
+import {
+  BoardMember,
+  formatPersonName,
+  provincialBoard,
+  telHref,
+  withHonorific,
+} from '../lib/directory';
+
 interface ExecutiveOfficial {
   slug: string;
   name: string;
   role: string;
   office?: string;
   address?: string;
-  phone?: string;
-  email?: string;
-  website?: string;
+  phone?: string | null;
   isElected: boolean;
-  personId?: string;
 }
 
-interface Committee {
-  committee: string;
-  chairperson: string;
+const absoluteUrl = (url?: string | null) =>
+  url ? (/^https?:\/\//.test(url) ? url : `https://${url}`) : undefined;
+
+/** "Office of the Governor, Provincial Capitol" */
+function officeLine(o: ExecutiveOfficial): string {
+  const office = (o.office ?? '').replace(/\s+—\s+/g, ', ');
+  if (/^vice governor/i.test(o.role))
+    return `${office} · presides over the Provincial Board`;
+  if (o.address?.includes(lguLabels.seat) && !office.includes(lguLabels.seat))
+    return `${office}, ${lguLabels.seat}`;
+  return office;
 }
 
-interface CouncilMember {
-  name: string;
-  role: string;
-  contact?: string;
-  website?: string;
-  personId?: string;
-}
-
-// --- Sub-components ---
-
-function ElectedLeaderCard({ leader }: { leader: ExecutiveOfficial }) {
-  const isGovernor =
-    leader.slug.includes('mayor') && !leader.slug.includes('vice');
-  const Icon = isGovernor ? Landmark : Gavel;
-
-  const card = (
-    <Card className='group h-full'>
-      <CardContent className='flex h-full flex-col items-center space-y-4 py-6 text-center'>
-        <div className='relative'>
-          <div
-            className={`flex h-20 w-20 items-center justify-center rounded-full border-4 shadow-sm ${
-              isGovernor
-                ? 'bg-kapwa-bg-surface border-kapwa-border-brand text-kapwa-text-brand'
-                : 'bg-kapwa-bg-surface text-kapwa-text-disabled border-kapwa-bg-accent-orange-default'
-            }`}
-          >
-            <Icon className='h-10 w-10' />
-          </div>
-          {isGovernor && (
-            <div className='bg-kapwa-bg-brand-default text-kapwa-text-inverse absolute -right-1 -bottom-1 rounded-full border-2 border-white p-1.5 shadow-md'>
-              <ShieldCheck className='h-3.5 w-3.5' />
-            </div>
+const LeaderCard = ({
+  leader,
+  index,
+}: {
+  leader: ExecutiveOfficial;
+  index: number;
+}) => {
+  const name = withHonorific(leader.name);
+  const tel = telHref(leader.phone);
+  return (
+    <article className='flex gap-4 rounded-[18px] border border-ba-line bg-white p-5 shadow-[0_4px_7px_rgba(10,23,51,0.04)] md:gap-[18px] md:p-[22px]'>
+      <Avatar name={name} index={index} size='lg' />
+      <div className='flex min-w-0 flex-1 flex-col items-start gap-1.5'>
+        <span className='rounded-full bg-ba-blue-weak px-2.5 py-[3px] text-xs leading-[normal] font-bold text-ba-blue uppercase'>
+          {leader.role.replace(/,\s*/g, ' · ')}
+        </span>
+        <h3 className='text-lg leading-6 font-bold text-ba-ink md:text-xl md:leading-[26px]'>
+          {name}
+        </h3>
+        <p className='text-sm text-ba-muted'>{officeLine(leader)}</p>
+        <div className='pt-1.5'>
+          {leader.phone && tel ? (
+            <a href={tel} className={cn(buttonSecondary, 'px-3.5 py-2')}>
+              <PhoneIcon className='size-4' aria-hidden='true' />
+              Call {leader.phone}
+            </a>
+          ) : (
+            <NotListed
+              className='text-[13px]'
+              label='No office line listed yet'
+            />
           )}
         </div>
-
-        <div className='min-w-0 flex-1'>
-          <p className='text-kapwa-text-brand text-[10px] font-bold tracking-widest uppercase mb-1'>
-            {leader.office || 'Elected Official'}
-          </p>
-          <h2 className='text-kapwa-text-strong text-2xl leading-tight font-black'>
-            Hon. {toTitleCase(leader.name)}
-          </h2>
-          <Badge
-            variant={isGovernor ? 'primary' : 'secondary'}
-            className='mt-2'
-          >
-            {leader.role}
-          </Badge>
-        </div>
-
-        {(leader.email || leader.phone) && (
-          <div className='border-kapwa-border-weak w-full border-t pt-4'>
-            <ContactContainer variant='stack' className='text-left'>
-              <ContactItem
-                icon={Briefcase}
-                label='Email Address'
-                value={leader.email}
-                href={leader.email ? `mailto:${leader.email}` : undefined}
-              />
-              <ContactItem
-                icon={Briefcase}
-                label='Office Line'
-                value={leader.phone}
-              />
-            </ContactContainer>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+      </div>
+    </article>
   );
+};
 
-  return card;
-}
-
-function CouncilMemberCard({
-  member,
-  chairedCommittees,
+const MemberList = ({
+  title,
+  members,
+  startIndex,
 }: {
-  member: CouncilMember;
-  chairedCommittees: Committee[];
-}) {
-  const card = (
-    <Card className='border-kapwa-border-weak group flex h-full flex-col shadow-xs'>
-      <CardContent className='flex h-full flex-col space-y-4 p-4'>
-        {/* Row 1: Icon, Role, Name */}
-        <div className='flex items-start gap-3'>
-          <div className='border-kapwa-border-brand bg-kapwa-bg-surface text-kapwa-text-brand group-hover:bg-kapwa-bg-brand-default group-hover:text-kapwa-text-inverse shrink-0 rounded-lg border p-2 shadow-sm transition-colors'>
-            <UserIcon className='h-5 w-5' />
-          </div>
-          <div className='min-w-0 flex-1'>
-            <p className='text-kapwa-text-brand mb-0.5 text-[10px] font-bold tracking-widest uppercase'>
-              {member.role}
-            </p>
-            <h4 className='text-kapwa-text-strong text-base font-bold leading-tight'>
-              {toTitleCase(member.name)}
-            </h4>
-          </div>
-        </div>
-
-        {/* Row 2: Committee Chair box */}
-        {chairedCommittees.length > 0 ? (
-          <div className='border-kapwa-border-weak bg-kapwa-bg-surface-raised/50 flex flex-col gap-2 rounded-xl border p-3'>
-            <div className='mb-1 flex items-center gap-2'>
-              <BookOpenIcon className='text-kapwa-text-disabled h-3 w-3' />
-              <span className='text-kapwa-text-disabled text-[10px] font-bold tracking-widest uppercase'>
-                Committee Chair
-              </span>
+  title: string;
+  members: BoardMember[];
+  startIndex: number;
+}) => (
+  <section
+    aria-label={title}
+    className='flex flex-col rounded-[18px] border border-ba-line bg-white px-5 py-2'
+  >
+    <div className='flex items-center justify-between gap-3 py-3'>
+      <h3 className='text-base font-bold text-ba-ink'>{title}</h3>
+      <span className='text-[13px] whitespace-nowrap text-ba-muted'>
+        {members.length} {members.length === 1 ? 'member' : 'members'}
+      </span>
+    </div>
+    <ul>
+      {members.map((m, i) => {
+        const name = formatPersonName(m.name);
+        const role = /board member/i.test(m.role)
+          ? 'Board Member'
+          : m.role.replace(/\s+—.*$/, '');
+        return (
+          <li
+            key={m.name}
+            className='flex items-center gap-3 border-t border-ba-line py-2.5'
+          >
+            <Avatar name={name} index={startIndex + i} />
+            <div className='flex min-w-0 flex-1 flex-col gap-px'>
+              <p className='text-[15px] leading-[normal] font-semibold text-ba-ink'>
+                {name}
+              </p>
+              <p className='text-[13px] leading-[normal] text-ba-muted'>
+                {role}
+              </p>
             </div>
-            <ul className='flex flex-col gap-2'>
-              {chairedCommittees.map(c => (
-                <li
-                  key={c.committee}
-                  className='border-kapwa-border-weak bg-kapwa-bg-surface flex items-start gap-2 rounded-lg border px-2.5 py-2 shadow-sm'
-                >
-                  <div className='bg-kapwa-orange-600 mt-0.5 h-8 w-1 shrink-0 rounded-full opacity-80' />
-                  <span className='text-kapwa-text-strong wrap-break-word text-xs font-bold leading-snug'>
-                    {toTitleCase(c.committee)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : (
-          <div className='flex-1' />
-        )}
-
-        {/* Row 3: Social footer */}
-        {member.website && (
-          <div className='border-kapwa-border-weak mt-auto flex items-center justify-between border-t pt-3'>
-            <span className='text-kapwa-text-disabled text-[10px] font-medium tracking-wide uppercase'>
-              Social Profile
-            </span>
-            <a
-              href={member.website}
-              target='_blank'
-              rel='noreferrer'
-              className='hover:border-kapwa-border-brand hover:text-kapwa-text-brand border-kapwa-border-weak bg-kapwa-bg-surface flex items-center gap-2 rounded-lg border px-3 py-1.5 shadow-sm transition-all'
-            >
-              <span className='text-[10px] font-bold tracking-wider uppercase'>
-                Visit Page
-              </span>
-              <SiFacebook className='h-3.5 w-3.5' />
-            </a>
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  );
-
-  return card;
-}
-
-// --- Page ---
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+);
 
 export default function ElectedOfficialsPage() {
-  const allExecutive = executiveData as ExecutiveOfficial[];
-
-  const electedLeaders = useMemo(
-    () => allExecutive.filter(o => o.isElected),
-    [allExecutive]
+  const leaders = (executiveData as ExecutiveOfficial[]).filter(
+    o => o.isElected
   );
 
-  const sbData = legislativeData.find(
-    item => item.slug === 'sangguniang-panlalawigan'
+  const board = provincialBoard;
+  const members = board?.officials ?? [];
+  const district1 = members.filter(m => /1st district/i.test(m.role));
+  const district2 = members.filter(m => /2nd district/i.test(m.role));
+  const others = members.filter(
+    m => !/district/i.test(m.role) && !/presiding officer/i.test(m.role)
   );
-
-  const allMembers = (sbData?.officials ?? []) as CouncilMember[];
-  const district1Members = allMembers.filter(m =>
-    m.role.includes('1st District')
+  const committees = board?.permanent_committees ?? [];
+  const boardAddress = board?.address?.replace(
+    new RegExp(`,\\s*${config.lgu.province}$`),
+    ''
   );
-  const district2Members = allMembers.filter(m =>
-    m.role.includes('2nd District')
-  );
-  const exOfficioMembers = allMembers.filter(
-    m => !m.role.includes('District') && !m.role.includes('Presiding Officer')
-  );
-
-  const getChairedCommittees = (memberName: string): Committee[] =>
-    (sbData?.permanent_committees ?? []).filter(
-      c => c.chairperson?.toLowerCase() === memberName.toLowerCase()
-    ) as Committee[];
-
-  const websiteUrl = sbData?.website
-    ? sbData.website.startsWith('http')
-      ? sbData.website
-      : `https://${sbData.website}`
-    : undefined;
+  const boardWebsite = absoluteUrl(board?.website);
+  const otherOffices = Math.max(departmentsData.length - 3, 0);
 
   return (
-    <div className='space-y-8'>
-      <PageHero
-        title='Elected Officials'
-        description='The elected leaders and legislative body of the Provincial Government.'
-        breadcrumb={[
+    <>
+      <PageHead
+        breadcrumbs={[
           { label: 'Government', href: '/government' },
-          { label: 'Elected Officials', href: '/government/elected-officials' },
+          { label: 'Elected officials' },
         ]}
+        title='Elected officials'
+        description={`Who leads the ${config.lgu.fullName}: the Governor and Vice Governor, the district representatives, and the Provincial Board (${lguLabels.body}).`}
       />
 
-      {/* ── SECTION 1: EXECUTIVE BRANCH ── */}
-      <DetailSection
-        title='Executive Branch'
-        icon={Landmark}
-        className='shadow-sm'
-      >
-        <div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
-          {electedLeaders.map(leader => (
-            <ElectedLeaderCard key={leader.slug} leader={leader} />
-          ))}
-        </div>
-      </DetailSection>
-
-      {/* ── SECTION 2: OFFICE OF THE MAYOR STAFF ── */}
-      {/* {supportStaff.length > 0 && (
-        <DetailSection
-          title='Office of the Governor'
-          icon={Briefcase}
-          className='shadow-sm'
+      <div className='ba-container flex flex-col gap-10 pt-2 pb-14 md:gap-12 md:pb-16'>
+        {/* Executive and representatives */}
+        <section
+          aria-labelledby='executive-heading'
+          className='flex flex-col gap-4'
         >
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
-            {supportStaff.map(official => (
-              <Card
-                key={official.slug}
-                className='bg-kapwa-bg-surface border-kapwa-border-weak shadow-xs'
-              >
-                <CardContent className='flex items-start gap-3 p-4'>
-                  <div className='border-kapwa-border-weak bg-kapwa-bg-surface-raised text-kapwa-text-disabled shrink-0 rounded-lg border p-2'>
-                    <User2 className='h-5 w-5' />
-                  </div>
-                  <div className='min-w-0 flex-1'>
-                    <h4 className='text-kapwa-text-strong text-sm leading-snug font-bold'>
-                      {toTitleCase(official.name)}
-                    </h4>
-                    <p className='text-kapwa-text-brand mt-0.5 truncate text-[10px] font-bold tracking-widest uppercase'>
-                      {official.role}
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
+          <h2
+            id='executive-heading'
+            className='text-[22px] font-extrabold tracking-[-0.12px] text-ba-ink md:text-2xl'
+          >
+            Executive and representatives
+          </h2>
+          <div className='grid gap-4 md:grid-cols-2 md:gap-5'>
+            {leaders.map((leader, i) => (
+              <LeaderCard key={leader.slug} leader={leader} index={i + 2} />
             ))}
           </div>
-        </DetailSection>
-      )} */}
+        </section>
 
-      {/* ── SECTION 3: LEGISLATIVE BRANCH ── */}
-      {sbData && (
-        <DetailSection
-          title={sbData.chamber}
-          icon={UsersIcon}
-          className='shadow-sm'
-        >
-          {/* Chamber contact info */}
-          {(sbData.address || sbData.website) && (
-            <div className='mb-6'>
-              <ContactContainer variant='grid' className='md:grid-cols-2'>
-                {sbData.address && (
-                  <ContactItem
-                    icon={MapPinIcon}
-                    label='Office Location'
-                    value={sbData.address}
-                  />
-                )}
-                {websiteUrl && (
-                  <ContactItem
-                    icon={GlobeIcon}
-                    label='Official Portal'
-                    value='Visit Website'
-                    href={websiteUrl}
-                    isExternal
-                  />
-                )}
-              </ContactContainer>
-            </div>
-          )}
-
-          {/* Sangguniang Panlalawigan Members — by district, 2 columns */}
-          <div className='mb-8'>
-            <h3 className='text-kapwa-text-strong mb-4 text-sm font-bold tracking-widest uppercase'>
-              Sangguniang Panlalawigan Members
-            </h3>
-            <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
-              <div>
-                <p className='text-kapwa-text-brand mb-3 text-[11px] font-bold tracking-widest uppercase'>
-                  1st District
-                </p>
-                <div className='grid grid-cols-1 gap-4 items-stretch'>
-                  {district1Members.map(member => (
-                    <CouncilMemberCard
-                      key={member.name}
-                      member={member}
-                      chairedCommittees={getChairedCommittees(member.name)}
-                    />
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className='text-kapwa-text-brand mb-3 text-[11px] font-bold tracking-widest uppercase'>
-                  2nd District
-                </p>
-                <div className='grid grid-cols-1 gap-4 items-stretch'>
-                  {district2Members.map(member => (
-                    <CouncilMemberCard
-                      key={member.name}
-                      member={member}
-                      chairedCommittees={getChairedCommittees(member.name)}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Ex-officio members & secretariat */}
-          {exOfficioMembers.length > 0 && (
-            <div>
-              <h3 className='text-kapwa-text-strong mb-4 text-sm font-bold tracking-widest uppercase'>
-                Ex-Officio Members &amp; Secretariat
-              </h3>
-              <div className='grid grid-cols-1 gap-4 items-stretch sm:grid-cols-2 xl:grid-cols-3'>
-                {exOfficioMembers.map(member => (
-                  <CouncilMemberCard
-                    key={member.name}
-                    member={member}
-                    chairedCommittees={getChairedCommittees(member.name)}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Link to committees */}
-          <div className='border-kapwa-border-weak mt-6 flex flex-col items-center justify-between gap-4 border-t pt-6 sm:flex-row'>
-            <div className='flex items-center gap-3'>
-              <BookOpenIcon className='text-kapwa-text-disabled h-5 w-5 shrink-0' />
-              <div>
-                <p className='text-kapwa-text-strong text-sm font-bold'>
-                  Standing Committees
-                </p>
-                <p className='text-kapwa-text-disabled text-xs'>
-                  {sbData.permanent_committees?.length ?? 0} active committees
-                  with full member listings
-                </p>
-              </div>
-            </div>
-            <Link to='/government/elected-officials/committees'>
-              <Button
-                variant='outline'
-                size='sm'
-                className='text-[10px] font-bold tracking-widest uppercase'
-                rightIcon={<ArrowRight className='h-3 w-3' />}
-              >
-                View Committees
-              </Button>
-            </Link>
-          </div>
-        </DetailSection>
-      )}
-
-      {/* ── SECTION 4: DEPARTMENTS BRIDGE ── */}
-      <div className='border-kapwa-border-weak bg-kapwa-bg-surface-raised flex flex-col items-center justify-between gap-4 rounded-2xl border p-6 md:flex-row'>
-        <div className='flex items-center gap-4'>
-          <Briefcase className='text-kapwa-text-support h-8 w-8 shrink-0' />
-          <div>
-            <h4 className='text-kapwa-text-strong font-bold'>
-              Looking for Department Heads?
-            </h4>
-            <p className='text-kapwa-text-disabled text-sm'>
-              Provincial Treasurer, Assessor, Engineer, and other service heads
-              are listed in the directory.
-            </p>
-          </div>
-        </div>
-        <Link to='/government/departments'>
-          <Button
-            variant='outline'
-            size='sm'
-            className='text-[10px] font-bold tracking-widest uppercase'
-            rightIcon={<ArrowRight className='h-3 w-3' />}
+        {/* Provincial Board */}
+        {board && (
+          <section
+            aria-labelledby='board-heading'
+            className='flex flex-col gap-4'
           >
-            Go to Departments
-          </Button>
-        </Link>
+            <div className='flex flex-col gap-1'>
+              <h2
+                id='board-heading'
+                className='text-[22px] font-extrabold tracking-[-0.12px] text-ba-ink md:text-2xl'
+              >
+                Provincial Board ({lguLabels.body})
+              </h2>
+              <p className='text-[15px] text-ba-muted'>
+                Makes provincial ordinances.
+                {boardAddress && ` Meets at the ${boardAddress}.`}
+              </p>
+            </div>
+
+            <div className='grid items-start gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3 lg:items-stretch'>
+              {district1.length > 0 && (
+                <MemberList
+                  title='1st District'
+                  members={district1}
+                  startIndex={0}
+                />
+              )}
+              {district2.length > 0 && (
+                <MemberList
+                  title='2nd District'
+                  members={district2}
+                  startIndex={district1.length}
+                />
+              )}
+              {others.length > 0 && (
+                <MemberList
+                  title='Ex-officio & secretariat'
+                  members={others}
+                  startIndex={district1.length + district2.length}
+                />
+              )}
+            </div>
+
+            {(boardAddress || boardWebsite) && (
+              <div className='flex flex-col gap-3 rounded-[14px] bg-ba-surface px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6'>
+                {board.address && (
+                  <p className='flex items-center gap-2 text-sm font-medium text-ba-body'>
+                    <MapPinIcon
+                      className='size-[18px] shrink-0 text-ba-muted'
+                      aria-hidden='true'
+                    />
+                    {board.address}
+                  </p>
+                )}
+                {boardWebsite && (
+                  <a
+                    href={boardWebsite}
+                    target='_blank'
+                    rel='noreferrer'
+                    className='inline-flex items-center gap-1.5 text-sm font-semibold text-ba-blue hover:underline'
+                  >
+                    Official {lguLabels.body} website
+                    <ExternalLinkIcon
+                      className='size-[15px]'
+                      aria-hidden='true'
+                    />
+                  </a>
+                )}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Committees and departments */}
+        <div className='grid gap-4 md:grid-cols-2 md:gap-5'>
+          {committees.length > 0 ? (
+            <Link
+              to='/government/elected-officials/committees'
+              className='group flex items-center gap-4 rounded-[18px] border border-ba-line bg-white p-5 transition-colors hover:border-ba-blue-line md:p-[22px]'
+            >
+              <span
+                className='flex size-12 shrink-0 items-center justify-center rounded-xl bg-ba-surface text-ba-muted'
+                aria-hidden='true'
+              >
+                <BookOpenIcon className='size-[22px]' />
+              </span>
+              <span className='flex min-w-0 flex-1 flex-col gap-1'>
+                <span className='text-base font-bold text-ba-ink'>
+                  {committees.length} standing committees
+                </span>
+                <span className='text-sm text-ba-muted'>
+                  Who chairs each committee and who sits on it
+                </span>
+              </span>
+              <ArrowRightIcon
+                className='size-5 shrink-0 text-ba-blue transition-transform group-hover:translate-x-0.5'
+                aria-hidden='true'
+              />
+            </Link>
+          ) : (
+            <HelpWanted
+              icon={UsersIcon}
+              title='Standing committees aren’t listed yet'
+              text='Know who chairs which committee? Help us add them.'
+              action='Add committee info'
+              issueTitle={`Add ${lguLabels.body} standing committees`}
+            />
+          )}
+
+          <Link
+            to='/government/departments'
+            className='group flex items-center gap-4 rounded-[18px] bg-ba-blue-weak p-5 transition-colors hover:bg-[#e2ecff] md:p-[22px]'
+          >
+            <span
+              className='flex size-12 shrink-0 items-center justify-center rounded-xl bg-white text-ba-blue'
+              aria-hidden='true'
+            >
+              <Building2Icon className='size-[22px]' />
+            </span>
+            <span className='flex min-w-0 flex-1 flex-col gap-1'>
+              <span className='text-base font-bold text-ba-ink'>
+                Looking for a department head?
+              </span>
+              <span className='text-sm text-ba-muted'>
+                Treasurer, Assessor, Engineer and {otherOffices} other
+                provincial offices
+              </span>
+            </span>
+            <ArrowRightIcon
+              className='size-5 shrink-0 text-ba-blue transition-transform group-hover:translate-x-0.5'
+              aria-hidden='true'
+            />
+          </Link>
+        </div>
+
+        <SourceLine>
+          Source: BetterAklan directory of provincial officials. Spot a change
+          after an election or a wrong number?{' '}
+          <SuggestLink title='Update to elected officials'>Tell us</SuggestLink>
+          .
+        </SourceLine>
       </div>
-    </div>
+    </>
   );
 }

@@ -3,38 +3,31 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import {
-  AlertCircle,
-  ArrowLeft,
-  Calendar,
-  Coins,
-  DollarSign,
-  Download,
-  ExternalLink,
-  FileText,
-  Gavel,
-  ImageIcon,
-  Layers,
-  MapPin,
-  Search,
-  TrendingUp,
-  Users,
-  Video,
+  AlertCircleIcon,
+  ExternalLinkIcon,
+  FileTextIcon,
+  MapPinIcon,
+  SearchIcon,
+  VideoIcon,
 } from 'lucide-react';
 
-// --- Components ---
-import { DetailSection } from '@/components/layout/PageLayouts';
 import {
-  Breadcrumb,
-  BreadcrumbHome,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/navigation/Breadcrumb';
-import { Badge } from '@/components/ui/Badge';
-import { Card, CardContent } from '@/components/ui/Card';
-import { EmptyState } from '@/components/ui/EmptyState';
+  NotListed,
+  PageHead,
+  buttonPrimary,
+  buttonSecondary,
+} from '@/components/site';
+import {
+  Panel,
+  SourceBox,
+  StatTile,
+} from '@/components/data-display/DataBlocks';
+import { formatPesoWords } from '@/components/data-display/dataFormat';
+
+import {
+  ReportIssue,
+  StatusPill,
+} from '@/pages/transparency/components/TransparencyBlocks';
 
 import { formatPesoAdaptive } from '@/lib/format';
 import { config } from '@/lib/lguConfig';
@@ -127,7 +120,7 @@ interface DPWHProjectDetail {
 
 // --- Helpers ---
 const formatDate = (dateString?: string | null) => {
-  if (!dateString) return 'N/A';
+  if (!dateString) return null;
   try {
     return new Date(dateString).toLocaleDateString('en-PH', {
       year: 'numeric',
@@ -135,12 +128,12 @@ const formatDate = (dateString?: string | null) => {
       day: 'numeric',
     });
   } catch {
-    return 'N/A';
+    return null;
   }
 };
 
 const formatDateTime = (dateString?: string | null) => {
-  if (!dateString) return 'N/A';
+  if (!dateString) return null;
   try {
     return new Date(dateString).toLocaleString('en-PH', {
       year: 'numeric',
@@ -150,26 +143,22 @@ const formatDateTime = (dateString?: string | null) => {
       minute: '2-digit',
     });
   } catch {
-    return 'N/A';
+    return null;
   }
 };
 
-const getStatusVariant = (
-  status: string
-): 'success' | 'warning' | 'error' | 'primary' | 'slate' => {
+const statusTone = (status: string) => {
   switch (status) {
     case 'Completed':
-      return 'success';
+      return 'green' as const;
     case 'On-Going':
-      return 'primary';
+      return 'blue' as const;
     case 'For Procurement':
-      return 'warning';
-    case 'Not Started':
-      return 'slate';
+      return 'amber' as const;
     case 'Terminated':
-      return 'error';
+      return 'red' as const;
     default:
-      return 'slate';
+      return 'grey' as const;
   }
 };
 
@@ -208,580 +197,449 @@ export default function InfrastructureDetail() {
     loadProjectDetail();
   }, [contractId]);
 
-  // --- Sub-components for Cleaner Render ---
-  const DocumentRow = ({ label, url }: { label: string; url?: string }) => {
-    if (!url) return null;
-    return (
-      <a
-        href={url}
-        target='_blank'
-        rel='noopener noreferrer'
-        className='flex justify-between items-center p-3 rounded-xl border transition-all group hover:border-kapwa-border-brand border-kapwa-border-weak bg-kapwa-bg-surface hover:bg-kapwa-bg-surface-raised'
-      >
-        <div className='flex gap-3 items-center'>
-          <div className='p-2 rounded-lg border transition-colors group-hover:text-kapwa-text-brand border-kapwa-border-weak bg-kapwa-bg-surface-raised text-kapwa-text-disabled'>
-            <FileText className='w-4 h-4' />
-          </div>
-          <span className='text-sm font-bold text-kapwa-text-support group-hover:text-kapwa-text-strong'>
-            {label}
-          </span>
-        </div>
-        <ExternalLink className='group-hover:text-kapwa-text-brand-600 text-kapwa-text-support h-3.5 w-3.5 transition-colors' />
-      </a>
-    );
-  };
-
   const InfoRow = ({
     label,
     value,
+    className,
   }: {
     label: string;
     value?: string | number | null;
+    className?: string;
   }) => (
-    <div>
-      <label className='text-kapwa-text-disabled mb-1 block text-[10px] font-bold tracking-widest uppercase'>
-        {label}
-      </label>
-      <p className='text-sm font-bold text-kapwa-text-strong wrap-break-word'>
-        {value || 'N/A'}
-      </p>
+    <div className={className}>
+      <dt className='text-[13px] font-medium text-ba-muted'>{label}</dt>
+      <dd className='mt-0.5 text-[15px] font-semibold break-words text-ba-ink'>
+        {value || <span className='font-normal text-ba-faint'>Not listed</span>}
+      </dd>
     </div>
   );
 
+  const DocumentRow = ({ label, url }: { label: string; url?: string }) => {
+    if (!url) return null;
+    return (
+      <li>
+        <a
+          href={url}
+          target='_blank'
+          rel='noopener noreferrer'
+          className='group flex items-center justify-between gap-3 rounded-xl border border-ba-line px-3.5 py-3 transition-colors hover:border-ba-blue-line hover:bg-ba-blue-weak'
+        >
+          <span className='flex items-center gap-2.5 text-[14px] font-semibold text-ba-ink'>
+            <FileTextIcon className='size-4 text-ba-blue' aria-hidden='true' />
+            {label}
+          </span>
+          <ExternalLinkIcon
+            className='size-4 text-ba-faint group-hover:text-ba-blue'
+            aria-hidden='true'
+          />
+        </a>
+      </li>
+    );
+  };
+
+  const crumbs = [
+    { label: 'Transparency', href: '/transparency' },
+    { label: 'Infrastructure', href: '/transparency/infrastructure' },
+  ];
+
   if (loading)
     return (
-      <div className='container px-4 pt-20 mx-auto space-y-8 min-h-screen animate-in fade-in'>
-        <div className='w-1/3 h-8 rounded animate-pulse bg-kapwa-bg-hover' />
-        <div className='w-full h-64 rounded-3xl animate-pulse bg-kapwa-bg-hover' />
+      <div className='ba-container flex flex-col gap-4 pt-9'>
+        <div className='h-5 w-1/3 animate-pulse rounded bg-ba-surface' />
+        <div className='h-12 w-2/3 animate-pulse rounded bg-ba-surface' />
+        <div className='h-64 w-full animate-pulse rounded-[18px] bg-ba-surface' />
       </div>
     );
 
   if (error || !project)
     return (
-      <div className='container px-4 pt-20 mx-auto min-h-screen animate-in fade-in'>
-        <EmptyState
-          title='Project Unavailable'
-          message={error || 'Project not found'}
-          actionHref='/transparency/infrastructure'
-          actionLabel='Return to List'
-          icon={AlertCircle}
+      <>
+        <PageHead
+          breadcrumbs={[...crumbs, { label: contractId ?? 'Project' }]}
+          title='Project not available'
+          description={
+            error || 'We could not find this project in the DPWH records.'
+          }
         />
-      </div>
+        <div className='ba-container'>
+          <div className='flex flex-col items-start gap-4 rounded-[18px] border border-ba-line p-6'>
+            <AlertCircleIcon
+              className='size-6 text-ba-faint'
+              aria-hidden='true'
+            />
+            <p className='text-[15px] text-ba-muted'>
+              The project service may be down, or the contract ID may have
+              changed.
+            </p>
+            <Link to='/transparency/infrastructure' className={buttonPrimary}>
+              Back to all projects
+            </Link>
+          </div>
+        </div>
+      </>
     );
 
   const hasDocuments =
     project.links && Object.values(project.links).some(link => !!link);
+  const paidShare =
+    project.budget > 0 ? (project.amountPaid / project.budget) * 100 : null;
+  const lat = project.latitude || project.location.coordinates?.latitude;
+  const lon = project.longitude || project.location.coordinates?.longitude;
 
   return (
-    <div className='pb-20 mx-auto space-y-8 max-w-7xl duration-500 animate-in fade-in'>
-      {/* 1. Breadcrumb */}
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbHome href='/' />
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink href='/transparency/infrastructure'>
-              Infrastructure
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>{project.contractId}</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-
-      {/* 2. Header Section */}
-      <div className='mb-8'>
-        <Link
-          to='/transparency/infrastructure'
-          className='inline-flex gap-2 items-center mb-6 text-xs font-bold tracking-widest uppercase transition-colors hover:text-kapwa-text-brand text-kapwa-text-disabled'
-        >
-          <ArrowLeft className='w-4 h-4' /> Return to List
-        </Link>
-
-        <div className='flex flex-col gap-6'>
-          <div className='max-w-4xl'>
-            <div className='flex flex-wrap gap-3 items-center mb-4'>
-              <Badge
-                variant={getStatusVariant(project.status)}
-                className='gap-1.5 px-2.5 py-1 text-[10px]'
-              >
-                {project.status}
-              </Badge>
-              <span className='border-kapwa-border-weak bg-kapwa-bg-surface-raised text-kapwa-text-disabled rounded border px-2 py-0.5 font-mono text-xs font-medium'>
-                {project.contractId}
-              </span>
-              {project.isLive && (
-                <Badge variant='error' className='animate-pulse'>
-                  Live Stream
-                </Badge>
-              )}
-              {project.isVerifiedByDpwh && (
-                <Badge variant='success'>DPWH Verified</Badge>
-              )}
-            </div>
-            <h1 className='text-kapwa-text-strong kapwa-heading-xl font-extrabold leading-tight'>
-              {project.description}
-            </h1>
-          </div>
+    <>
+      <PageHead
+        breadcrumbs={[...crumbs, { label: project.contractId }]}
+        title={
+          <span className='block text-[26px] leading-[32px] md:text-[34px] md:leading-[42px]'>
+            {project.description}
+          </span>
+        }
+        description={`${project.category || 'Infrastructure project'}${
+          project.location.municipality
+            ? ` in ${project.location.municipality}`
+            : ''
+        }, ${project.location.province}. Contract ${project.contractId}.`}
+      >
+        <div className='flex flex-wrap items-center gap-2'>
+          <StatusPill tone={statusTone(project.status)}>
+            {project.status}
+          </StatusPill>
+          {project.isVerifiedByDpwh && (
+            <StatusPill tone='green'>Verified by DPWH</StatusPill>
+          )}
+          {project.isLive && <StatusPill tone='red'>Live stream</StatusPill>}
         </div>
-      </div>
+      </PageHead>
 
-      {/* 3. Key Stats Grid */}
-      <div className='grid grid-cols-1 gap-4 mb-8 sm:grid-cols-2 lg:grid-cols-4'>
-        <Card className='shadow-sm border-kapwa-border-weak'>
-          <CardContent className='flex flex-col justify-between p-5 h-full'>
-            <div className='flex gap-2 items-center mb-2'>
-              <div className='border-kapwa-border-weak bg-kapwa-bg-surface-raised text-kapwa-text-disabled rounded-md border p-1.5'>
-                <DollarSign className='w-4 h-4' />
-              </div>
-              <span className='text-kapwa-text-disabled text-[10px] font-bold tracking-widest uppercase'>
-                Total Budget
-              </span>
-            </div>
-            <div>
-              <p
-                className='text-2xl font-black truncate text-kapwa-text-strong'
-                title={formatPesoAdaptive(project.budget).fullString}
-              >
-                {formatPesoAdaptive(project.budget).fullString}
-              </p>
-              <p className='text-kapwa-text-disabled mt-0.5 text-xs font-medium'>
-                Allocated
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className='shadow-sm border-kapwa-border-weak'>
-          <CardContent className='flex flex-col justify-between p-5 h-full'>
-            <div className='flex gap-2 items-center mb-2'>
-              <div className='border-kapwa-border-weak bg-kapwa-bg-surface-raised text-kapwa-text-disabled rounded-md border p-1.5'>
-                <Coins className='w-4 h-4' />
-              </div>
-              <span className='text-kapwa-text-disabled text-[10px] font-bold tracking-widest uppercase'>
-                Paid Amount
-              </span>
-            </div>
-            <div>
-              <p
-                className='text-2xl font-black truncate text-kapwa-text-strong'
-                title={formatPesoAdaptive(project.amountPaid).fullString}
-              >
-                {formatPesoAdaptive(project.amountPaid).fullString}
-              </p>
-              <p className='text-kapwa-text-disabled mt-0.5 text-xs font-medium'>
-                {project.budget > 0
-                  ? ((project.amountPaid / project.budget) * 100).toFixed(1)
-                  : 0}
-                % disbursed
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className='shadow-sm bg-kapwa-bg-surface-raised/50 border-kapwa-border-weak'>
-          <CardContent className='flex flex-col justify-between p-5 h-full'>
-            <div className='flex gap-2 items-center mb-2'>
-              <div className='border-kapwa-border-weak bg-kapwa-bg-surface text-kapwa-text-disabled rounded-md border p-1.5'>
-                <TrendingUp className='w-4 h-4' />
-              </div>
-              <span className='text-kapwa-text-disabled text-[10px] font-bold tracking-widest uppercase'>
-                Progress
-              </span>
-            </div>
-            <div>
-              <p className='mb-2 text-2xl font-black text-kapwa-text-brand'>
-                {project.progress.toFixed(1)}%
-              </p>
-              <div className='overflow-hidden w-full h-2 rounded-full bg-kapwa-bg-active'>
-                <div
-                  className='h-full rounded-full transition-all bg-kapwa-bg-brand-default'
+      <div className='ba-container flex flex-col gap-5 md:gap-6'>
+        <section
+          aria-label='Headline numbers'
+          className='grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4'
+        >
+          <StatTile
+            label='Budget'
+            value={project.budget ? formatPesoWords(project.budget) : undefined}
+            note='Allocated for the contract'
+          />
+          <StatTile
+            label='Paid so far'
+            value={
+              project.amountPaid !== undefined && project.amountPaid !== null
+                ? formatPesoWords(project.amountPaid)
+                : undefined
+            }
+            note={
+              paidShare !== null
+                ? `${paidShare.toFixed(1)}% of the budget`
+                : undefined
+            }
+          />
+          <StatTile
+            label='Progress'
+            value={`${project.progress.toFixed(1)}%`}
+            note={
+              <span className='mt-1 block h-1.5 overflow-hidden rounded-full bg-ba-line'>
+                <span
+                  className='block h-full rounded-full bg-ba-blue'
                   style={{ width: `${Math.min(project.progress, 100)}%` }}
                 />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className='shadow-sm border-kapwa-border-weak'>
-          <CardContent className='flex flex-col justify-between p-5 h-full'>
-            <div className='flex gap-2 items-center mb-2'>
-              <div className='border-kapwa-border-weak bg-kapwa-bg-surface-raised text-kapwa-text-disabled rounded-md border p-1.5'>
-                <Calendar className='w-4 h-4' />
-              </div>
-              <span className='text-kapwa-text-disabled text-[10px] font-bold tracking-widest uppercase'>
-                Fiscal Year
               </span>
-            </div>
-            <div>
-              <p className='text-2xl font-black text-kapwa-text-strong'>
-                {project.infraYear}
-              </p>
-              <p className='text-kapwa-text-disabled mt-0.5 truncate text-xs font-medium'>
-                {project.programName}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+            }
+          />
+          <StatTile
+            label='Fiscal year'
+            value={project.infraYear || undefined}
+            note={project.programName}
+          />
+        </section>
 
-      {/* 4. Main Two-Column Layout */}
-      <div className='grid grid-cols-1 gap-8 lg:grid-cols-3'>
-        {/* LEFT: MAIN INFO */}
-        <div className='space-y-8 lg:col-span-2'>
-          {/* Project Information */}
-          <DetailSection title='Project Information' icon={FileText}>
-            <div className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
-              <InfoRow label='Contract ID' value={project.contractId} />
-              <InfoRow label='Category' value={project.category} />
-              <InfoRow label='Infra Type' value={project.location.infraType} />
-              <InfoRow label='Program' value={project.programName} />
-              <div className='sm:col-span-2'>
+        <div className='grid items-start gap-5 lg:grid-cols-3'>
+          <div className='flex flex-col gap-5 lg:col-span-2'>
+            <Panel title='About the project'>
+              <dl className='grid gap-4 sm:grid-cols-2'>
+                <InfoRow label='Category' value={project.category} />
                 <InfoRow
-                  label='Source of Funds'
+                  label='Type of work'
+                  value={project.location.infraType || project.infraType}
+                />
+                <InfoRow label='Program' value={project.programName} />
+                <InfoRow
+                  label='Source of funds'
                   value={project.sourceOfFunds}
                 />
-              </div>
-            </div>
-          </DetailSection>
+              </dl>
+            </Panel>
 
-          {/* Timeline */}
-          <DetailSection title='Timeline' icon={Calendar}>
-            <div className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
-              <InfoRow
-                label='Start Date'
-                value={formatDate(project.startDate)}
-              />
-              <InfoRow
-                label='Completion Date'
-                value={formatDate(project.completionDate)}
-              />
-              <InfoRow
-                label='Contract Effectivity'
-                value={formatDate(project.contractEffectivityDate)}
-              />
-              <InfoRow
-                label='Expiry Date'
-                value={formatDate(project.expiryDate)}
-              />
-              {project.nysReason && (
-                <div className='p-3 rounded-lg border border-kapwa-border-weak bg-kapwa-bg-surface-raised sm:col-span-2'>
-                  <InfoRow
-                    label='Reason for Delay (NYS)'
-                    value={project.nysReason}
-                  />
-                </div>
-              )}
-            </div>
-          </DetailSection>
-
-          {/* Contractor & Bidders (New Section!) */}
-          <DetailSection title='Contractor Information' icon={Users}>
-            <div className='space-y-6'>
-              <div>
+            <Panel title='Timeline'>
+              <dl className='grid gap-4 sm:grid-cols-2'>
+                <InfoRow label='Start' value={formatDate(project.startDate)} />
                 <InfoRow
-                  label='Primary Contractor'
-                  value={project.contractor}
+                  label='Completion'
+                  value={formatDate(project.completionDate)}
                 />
-                {project.winnerNames && (
-                  <p className='mt-1 text-xs text-kapwa-text-disabled'>
-                    Winner: {project.winnerNames}
-                  </p>
+                <InfoRow
+                  label='Contract effective'
+                  value={formatDate(project.contractEffectivityDate)}
+                />
+                <InfoRow
+                  label='Contract expiry'
+                  value={formatDate(project.expiryDate)}
+                />
+                {project.nysReason && (
+                  <InfoRow
+                    label='Why it has not started'
+                    value={project.nysReason}
+                    className='rounded-xl bg-ba-surface p-3 sm:col-span-2'
+                  />
                 )}
-              </div>
+              </dl>
+            </Panel>
 
+            <Panel title='Contractor'>
+              <dl className='grid gap-4'>
+                <InfoRow label='Main contractor' value={project.contractor} />
+                {project.winnerNames && (
+                  <InfoRow label='Winning bid' value={project.winnerNames} />
+                )}
+              </dl>
               {project.bidders && project.bidders.length > 0 && (
                 <div>
-                  <label className='text-kapwa-text-disabled mb-3 block text-[10px] font-bold tracking-widest uppercase'>
-                    Participating Bidders
-                  </label>
-                  <div className='space-y-2'>
+                  <h3 className='mb-2 text-[13px] font-medium text-ba-muted'>
+                    Bidders ({project.bidders.length})
+                  </h3>
+                  <ul className='flex flex-col gap-2'>
                     {project.bidders.map((bidder, i) => (
-                      <div
-                        key={i}
-                        className={`flex items-center justify-between rounded-lg border p-3 ${bidder.isWinner ? 'border-kapwa-border-success bg-kapwa-bg-success-weak' : 'bg-kapwa-bg-surface border-kapwa-border-weak'}`}
+                      <li
+                        key={`${bidder.name}-${i}`}
+                        className='flex items-center justify-between gap-3 rounded-xl border border-ba-line px-3.5 py-3'
                       >
-                        <div>
-                          <p
-                            className={`text-sm font-bold ${bidder.isWinner ? 'text-kapwa-text-success' : 'text-kapwa-text-support'}`}
-                          >
+                        <span className='min-w-0'>
+                          <span className='block text-[14px] font-semibold text-ba-ink'>
                             {bidder.name}
-                          </p>
+                          </span>
                           {bidder.pcabId && (
-                            <p className='text-xs text-kapwa-text-disabled'>
-                              PCAB: {bidder.pcabId}
-                            </p>
+                            <span className='text-[12px] text-ba-muted'>
+                              PCAB {bidder.pcabId}
+                            </span>
                           )}
-                        </div>
-                        <div className='text-right'>
+                        </span>
+                        <span className='flex shrink-0 items-center gap-2'>
                           {bidder.isWinner && (
-                            <Badge variant='success' className='mb-1'>
-                              Winner
-                            </Badge>
+                            <StatusPill tone='green'>Winner</StatusPill>
                           )}
-                          <p className='font-mono text-xs text-kapwa-text-disabled'>
+                          <span className='text-[12px] text-ba-muted tabular-nums'>
                             {bidder.participation}%
-                          </p>
-                        </div>
-                      </div>
+                          </span>
+                        </span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               )}
-            </div>
-          </DetailSection>
+            </Panel>
 
-          {/* Procurement Details (New Section!) */}
-          {project.procurement && (
-            <DetailSection title='Procurement Details' icon={Gavel}>
-              <div className='space-y-6'>
-                <InfoRow
-                  label='Contract Name'
-                  value={project.procurement.contractName}
-                />
-                <div className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
-                  <InfoRow label='ABC' value={project.procurement.abc} />
+            {project.procurement && (
+              <Panel title='Bidding'>
+                <dl className='grid gap-4 sm:grid-cols-2'>
                   <InfoRow
-                    label='Award Amount'
+                    label='Contract name'
+                    value={project.procurement.contractName}
+                    className='sm:col-span-2'
+                  />
+                  <InfoRow
+                    label='Approved budget (ABC)'
+                    value={project.procurement.abc}
+                  />
+                  <InfoRow
+                    label='Award amount'
                     value={project.procurement.awardAmount}
                   />
                   <InfoRow
-                    label='Status Code'
+                    label='Procurement status'
                     value={project.procurement.status}
                   />
                   <InfoRow
-                    label='Funding Instrument'
+                    label='Funding instrument'
                     value={project.procurement.fundingInstrument}
                   />
-                </div>
-                <div className='grid grid-cols-1 gap-4 pt-4 border-t border-kapwa-border-weak sm:grid-cols-3'>
                   <InfoRow
-                    label='Advertisement'
+                    label='Advertised'
                     value={formatDateTime(
                       project.procurement.advertisementDate
                     )}
                   />
                   <InfoRow
-                    label='Bid Submission'
+                    label='Bids due'
                     value={formatDateTime(
                       project.procurement.bidSubmissionDeadline
                     )}
                   />
                   <InfoRow
-                    label='Award Date'
+                    label='Awarded'
                     value={formatDateTime(project.procurement.dateOfAward)}
                   />
-                </div>
-              </div>
-            </DetailSection>
-          )}
-
-          {/* Project Components (New Section!) */}
-          {project.components && project.components.length > 0 && (
-            <DetailSection
-              title={`Components (${project.components.length})`}
-              icon={Layers}
-            >
-              <div className='space-y-3'>
-                {project.components.map((comp, idx) => (
-                  <div
-                    key={idx}
-                    className='p-4 rounded-xl border border-kapwa-border-weak bg-kapwa-bg-surface-raised'
-                  >
-                    <div className='flex justify-between items-start mb-2'>
-                      <h4 className='text-sm font-bold text-kapwa-text-strong'>
-                        Component {idx + 1}
-                      </h4>
-                      <span className='border-kapwa-border-weak bg-kapwa-bg-surface text-kapwa-text-disabled rounded border px-1.5 py-0.5 font-mono text-[10px]'>
-                        {comp.componentId}
-                      </span>
-                    </div>
-                    <p className='mb-3 text-xs leading-relaxed text-kapwa-text-support'>
-                      {comp.description}
-                    </p>
-                    <div className='grid grid-cols-2 gap-2 text-xs'>
-                      <p>
-                        <span className='text-kapwa-text-disabled'>Type:</span>{' '}
-                        <span className='font-medium text-kapwa-text-strong'>
-                          {comp.infraType}
-                        </span>
-                      </p>
-                      <p>
-                        <span className='text-kapwa-text-disabled'>Work:</span>{' '}
-                        <span className='font-medium text-kapwa-text-strong'>
-                          {comp.typeOfWork}
-                        </span>
-                      </p>
-                      <p>
-                        <span className='text-kapwa-text-disabled'>
-                          Coords:
-                        </span>{' '}
-                        <span className='font-mono text-kapwa-text-support'>
-                          {comp.coordinates?.latitude.toFixed(5)},{' '}
-                          {comp.coordinates?.longitude.toFixed(5)}
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </DetailSection>
-          )}
-        </div>
-
-        {/* RIGHT: ACTIONS & MEDIA */}
-        <div className='space-y-6'>
-          {/* Documents */}
-          <DetailSection title='Documents' icon={Download}>
-            {hasDocuments ? (
-              <div className='space-y-2'>
-                <DocumentRow
-                  label='Advertisement'
-                  url={project.links?.advertisement}
-                />
-                <DocumentRow
-                  label='Notice of Award'
-                  url={project.links?.noticeOfAward}
-                />
-                <DocumentRow
-                  label='Contract Agreement'
-                  url={project.links?.contractAgreement}
-                />
-                <DocumentRow
-                  label='Notice to Proceed'
-                  url={project.links?.noticeToProceed}
-                />
-                <DocumentRow
-                  label='Program of Work'
-                  url={project.links?.programOfWork}
-                />
-                <DocumentRow
-                  label='Engineering Design'
-                  url={project.links?.engineeringDesign}
-                />
-              </div>
-            ) : (
-              <div className='p-4 text-center rounded-xl border border-dashed border-kapwa-border-weak bg-kapwa-bg-surface-raised'>
-                <p className='text-xs font-medium text-kapwa-text-disabled'>
-                  No public documents available.
-                </p>
-              </div>
+                </dl>
+              </Panel>
             )}
-          </DetailSection>
 
-          {/* Location */}
-          <DetailSection title='Location' icon={MapPin}>
-            <div className='space-y-4'>
-              <div>
-                <InfoRow
-                  label='Region / Province'
-                  value={`${project.location.region}, ${project.location.province}`}
-                />
-              </div>
+            {project.components && project.components.length > 0 && (
+              <Panel
+                title={`Parts of the project (${project.components.length})`}
+              >
+                <ul className='flex flex-col gap-3'>
+                  {project.components.map((comp, idx) => (
+                    <li
+                      key={comp.componentId || idx}
+                      className='rounded-xl bg-ba-surface p-4'
+                    >
+                      <p className='text-[14px] leading-[21px] text-ba-body'>
+                        {comp.description}
+                      </p>
+                      <p className='mt-2 text-[12px] text-ba-muted'>
+                        {[comp.infraType, comp.typeOfWork]
+                          .filter(Boolean)
+                          .join(' · ')}
+                        {comp.componentId && (
+                          <span className='font-mono text-ba-faint'>
+                            {' '}
+                            · {comp.componentId}
+                          </span>
+                        )}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
+            )}
+          </div>
 
-              {project.latitude && project.longitude ? (
-                <>
-                  <div className='border-kapwa-border-weak bg-kapwa-bg-surface-raised text-kapwa-text-disabled rounded border p-2 text-center font-mono text-[10px]'>
-                    {project.latitude.toFixed(6)},{' '}
-                    {project.longitude.toFixed(6)}
-                  </div>
-                  <a
-                    href={`https://www.google.com/maps?q=${project.latitude},${project.longitude}`}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    className='hover:border-kapwa-border-brand hover:text-kapwa-text-brand border-kapwa-border-weak bg-kapwa-bg-surface text-kapwa-text-support flex w-full items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold shadow-sm transition-all'
-                  >
-                    View on Google Maps <ExternalLink className='w-3 h-3' />
-                  </a>
-                </>
+          <div className='flex flex-col gap-5'>
+            <Panel title='Documents'>
+              {hasDocuments ? (
+                <ul className='flex flex-col gap-2'>
+                  <DocumentRow
+                    label='Advertisement'
+                    url={project.links?.advertisement}
+                  />
+                  <DocumentRow
+                    label='Notice of award'
+                    url={project.links?.noticeOfAward}
+                  />
+                  <DocumentRow
+                    label='Contract agreement'
+                    url={project.links?.contractAgreement}
+                  />
+                  <DocumentRow
+                    label='Notice to proceed'
+                    url={project.links?.noticeToProceed}
+                  />
+                  <DocumentRow
+                    label='Program of work'
+                    url={project.links?.programOfWork}
+                  />
+                  <DocumentRow
+                    label='Engineering design'
+                    url={project.links?.engineeringDesign}
+                  />
+                </ul>
               ) : (
-                <div className='p-4 text-center rounded-xl border border-dashed border-kapwa-border-weak bg-kapwa-bg-surface-raised'>
-                  <MapPin className='mx-auto mb-2 w-6 h-6 text-kapwa-text-support' />
-                  <p className='text-xs text-kapwa-text-disabled'>
-                    No coordinates available
-                  </p>
-                </div>
+                <p className='text-[14px]'>
+                  <NotListed label='No public documents yet' />
+                </p>
               )}
-            </div>
-          </DetailSection>
+            </Panel>
 
-          {/* Images */}
-          {project.imageSummary && (
-            <DetailSection title='Images' icon={ImageIcon}>
-              <div className='flex justify-between items-center'>
-                <span className='text-sm text-kapwa-text-support'>
-                  Total Images
-                </span>
-                <span className='font-bold text-kapwa-text-strong'>
-                  {project.imageSummary.totalImages}
-                </span>
-              </div>
-              {project.imageSummary.latestImageDate && (
-                <div className='flex justify-between items-center pt-2 mt-2 border-t border-kapwa-border-weak'>
-                  <span className='text-xs text-kapwa-text-disabled'>
-                    Latest
-                  </span>
-                  <span className='text-xs font-medium text-kapwa-text-support'>
-                    {formatDate(project.imageSummary.latestImageDate)}
-                  </span>
-                </div>
+            <Panel title='Location'>
+              <dl>
+                <InfoRow
+                  label='Where'
+                  value={[
+                    project.location.municipality,
+                    project.location.province,
+                    project.location.region,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
+                />
+              </dl>
+              {lat && lon ? (
+                <Link
+                  to={`/map?lat=${lat}&lon=${lon}&label=${encodeURIComponent(
+                    project.contractId
+                  )}`}
+                  className={buttonSecondary}
+                >
+                  <MapPinIcon className='size-4' aria-hidden='true' />
+                  Show on the map
+                </Link>
+              ) : (
+                <p className='text-[14px]'>
+                  <NotListed label='Exact location not listed yet' />
+                </p>
               )}
-            </DetailSection>
-          )}
+            </Panel>
 
-          {/* Live Stream */}
-          {project.isLive && project.livestreamUrl && (
-            <div className='p-5 rounded-2xl border-2 border-kapwa-border-danger bg-kapwa-bg-danger-weak'>
-              <div className='flex gap-2 items-center mb-3 text-kapwa-text-danger'>
-                <Video className='w-5 h-5 animate-pulse' />
-                <span className='font-bold'>Live Feed</span>
-              </div>
+            {project.imageSummary && (
+              <Panel title='Site photos'>
+                <p className='text-[14px] text-ba-muted'>
+                  {project.imageSummary.totalImages.toLocaleString()} photos
+                  {project.imageSummary.latestImageDate &&
+                    `, latest ${formatDate(project.imageSummary.latestImageDate)}`}
+                  .
+                </p>
+              </Panel>
+            )}
+
+            {project.isLive && project.livestreamUrl && (
               <a
                 href={project.livestreamUrl}
                 target='_blank'
                 rel='noreferrer'
-                className='flex gap-2 justify-center items-center py-3 w-full font-bold rounded-xl shadow-lg transition-colors bg-kapwa-bg-danger-default text-kapwa-text-inverse hover:bg-kapwa-bg-danger-default'
+                className={buttonPrimary}
               >
-                Watch Stream <ExternalLink className='w-4 h-4' />
+                <VideoIcon className='size-4' aria-hidden='true' />
+                Watch the live feed
               </a>
-            </div>
-          )}
+            )}
 
-          {/* Bisto Link */}
-          <div className='p-4 rounded-xl border border-kapwa-border-weak bg-kapwa-bg-surface-raised'>
-            <p className='mb-3 text-xs leading-relaxed text-kapwa-text-disabled'>
-              Verify status on national platform.
-            </p>
-            <a
-              href={`https://bisto.ph/project/${encodeURIComponent(project.contractId)}`} //waiting for bisto.ph PR
-              target='_blank'
-              rel='noreferrer'
-              className='hover:border-kapwa-border-brand hover:text-kapwa-text-brand border-kapwa-border-weak bg-kapwa-bg-surface text-kapwa-text-support flex w-full items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold shadow-sm transition-all'
-            >
-              Search on Bisto.ph <Search className='w-3 h-3' />
-            </a>
+            <Panel title='Check it yourself'>
+              <p className='-mt-2 text-[14px] leading-[21px] text-ba-muted'>
+                See photos and reports from people near the site, or add your
+                own.
+              </p>
+              <a
+                href={`https://bisto.ph/project/${encodeURIComponent(project.contractId)}`}
+                target='_blank'
+                rel='noreferrer'
+                className={buttonSecondary}
+              >
+                <SearchIcon className='size-4' aria-hidden='true' />
+                Find it on Bisto.ph
+              </a>
+            </Panel>
           </div>
         </div>
-      </div>
 
-      <div className='pt-8 text-center'>
-        <p className='text-xs text-kapwa-text-disabled'>
+        <SourceBox>
           Source:{' '}
           <a
             href='https://transparency.bettergov.ph/dpwh/'
             target='_blank'
             rel='noopener noreferrer'
-            className='inline-flex gap-1 items-center font-bold transition-colors text-kapwa-text-brand hover:text-kapwa-text-brand-bold hover:underline'
+            className='font-medium text-ba-blue hover:underline'
           >
-            DPWH Infrastructure Transparency Interface via {config.portal.name}
-            <ExternalLink className='w-3 h-3' />
-          </a>
-        </p>
+            DPWH Infrastructure Transparency Interface
+          </a>{' '}
+          via {config.portal.name}. Budget{' '}
+          {formatPesoAdaptive(project.budget).fullString} as reported by DPWH.
+        </SourceBox>
+
+        <ReportIssue
+          title='Is this project different on the ground?'
+          text='Tell us what you saw and when, and we will check it against the DPWH record.'
+        />
       </div>
-    </div>
+    </>
   );
 }

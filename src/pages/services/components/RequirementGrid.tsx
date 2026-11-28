@@ -1,7 +1,9 @@
-import { FileText } from 'lucide-react';
-import { DetailSection } from '@/components/layout/PageLayouts';
-import { RequirementCard } from './RequirementCard';
+import { FileTextIcon } from 'lucide-react';
+
 import { Requirement } from '@/types/citizens-charter';
+
+import { DetailCard } from './DetailCard';
+import { RequirementCard } from './RequirementCard';
 
 interface RequirementGridProps {
   requirements: Requirement[];
@@ -13,12 +15,23 @@ export function RequirementGrid({ requirements }: RequirementGridProps) {
   }
 
   return (
-    <DetailSection title='Requirements' icon={FileText}>
-      <div className='grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3'>
+    <DetailCard
+      title='What you need'
+      icon={FileTextIcon}
+      action={
+        <span className='text-[13px] font-semibold text-ba-faint'>
+          {requirements.length}{' '}
+          {requirements.length === 1 ? 'document' : 'documents'}
+        </span>
+      }
+    >
+      <ul className='grid grid-cols-1 gap-3 md:grid-cols-2'>
         {requirements.map((req, idx) => (
-          <RequirementCard key={idx} requirement={req} />
+          <li key={idx}>
+            <RequirementCard requirement={req} />
+          </li>
         ))}
-      </div>
-    </DetailSection>
+      </ul>
+    </DetailCard>
   );
 }

@@ -1,182 +1,225 @@
+import { FC } from 'react';
+
 import { Link } from 'react-router-dom';
 
 import {
-  ChevronRight,
-  ExternalLink,
-  FileText,
-  HardHat,
-  HeartHandshake,
-  Landmark,
-  Search,
-  ShoppingBag,
-  Users,
+  ArrowRightIcon,
+  ClipboardCheckIcon,
+  ExternalLinkIcon,
+  FileTextIcon,
+  LucideIcon,
+  WalletIcon,
+  WrenchIcon,
 } from 'lucide-react';
 
-import { DetailSection } from '@/components/layout';
-import { config } from '@/lib/lguConfig';
-import { Badge } from '@/components/ui/Badge';
-import { Card, CardContent, CardGrid } from '@/components/ui/Card';
+import { Breadcrumbs, IconTile } from '@/components/site';
+import { Breakdown } from '@/components/data-display/DataBlocks';
+import { formatPesoWords } from '@/components/data-display/dataFormat';
+
+import budgetSummary from '@/data/transparency/budgetSummary';
+import procurementPlan from '@/data/transparency/procurementPlan';
+
+import {
+  DataSources,
+  ReportIssue,
+  VolunteerNotice,
+} from './components/TransparencyBlocks';
+import { DPWH_PORTAL_URL } from './components/links';
+
+// Proposed years are not final; the budget page hides them too.
+const publishedYears = budgetSummary.filter(y => y.status !== 'proposed');
+const currentYear =
+  budgetSummary.find(y => y.status === 'current') ??
+  publishedYears[publishedYears.length - 1];
+const latestActual = [...budgetSummary]
+  .reverse()
+  .find(y => y.status === 'actual');
+
+interface Tool {
+  eyebrow: string;
+  title: string;
+  description: string;
+  source: string;
+  cta: string;
+  href: string;
+  icon: LucideIcon;
+}
+
+const tools: Tool[] = [
+  {
+    eyebrow: 'Budget',
+    title: 'Income and spending',
+    description: `Year by year, ${publishedYears[0].year} to ${
+      publishedYears[publishedYears.length - 1].year
+    }: where money comes from and what it is spent on.`,
+    source: 'Source: Annual Budget Reports CY 2025 and FY 2026',
+    cta: 'Open budget',
+    href: '/transparency/budget',
+    icon: WalletIcon,
+  },
+  {
+    eyebrow: 'Public works',
+    title: 'Roads and buildings',
+    description:
+      'DPWH infrastructure projects in Aklan, with location, cost and status, on our transparency portal.',
+    source: 'Source: DPWH records, via transparency.betteraklan.org',
+    cta: 'See projects',
+    href: DPWH_PORTAL_URL,
+    icon: WrenchIcon,
+  },
+  {
+    eyebrow: 'Procurement',
+    title: 'Bids and contracts',
+    description: 'What the Province plans to buy and who won the contracts.',
+    source: `Source: Annual Procurement Plan ${procurementPlan[procurementPlan.length - 1].year} and PhilGEPS`,
+    cta: 'See contracts',
+    href: '/transparency/procurement',
+    icon: ClipboardCheckIcon,
+  },
+];
+
+const ToolCard: FC<{ tool: Tool }> = ({ tool }) => {
+  const external = /^https?:\/\//.test(tool.href);
+  const body = (
+    <>
+      <IconTile icon={tool.icon} className='size-12' />
+      <p className='mt-1 text-[13px] font-bold tracking-[1.04px] text-ba-blue uppercase'>
+        {tool.eyebrow}
+      </p>
+      <h2 className='text-[19px] font-bold text-ba-ink md:text-[20px]'>
+        {tool.title}
+      </h2>
+      <p className='text-[15px] leading-[22px] text-ba-muted'>
+        {tool.description}
+      </p>
+      <p className='mt-auto flex items-start gap-1.5 pt-1 text-[12px] text-ba-faint'>
+        <FileTextIcon className='mt-px size-3.5 shrink-0' aria-hidden='true' />
+        {tool.source}
+      </p>
+      <span className='inline-flex items-center gap-1.5 text-[15px] font-semibold text-ba-blue group-hover:underline'>
+        {tool.cta}
+        {external ? (
+          <ExternalLinkIcon className='size-4' aria-hidden='true' />
+        ) : (
+          <ArrowRightIcon className='size-4' aria-hidden='true' />
+        )}
+        {external && <span className='sr-only'>(opens in a new tab)</span>}
+      </span>
+    </>
+  );
+  const cls =
+    'group flex h-full flex-col items-start gap-3 rounded-[18px] border border-ba-line bg-white p-5 transition-colors hover:border-ba-blue-line md:p-6';
+  return external ? (
+    <a href={tool.href} target='_blank' rel='noreferrer' className={cls}>
+      {body}
+    </a>
+  ) : (
+    <Link to={tool.href} className={cls}>
+      {body}
+    </Link>
+  );
+};
 
 export default function TransparencyIndex() {
-  const sections = [
-    {
-      title: 'Budget',
-      description:
-        'Independent visualization of provincial income and where your taxes are being allocated.',
-      icon: Landmark,
-      href: '/transparency/budget',
-      color: 'blue',
-      badge: 'Budget',
-    },
-    {
-      title: 'Public Works',
-      description:
-        'Community tracking of road repairs, building constructions, and local infrastructure projects.',
-      icon: HardHat,
-      href: '/transparency/infrastructure',
-      color: 'orange',
-      badge: 'Monitoring',
-    },
-    {
-      title: 'Procurement',
-      description:
-        'Audit of municipal bidding and awarded contracts to ensure fair and open competition.',
-      icon: ShoppingBag,
-      href: '/transparency/procurement',
-      color: 'blue',
-      badge: 'Contracts',
-    },
-  ];
+  const headlineTotal =
+    currentYear.income.totalReceipts ??
+    currentYear.expenditure?.totalExpenditures;
+
+  const income = latestActual?.income;
+  const received = income?.totalReceipts;
 
   return (
-    <div className='animate-in fade-in duration-500'>
-      {/* 1. Grassroots Mission Box - Uses Brand Orange to signify "Community" */}
-      <div className='mb-10'>
-        <div className='bg-kapwa-orange-50 flex flex-col items-center gap-6 rounded-3xl border-0 p-6 shadow-sm md:flex-row'>
-          <div className='text-kapwa-orange-600 bg-kapwa-bg-surface rounded-2xl p-4 shadow-md'>
-            <HeartHandshake className='h-8 w-8' />
-          </div>
-          <div className='flex-1 space-y-2 text-center md:text-left'>
-            <h3 className='text-[10px] font-bold tracking-widest text-kapwa-orange-600 uppercase'>
-              Independent Grassroots Initiative
-            </h3>
-            <p className='text-sm leading-relaxed text-kapwa-orange-600'>
-              Better Aklan is <strong>not an official government portal</strong>
-              . We are a volunteer movement mirroring public records to empower
-              citizens with the information they need to engage in local
-              governance.
-            </p>
-          </div>
-        </div>
-      </div>
+    <>
+      <header className='ba-container pt-6 pb-6 md:pt-9 md:pb-7'>
+        <Breadcrumbs items={[{ label: 'Transparency' }]} />
+        <VolunteerNotice className='mt-4' />
+        <h1 className='mt-4 text-[32px] leading-[38px] font-extrabold tracking-[-0.5px] text-ba-ink md:text-[44px] md:leading-[50px] md:tracking-[-0.66px]'>
+          Open government
+        </h1>
+        <p className='mt-3 max-w-[900px] text-base leading-6 text-ba-muted md:mt-4 md:text-[18px] md:leading-[27px]'>
+          See how the Province of Aklan raises and spends money, what it builds,
+          and who it buys from.
+        </p>
+      </header>
 
-      {/* 2. The Three Pillars of Oversight - Using CardGrid */}
-      <CardGrid columns={3}>
-        {sections.map(section => (
-          <Link
-            key={section.href}
-            to={section.href}
-            className='group'
-            role='listitem'
-          >
-            <Card
-              hover
-              className='border-kapwa-border-weak flex h-full flex-col'
-            >
-              <CardContent className='flex h-full flex-col p-6'>
-                <div className='mb-6 flex items-start justify-between'>
-                  <div
-                    className={`rounded-2xl p-3 shadow-sm transition-all ${
-                      section.color === 'blue'
-                        ? 'bg-kapwa-bg-surface text-kapwa-text-brand group-hover:bg-kapwa-bg-brand-default group-hover:text-kapwa-text-inverse'
-                        : 'bg-kapwa-orange-50 text-kapwa-orange-600 group-hover:bg-kapwa-orange-100 group-hover:text-kapwa-text-inverse'
-                    }`}
-                  >
-                    <section.icon className='h-6 w-6' />
-                  </div>
-                  <Badge
-                    variant={section.color === 'blue' ? 'primary' : 'secondary'}
-                    dot
-                  >
-                    {section.badge}
-                  </Badge>
-                </div>
-
-                <div className='flex-1 space-y-2'>
-                  <h4 className='group-hover:text-kapwa-text-brand text-kapwa-text-strong text-lg font-extrabold transition-colors'>
-                    {section.title}
-                  </h4>
-                  <p className='text-kapwa-text-disabled text-xs leading-relaxed'>
-                    {section.description}
-                  </p>
-                </div>
-
-                <div className='mt-8 flex items-center justify-between border-t border-kapwa-border-weak pt-4 transition-transform group-hover:translate-x-1'>
-                  <span className='text-kapwa-text-brand text-[10px] font-black tracking-widest uppercase'>
-                    Analyze Data
-                  </span>
-                  <ChevronRight className='text-kapwa-text-support h-4 w-4' />
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
-      </CardGrid>
-
-      {/* 3. Community Engagement Block */}
-      <div className='mt-10 grid grid-cols-1 gap-8 md:grid-cols-2'>
-        <DetailSection
-          title='Help Our Audit'
-          icon={Search}
-          className='bg-kapwa-bg-surface-raised border-kapwa-border-weak flex h-full flex-col'
+      <div className='ba-container flex flex-col gap-5 md:gap-7'>
+        {/* Budget headline: the number first, then where it comes from */}
+        <section
+          aria-label='Budget headline'
+          className='grid gap-5 md:gap-6 lg:grid-cols-[400px_minmax(0,1fr)]'
         >
-          <div className='flex h-full flex-col justify-between'>
-            <p className='text-kapwa-text-support mb-6 text-sm leading-relaxed'>
-              Our data depends on volunteers like you. If you find a project
-              that is missing or an expense that seems incorrect, please let us
-              know.
+          <div className='flex flex-col gap-2.5 rounded-[20px] bg-ba-navy p-6 md:p-7'>
+            <p className='text-[13px] font-bold tracking-[1.04px] text-ba-gold uppercase'>
+              Provincial budget, {currentYear.year}
             </p>
-            <a
-              href={`${config.portal.githubUrl}/issues`}
-              target='_blank'
-              rel='noreferrer'
-              className='text-kapwa-text-inverse bg-kapwa-brand-600 hover:bg-kapwa-brand-700 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold transition-colors'
+            <p className='text-[38px] leading-tight font-extrabold tracking-[-0.76px] text-white md:text-[48px] md:tracking-[-0.96px]'>
+              {headlineTotal !== undefined
+                ? formatPesoWords(headlineTotal)
+                : 'Not listed yet'}
+            </p>
+            <p className='text-[15px] leading-[22px] text-ba-notice-text'>
+              Total for the{' '}
+              {currentYear.status === 'current' ? 'current year' : 'year'}, from
+              the Annual Budget Report.
+            </p>
+            <Link
+              to='/transparency/budget'
+              className='mt-auto inline-flex items-center gap-1.5 pt-6 text-[15px] font-semibold text-ba-gold hover:underline'
             >
-              <Users className='h-4 w-4' /> Report an Issue
-            </a>
+              Open the budget
+              <ArrowRightIcon className='size-4' aria-hidden='true' />
+            </Link>
           </div>
-        </DetailSection>
 
-        <DetailSection
-          title='Data Sources'
-          icon={FileText}
-          className='flex h-full flex-col'
-        >
-          <div className='flex h-full flex-col justify-between'>
-            <p className='text-kapwa-text-disabled mb-6 text-[11px] font-medium italic'>
-              We mirror and verify data from the following platforms:
-            </p>
-            <div className='flex flex-col gap-3'>
-              <a
-                href='https://transparency.bettergov.ph'
-                target='_blank'
-                rel='noreferrer'
-                className='text-kapwa-text-inverse bg-kapwa-brand-600 hover:bg-kapwa-brand-700 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold transition-colors'
-              >
-                Transparency Dashboard <ExternalLink className='h-3 w-3' />
-              </a>
-              <a
-                href='https://data.bettergov.ph/'
-                target='_blank'
-                rel='noreferrer'
-                className='text-kapwa-text-inverse bg-kapwa-brand-600 hover:bg-kapwa-brand-700 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold transition-colors'
-              >
-                BetterGov Data Portal <ExternalLink className='h-3 w-3' />
-              </a>
-            </div>
+          <div className='flex flex-col gap-4 rounded-[20px] border border-ba-line bg-white p-5 md:p-7'>
+            <h2 className='text-[17px] font-bold text-ba-ink md:text-[18px]'>
+              Where the money came from in {latestActual?.year}
+            </h2>
+            {income && received ? (
+              <>
+                <p className='-mt-1 text-[14px] text-ba-muted'>
+                  {formatPesoWords(received)} received (actual).
+                </p>
+                <Breakdown
+                  total={received}
+                  items={[
+                    {
+                      label: 'National Tax Allotment',
+                      value: income.nationalTaxAllotment,
+                    },
+                    {
+                      label: 'Local taxes, fees and income',
+                      value: income.totalLocalSources,
+                    },
+                  ]}
+                />
+                <p className='text-[12px] text-ba-faint'>
+                  Source: Annual Budget Report FY 2026 (income,{' '}
+                  {latestActual?.year} actual).
+                </p>
+              </>
+            ) : (
+              <p className='text-[14px] text-ba-muted'>
+                No closed-year income has been published yet.
+              </p>
+            )}
           </div>
-        </DetailSection>
+        </section>
+
+        {/* Tools */}
+        <section
+          aria-label='Transparency tools'
+          className='grid gap-4 md:grid-cols-3 md:gap-5'
+        >
+          {tools.map(tool => (
+            <ToolCard key={tool.href} tool={tool} />
+          ))}
+        </section>
+
+        <ReportIssue />
+
+        <DataSources className='pt-1 md:pt-2' />
       </div>
-    </div>
+    </>
   );
 }

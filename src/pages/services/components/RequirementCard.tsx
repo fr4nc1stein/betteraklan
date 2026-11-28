@@ -1,5 +1,9 @@
 import { Link } from 'react-router-dom';
-import { FileText, ArrowRightIcon } from 'lucide-react';
+
+import { ArrowRightIcon, FileTextIcon } from 'lucide-react';
+
+import { cn } from '@/lib/utils';
+
 import { Requirement } from '@/types/citizens-charter';
 
 interface RequirementCardProps {
@@ -13,50 +17,53 @@ export function RequirementCard({ requirement }: RequirementCardProps) {
     copies,
     serviceSlug,
   } = requirement;
-  const isClickable = !!serviceSlug;
 
-  const CardContent = () => (
-    <div
-      data-testid='requirement-card'
-      className={`border-kapwa-border-weak bg-kapwa-bg-surface rounded-xl border p-4 transition-all ${
-        isClickable
-          ? 'hover:border-kapwa-border-brand hover:bg-kapwa-bg-surface-raised cursor-pointer group'
-          : ''
-      }`}
-    >
-      <div className='flex items-start gap-3'>
-        <div className='text-kapwa-text-brand bg-kapwa-bg-surface-raised rounded-lg p-2'>
-          <FileText className='h-4 w-4' />
-        </div>
-        <div className='flex-1'>
-          <h4 className='text-kapwa-text-strong text-sm font-semibold'>
-            {title}
-          </h4>
-          <p className='text-kapwa-text-support mt-1 text-xs'>
-            from: {where_to_secure}
-          </p>
-          {copies && (
-            <p className='text-kapwa-text-brand mt-1 text-xs font-medium'>
-              {copies}
-            </p>
-          )}
-          {isClickable && (
-            <span className='text-kapwa-text-brand mt-2 inline-flex items-center gap-1 text-xs font-bold group-hover:underline'>
-              View Service <ArrowRightIcon className='h-3 w-3' />
-            </span>
-          )}
-        </div>
-      </div>
-    </div>
+  const body = (
+    <>
+      <span
+        className='flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-ba-blue-weak text-ba-blue'
+        aria-hidden='true'
+      >
+        <FileTextIcon className='size-[18px]' />
+      </span>
+      <span className='flex min-w-0 flex-1 flex-col gap-1'>
+        <span className='text-[15px] leading-5 font-semibold text-ba-ink'>
+          {title}
+        </span>
+        {where_to_secure && (
+          <span className='text-[13px] leading-[18px] text-ba-muted'>
+            Where to get it: {where_to_secure}
+          </span>
+        )}
+        {copies && (
+          <span className='text-[13px] font-medium text-ba-body'>{copies}</span>
+        )}
+        {serviceSlug && (
+          <span className='mt-0.5 inline-flex items-center gap-1 text-[13px] font-semibold text-ba-blue'>
+            How to get this <ArrowRightIcon className='size-3.5' />
+          </span>
+        )}
+      </span>
+    </>
   );
 
-  if (isClickable) {
-    return (
-      <Link to={`/services/${serviceSlug}`}>
-        <CardContent />
-      </Link>
-    );
-  }
+  const cls = cn(
+    'flex h-full items-start gap-3 rounded-xl border border-ba-line bg-white p-4',
+    serviceSlug &&
+      'transition-colors hover:border-ba-blue-line hover:bg-ba-surface'
+  );
 
-  return <CardContent />;
+  return serviceSlug ? (
+    <Link
+      to={`/services/${serviceSlug}`}
+      className={cls}
+      data-testid='requirement-card'
+    >
+      {body}
+    </Link>
+  ) : (
+    <div className={cls} data-testid='requirement-card'>
+      {body}
+    </div>
+  );
 }

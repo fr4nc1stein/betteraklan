@@ -1,38 +1,66 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import {
-  AlertCircle,
-  BarChart3,
-  CalendarCheck,
-  ExternalLink,
-  FileText,
-  HardHat,
-  Layers,
-  MapPin,
-  TrendingUp,
-  Wallet,
+  AlertCircleIcon,
+  BarChart3Icon,
+  ExternalLinkIcon,
+  HardHatIcon,
+  LayersIcon,
+  MapPinIcon,
 } from 'lucide-react';
 
-import { StatCard } from '@/components/ui/StatCard';
-import { ModuleHeader } from '@/components/layout/PageLayouts';
-import { Badge } from '@/components/ui/Badge';
-import { CardGrid } from '@/components/ui/Card';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { PaginationControls } from '@/components/ui/Pagination';
-import SearchInput from '@/components/ui/SearchInput';
-import SelectPicker from '@/components/ui/SelectPicker';
+import { IconTile, chipClass } from '@/components/site';
+import { SourceBox, StatTile } from '@/components/data-display/DataBlocks';
+import { formatPesoWords } from '@/components/data-display/dataFormat';
+
+import {
+  LoadMore,
+  ReportIssue,
+  SearchField,
+  StatusPill,
+  TransparencyHead,
+} from '@/pages/transparency/components/TransparencyBlocks';
+import { DPWH_PORTAL_URL } from '@/pages/transparency/components/links';
 
 import { formatPesoAdaptive } from '@/lib/format';
 import { config } from '@/lib/lguConfig';
 import { lguLabels } from '@/lib/lguLabels';
 import { DPWHProject, INDICES, client } from '@/lib/meilisearch';
 
-export default function InfrastructurePage() {
-  const navigate = useNavigate();
+const PAGE_SIZE = 20;
 
-  // External URLs constructed from config
+const STATUS_OPTIONS = [
+  { label: 'Active', value: 'On-Going' },
+  { label: 'Completed', value: 'Completed' },
+  { label: 'For procurement', value: 'For Procurement' },
+  { label: 'Not yet started', value: 'Not Yet Started' },
+  { label: 'Terminated', value: 'Terminated' },
+];
+
+const statusOf = (p: DPWHProject) =>
+  p.status || (p.progress >= 100 ? 'Completed' : 'On-Going');
+
+const statusTone = (status: string) => {
+  switch (status) {
+    case 'Completed':
+      return 'green' as const;
+    case 'On-Going':
+      return 'blue' as const;
+    case 'For Procurement':
+      return 'amber' as const;
+    case 'Terminated':
+      return 'red' as const;
+    default:
+      return 'grey' as const;
+  }
+};
+
+const statusLabel = (status: string) =>
+  STATUS_OPTIONS.find(o => o.value === status)?.label ?? status;
+
+export default function InfrastructurePage() {
   const dpwhDashboardUrl = useMemo(
     () =>
       `https://transparency.bettergov.ph/dpwh?q=${encodeURIComponent(config.lgu.name)}&regions=${encodeURIComponent(config.lgu.region)}&provinces=${encodeURIComponent(config.lgu.region)}%2C${encodeURIComponent(config.lgu.districtEngineeringOffice || config.lgu.province)}`,
@@ -45,97 +73,28 @@ export default function InfrastructurePage() {
     []
   );
 
-  // Filters & Search
   const [query, setQuery] = useState('');
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [results, setResults] = useState<DPWHProject[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [shown, setShown] = useState(PAGE_SIZE);
 
-  const STATUS_OPTIONS = [
-    { label: 'Active', value: 'On-Going' },
-    { label: 'Completed', value: 'Completed' },
-    { label: 'For Procurement', value: 'For Procurement' },
-    { label: 'Not Yet Started', value: 'Not Yet Started' },
-    { label: 'Terminated', value: 'Terminated' },
-  ];
+  // Back to the first rows when the filters change
+  useEffect(() => setShown(PAGE_SIZE), [query, selectedStatuses]);
 
-  // Helper function to get badge variant based on status
-  const getStatusBadgeVariant = (
-    status: string | undefined
-  ): 'success' | 'warning' | 'error' | 'slate' | 'primary' | 'yellow' => {
-    switch (status) {
-      case 'Completed':
-        return 'success';
-      case 'On-Going':
-        return 'primary';
-      case 'For Procurement':
-        return 'yellow';
-      case 'Not Yet Started':
-        return 'slate';
-      case 'Terminated':
-        return 'error';
-      default:
-        return 'slate';
-    }
-  };
-
-  // Helper function to get badge variant based on category
-  const getCategoryBadgeVariant = (
-    category: string
-  ): 'primary' | 'secondary' | 'warning' | 'success' => {
-    const cat = category.toLowerCase();
-    if (cat.includes('road') || cat.includes('bridge') || cat.includes('flood'))
-      return 'primary';
-    if (
-      cat.includes('building') ||
-      cat.includes('school') ||
-      cat.includes('health')
-    )
-      return 'secondary';
-    if (cat.includes('water') || cat.includes('drainage')) return 'success';
-    return 'warning';
-  };
-
-  // Reset to page 1 when filters change
-  useEffect(() => setCurrentPage(1), [query, selectedStatuses]);
-
-  //  Compute Stats
   const stats = useMemo(() => {
-    if (results.length === 0) {
-      return {
-        totalBudget: 0,
-        avgProgress: 0,
-        count: 0,
-        infraYear: null,
-      };
-    }
-
-    // Total budget
-    const totalBudget = results.reduce(
-      (sum, item) => sum + (Number(item.budget) || 0),
-      0
-    );
-
-    // Average progress
-    const avgProgress =
-      results.reduce((sum, item) => sum + (Number(item.progress) || 0), 0) /
-      results.length;
-
-    // Most recent year
-    const infraYear = Math.max(
-      ...results.map(item => Number(item.infraYear) || 0)
-    );
-
+    if (results.length === 0) return null;
     return {
-      totalBudget,
-      avgProgress,
+      totalBudget: results.reduce((s, i) => s + (Number(i.budget) || 0), 0),
+      avgProgress:
+        results.reduce((s, i) => s + (Number(i.progress) || 0), 0) /
+        results.length,
       count: results.length,
-      infraYear,
+      infraYear: Math.max(...results.map(i => Number(i.infraYear) || 0)),
     };
   }, [results]);
 
-  //  Fetch Data
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
@@ -165,16 +124,16 @@ export default function InfrastructurePage() {
         });
 
         const hits = response.hits as unknown as DPWHProject[];
-        const exactMatches = hits.filter(h => {
-          const mun = h.location.municipality?.toLowerCase() || '';
-          const desc = h.description?.toLowerCase() || '';
-          const target = config.transparency.infrastructure.exactMatchTargets;
-          return target.some(
-            (t: string) => mun.includes(t) || desc.includes(t)
-          );
-        });
-
-        setResults(exactMatches);
+        const targets = config.transparency.infrastructure.exactMatchTargets;
+        setResults(
+          hits.filter(h => {
+            const mun = h.location.municipality?.toLowerCase() || '';
+            const desc = h.description?.toLowerCase() || '';
+            return targets.some(
+              (t: string) => mun.includes(t) || desc.includes(t)
+            );
+          })
+        );
       } catch (err) {
         console.error('Search Error:', err);
         setError(true);
@@ -187,273 +146,279 @@ export default function InfrastructurePage() {
     return () => clearTimeout(timer);
   }, [query, selectedStatuses]);
 
-  //  Pagination helpers
-  const [resultsPerPage, setResultsPerPage] = useState(10);
-  const [currentPage, setCurrentPage] = useState(1);
+  const tileStatus = loading
+    ? ('loading' as const)
+    : error
+      ? ('unavailable' as const)
+      : undefined;
 
-  const totalPages = Math.ceil(results.length / resultsPerPage);
-  const paginatedResults = results.slice(
-    (currentPage - 1) * resultsPerPage,
-    (currentPage - 1) * resultsPerPage + resultsPerPage
-  );
+  const toggleStatus = (value: string) =>
+    setSelectedStatuses(prev =>
+      prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]
+    );
 
   return (
-    <div className='animate-in fade-in mx-auto max-w-full space-y-8 px-4 pb-20 duration-500 md:px-8'>
-      {/* Header + Search + Status Toggle  */}
-      <ModuleHeader
-        title='Infrastructure Projects'
-        description={`Monitoring of national DPWH infrastructure projects within ${lguLabels.name}.`}
-      >
-        <div className='flex w-full flex-col items-center gap-4 md:w-auto md:flex-row'>
-          <SearchInput
-            value={query}
-            onChangeValue={setQuery}
-            placeholder='Search projects...'
-            className='md:w-72'
+    <>
+      <TransparencyHead
+        crumbs={[{ label: 'Infrastructure' }]}
+        title='Infrastructure projects'
+        description={`National DPWH projects in ${lguLabels.name}: what is being built, for how much, and how far along it is.`}
+        actions={
+          <a
+            href={DPWH_PORTAL_URL}
+            target='_blank'
+            rel='noreferrer'
+            className='inline-flex items-center gap-1.5 text-[15px] font-semibold text-ba-blue hover:underline'
+          >
+            FY 2027 DPWH portal
+            <ExternalLinkIcon className='size-4' aria-hidden='true' />
+            <span className='sr-only'>(opens in a new tab)</span>
+          </a>
+        }
+      />
+
+      <div className='ba-container flex flex-col gap-5 md:gap-6'>
+        <section
+          aria-label='Headline numbers'
+          className='grid grid-cols-2 gap-3 pt-1 md:gap-5 lg:grid-cols-4'
+        >
+          <StatTile
+            status={tileStatus}
+            label='Total budget'
+            value={stats ? formatPesoWords(stats.totalBudget) : undefined}
+            note='Projects in the list below'
           />
-          <SelectPicker
-            options={STATUS_OPTIONS}
-            selectedValues={selectedStatuses}
-            onSelect={selected =>
-              setSelectedStatuses(selected.map(opt => opt.value))
-            }
-            placeholder='Select status...'
-            className='md:w-56'
-            searchable={false}
-            clearable={true}
+          <StatTile
+            status={tileStatus}
+            label='Average progress'
+            value={stats ? `${stats.avgProgress.toFixed(1)}%` : undefined}
+            note='How complete the projects are, on average'
           />
-        </div>
-      </ModuleHeader>
+          <StatTile
+            status={tileStatus}
+            label='Projects'
+            value={stats?.count.toLocaleString()}
+            note='Matching your search and filters'
+          />
+          <StatTile
+            status={tileStatus}
+            label='Latest fiscal year'
+            value={stats?.infraYear || undefined}
+            note='Most recent year in the list'
+          />
+        </section>
 
-      {/* Stats Grid  */}
-      <CardGrid columns={4}>
-        <StatCard
-          label='Total Allocation'
-          value={stats.totalBudget}
-          subtext='Current List'
-          icon={Wallet}
-          iconBg='bg-kapwa-green-50 text-kapwa-green-600'
-        />
-
-        <StatCard
-          label='Avg Progress'
-          value={`${stats.avgProgress.toFixed(1)}%`}
-          subtext='Completion Rate'
-          icon={TrendingUp}
-          iconBg='bg-kapwa-bg-brand-weak text-kapwa-text-brand'
-        />
-
-        <StatCard
-          label='Project Count'
-          value={stats.count}
-          subtext='Projects Found'
-          icon={FileText}
-          iconBg='bg-kapwa-bg-surface-raised text-kapwa-text-strong'
-        />
-
-        <StatCard
-          label='Fiscal Year'
-          value={stats.infraYear || 'N/A'}
-          subtext='Most Recent'
-          icon={CalendarCheck}
-          iconBg='bg-kapwa-orange-50 text-kapwa-orange-600'
-        />
-      </CardGrid>
-
-      {/*  Table List  */}
-      {loading ? (
-        <div className='space-y-4'>
-          {[1, 2, 3].map(i => (
+        <section
+          aria-labelledby='projects-title'
+          className='overflow-hidden rounded-[18px] border border-ba-line bg-white'
+        >
+          <div className='flex flex-col gap-4 p-4 md:p-6'>
+            <div className='flex flex-col gap-3 md:flex-row md:items-center md:justify-between'>
+              <h2
+                id='projects-title'
+                className='text-[16px] font-bold text-ba-ink md:text-[17px]'
+              >
+                Projects{' '}
+                {!loading && !error && (
+                  <span className='font-medium text-ba-muted'>
+                    ({results.length.toLocaleString()})
+                  </span>
+                )}
+              </h2>
+              <SearchField
+                value={query}
+                onChange={setQuery}
+                label='Search projects'
+                placeholder='Search road, school, town…'
+                className='md:w-80'
+              />
+            </div>
             <div
-              key={i}
-              className='bg-kapwa-bg-surface-raised h-16 animate-pulse rounded-xl'
-            />
+              role='group'
+              aria-label='Filter by status'
+              className='-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0'
+            >
+              <button
+                type='button'
+                aria-pressed={selectedStatuses.length === 0}
+                onClick={() => setSelectedStatuses([])}
+                className={chipClass(selectedStatuses.length === 0)}
+              >
+                All
+              </button>
+              {STATUS_OPTIONS.map(o => (
+                <button
+                  key={o.value}
+                  type='button'
+                  aria-pressed={selectedStatuses.includes(o.value)}
+                  onClick={() => toggleStatus(o.value)}
+                  className={chipClass(selectedStatuses.includes(o.value))}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {loading ? (
+            <div className='flex flex-col gap-2 border-t border-ba-line p-4 md:p-6'>
+              {[1, 2, 3].map(i => (
+                <div
+                  key={i}
+                  className='h-14 animate-pulse rounded-xl bg-ba-surface'
+                />
+              ))}
+            </div>
+          ) : error ? (
+            <div className='flex flex-col items-center gap-2 border-t border-ba-line px-6 py-12 text-center'>
+              <AlertCircleIcon
+                className='size-6 text-ba-faint'
+                aria-hidden='true'
+              />
+              <p className='font-semibold text-ba-ink'>
+                Projects can’t be loaded right now
+              </p>
+              <p className='text-[14px] text-ba-muted'>
+                Try again later, or see the projects on the{' '}
+                <a
+                  href={DPWH_PORTAL_URL}
+                  target='_blank'
+                  rel='noreferrer'
+                  className='font-semibold text-ba-blue hover:underline'
+                >
+                  DPWH portal
+                </a>
+                .
+              </p>
+            </div>
+          ) : results.length === 0 ? (
+            <div className='flex flex-col items-center gap-2 border-t border-ba-line px-6 py-12 text-center'>
+              <HardHatIcon
+                className='size-6 text-ba-faint'
+                aria-hidden='true'
+              />
+              <p className='font-semibold text-ba-ink'>No projects found</p>
+              <p className='text-[14px] text-ba-muted'>
+                Try another search or clear the status filter.
+              </p>
+            </div>
+          ) : (
+            <>
+              <ul className='divide-y divide-ba-line border-t border-ba-line'>
+                {results.slice(0, shown).map(item => {
+                  const status = statusOf(item);
+                  return (
+                    <li key={item.contractId}>
+                      <Link
+                        to={`/transparency/infrastructure/${item.contractId}`}
+                        className='group grid gap-x-6 gap-y-2 px-4 py-4 hover:bg-ba-surface/60 md:grid-cols-[minmax(0,1fr)_150px_140px_120px] md:items-center md:px-6'
+                      >
+                        <span className='min-w-0'>
+                          <span className='line-clamp-2 font-semibold text-ba-ink group-hover:text-ba-blue'>
+                            {item.description}
+                          </span>
+                          <span className='mt-1 flex flex-wrap items-center gap-x-2 text-[12px] text-ba-muted'>
+                            <span className='inline-flex items-center gap-1'>
+                              <MapPinIcon
+                                className='size-3 shrink-0'
+                                aria-hidden='true'
+                              />
+                              {item.location.barangay
+                                ? `${item.location.barangay}, `
+                                : ''}
+                              {item.location.municipality || lguLabels.name}
+                            </span>
+                            {item.category && <span>· {item.category}</span>}
+                            <span className='font-mono text-ba-faint'>
+                              · {item.contractId}
+                            </span>
+                          </span>
+                        </span>
+                        <span className='text-[15px] font-semibold text-ba-ink tabular-nums md:text-right'>
+                          {formatPesoAdaptive(item.budget).fullString}
+                        </span>
+                        <span className='flex items-center gap-2'>
+                          <span className='h-1.5 flex-1 overflow-hidden rounded-full bg-ba-line'>
+                            <span
+                              className='block h-full rounded-full bg-ba-blue'
+                              style={{
+                                width: `${Math.min(item.progress, 100)}%`,
+                              }}
+                            />
+                          </span>
+                          <span className='w-12 text-right text-[12px] font-semibold text-ba-muted tabular-nums'>
+                            {item.progress.toFixed(0)}%
+                          </span>
+                        </span>
+                        <span>
+                          <StatusPill tone={statusTone(status)}>
+                            {statusLabel(status)}
+                          </StatusPill>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              <LoadMore
+                shown={shown}
+                total={results.length}
+                noun='projects'
+                onMore={() => setShown(s => s + PAGE_SIZE)}
+              />
+            </>
+          )}
+        </section>
+
+        <div className='grid gap-4 md:grid-cols-2 md:gap-5'>
+          {[
+            {
+              icon: BarChart3Icon,
+              title: 'Charts and comparisons',
+              text: 'Budget breakdowns, regional comparisons and contractor records on the BetterGov Transparency Dashboard.',
+              href: dpwhDashboardUrl,
+              cta: 'Open the dashboard',
+            },
+            {
+              icon: LayersIcon,
+              title: 'Check a project yourself',
+              text: 'Report issues, upload photos and confirm real progress of projects in your barangay on Bisto.ph.',
+              href: bistoProjectsUrl,
+              cta: 'Visit Bisto.ph',
+            },
+          ].map(card => (
+            <a
+              key={card.href}
+              href={card.href}
+              target='_blank'
+              rel='noreferrer'
+              className='group flex items-start gap-4 rounded-[18px] border border-ba-line bg-white p-5 transition-colors hover:border-ba-blue-line md:p-6'
+            >
+              <IconTile icon={card.icon} />
+              <span className='flex min-w-0 flex-col gap-1'>
+                <span className='text-[17px] font-bold text-ba-ink'>
+                  {card.title}
+                </span>
+                <span className='text-[14px] leading-[21px] text-ba-muted'>
+                  {card.text}
+                </span>
+                <span className='mt-1 inline-flex items-center gap-1.5 text-[15px] font-semibold text-ba-blue group-hover:underline'>
+                  {card.cta}
+                  <ExternalLinkIcon className='size-4' aria-hidden='true' />
+                  <span className='sr-only'>(opens in a new tab)</span>
+                </span>
+              </span>
+            </a>
           ))}
         </div>
-      ) : error ? (
-        <EmptyState
-          title='Unavailable'
-          message='Could not connect to transparency engine.'
-          icon={AlertCircle}
-        />
-      ) : results.length === 0 ? (
-        <EmptyState
-          title={
-            selectedStatuses[0] === 'On-Going'
-              ? 'No Active Projects'
-              : 'No Records Found'
-          }
-          message={
-            selectedStatuses[0] === 'On-Going'
-              ? 'There are no reported on-going DPWH projects in this area.'
-              : 'Try adjusting your search.'
-          }
-          icon={HardHat}
-        />
-      ) : (
-        <div className='border-kapwa-border-weak bg-kapwa-bg-surface overflow-hidden rounded-xl border shadow-sm'>
-          <div className='overflow-x-auto'>
-            <table className='w-full text-left text-sm'>
-              <thead className='border-kapwa-border-weak bg-kapwa-bg-surface-raised text-kapwa-text-disabled border-b text-xs font-bold tracking-wider uppercase'>
-                <tr>
-                  <th className='hidden w-32 px-3 py-3 md:table-cell md:px-6 md:py-4'>
-                    Contract ID
-                  </th>
-                  <th className='px-3 py-3 sm:px-6 sm:py-4'>Description</th>
-                  <th className='px-3 py-3 text-right sm:px-6 sm:py-4'>
-                    Budget
-                  </th>
-                  <th className='hidden px-3 py-3 text-center md:table-cell md:px-6 md:py-4'>
-                    Progress
-                  </th>
-                  <th className='px-3 py-3 text-center sm:px-6 sm:py-4'>
-                    Status
-                  </th>
-                </tr>
-              </thead>
-              <tbody className='divide-y divide-kapwa-border-weak'>
-                {paginatedResults.map(item => (
-                  <tr
-                    key={item.contractId}
-                    onClick={() =>
-                      navigate(
-                        `/transparency/infrastructure/${item.contractId}`
-                      )
-                    }
-                    className='group hover:bg-kapwa-bg-surface-raised/50 cursor-pointer transition-colors'
-                  >
-                    <td className='group-hover:text-kapwa-text-brand text-kapwa-text-disabled hidden px-3 py-3 font-mono text-xs transition-colors md:table-cell md:px-6 md:py-4'>
-                      {item.contractId}
-                    </td>
-                    <td className='px-3 py-3 sm:px-6 sm:py-4'>
-                      <p className='group-hover:text-kapwa-text-brand text-kapwa-text-strong mb-1 line-clamp-2 leading-snug font-bold transition-colors'>
-                        {item.description}
-                      </p>
-                      <div className='flex flex-wrap items-center gap-2'>
-                        <Badge
-                          variant={getCategoryBadgeVariant(item.category)}
-                          className='max-w-full text-[9px] sm:h-4 sm:px-1.5 sm:py-0'
-                        >
-                          <span className='truncate max-w-[100px] sm:max-w-[150px]'>
-                            {item.category}
-                          </span>
-                        </Badge>
-                        <span className='text-kapwa-text-disabled flex items-center gap-1 text-xs'>
-                          <MapPin className='text-kapwa-text-support h-3 w-3 shrink-0' />
-                          <span className='truncate'>
-                            {item.location.barangay
-                              ? `${item.location.barangay}, `
-                              : ''}
-                            {item.location.municipality || lguLabels.name}
-                          </span>
-                        </span>
-                      </div>
-                    </td>
-                    <td className='text-kapwa-text-strong px-3 py-3 text-right font-mono font-bold sm:px-6 sm:py-4'>
-                      {formatPesoAdaptive(item.budget).fullString}
-                    </td>
-                    <td className='hidden w-32 px-3 py-3 text-center md:table-cell md:px-6 md:py-4'>
-                      <div className='flex flex-col items-center'>
-                        <span className='text-kapwa-text-support mb-1 text-xs font-bold'>
-                          {item.progress.toFixed(1)}%
-                        </span>
-                        <div className='bg-kapwa-bg-hover h-1.5 w-full overflow-hidden rounded-xl'>
-                          <div
-                            className={`h-full ${item.progress >= 100 ? 'bg-kapwa-bg-success-weak' : 'bg-kapwa-bg-brand-weak'}`}
-                            style={{
-                              width: `${Math.min(item.progress, 100)}%`,
-                            }}
-                          />
-                        </div>
-                      </div>
-                    </td>
-                    <td className='px-3 py-4 text-center sm:px-6'>
-                      <Badge
-                        variant={getStatusBadgeVariant(
-                          item.status ||
-                            (item.progress >= 100 ? 'Completed' : 'On-Going')
-                        )}
-                        className='max-w-full text-[10px]'
-                      >
-                        <span className='truncate max-w-[80px] sm:max-w-[120px] inline-block align-bottom'>
-                          {item.status ||
-                            (item.progress >= 100 ? 'Completed' : 'On-Going')}
-                        </span>
-                      </Badge>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <PaginationControls
-            currentPage={currentPage}
-            totalPages={totalPages}
-            resultsPerPage={resultsPerPage}
-            totalItems={results.length}
-            onPageChange={setCurrentPage}
-            onResultsPerPageChange={limit => {
-              setResultsPerPage(limit);
-              setCurrentPage(1);
-            }}
-          />
-        </div>
-      )}
 
-      {/*  External Links Footer  */}
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-        <div className='hover:border-kapwa-border-brand border-kapwa-border-weak bg-kapwa-bg-surface flex h-full flex-col justify-between rounded-xl border p-6 shadow-sm transition-all'>
-          <div className='mb-4 flex items-start gap-4'>
-            <div className='bg-kapwa-blue-50 text-kapwa-blue-600 shrink-0 rounded-xl p-3'>
-              <BarChart3 className='h-6 w-6' />
-            </div>
-            <div>
-              <h4 className='text-kapwa-text-strong mb-1 font-bold'>
-                Data & Analytics
-              </h4>
-              <p className='text-kapwa-text-disabled text-xs leading-relaxed'>
-                View detailed budget breakdowns, regional comparisons, and
-                contractor performance charts on BetterGov Transparency
-                Dashboard.
-              </p>
-            </div>
-          </div>
-          <a
-            href={dpwhDashboardUrl}
-            target='_blank'
-            rel='noreferrer'
-            className='text-kapwa-text-inverse bg-kapwa-brand-600 hover:bg-kapwa-brand-700 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold transition-colors'
-          >
-            Open Transparency Dashboard <ExternalLink className='h-3 w-3' />
-          </a>
-        </div>
+        <SourceBox>
+          Source: DPWH infrastructure project records, via the BetterGov
+          transparency index. Locations and progress are as reported by DPWH.
+        </SourceBox>
 
-        <div className='hover:border-kapwa-border-brand border-kapwa-border-weak bg-kapwa-bg-surface flex h-full flex-col justify-between rounded-xl border p-6 shadow-sm transition-all'>
-          <div className='mb-4 flex items-start gap-4'>
-            <div className='text-kapwa-text-inverse bg-kapwa-brand-600 shrink-0 rounded-xl p-3'>
-              <Layers className='h-6 w-6' />
-            </div>
-            <div>
-              <h4 className='text-kapwa-text-strong mb-1 font-bold'>
-                Citizen Verification
-              </h4>
-              <p className='text-kapwa-text-disabled text-xs leading-relaxed'>
-                Report issues, upload photos, and verify actual physical
-                progress of infrastructure projects in your barangay on
-                Bisto.ph.
-              </p>
-            </div>
-          </div>
-          <a
-            href={bistoProjectsUrl}
-            target='_blank'
-            rel='noreferrer'
-            className='text-kapwa-text-inverse bg-kapwa-brand-600 hover:bg-kapwa-brand-700 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold transition-colors'
-          >
-            Visit Bisto.ph <ExternalLink className='h-3 w-3' />
-          </a>
-        </div>
+        <ReportIssue />
       </div>
-    </div>
+    </>
   );
 }

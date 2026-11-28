@@ -2,13 +2,11 @@ import { FC, useState } from 'react';
 
 import { Link } from 'react-router-dom';
 
-import { Button } from '@bettergov/kapwa/button';
 import {
   ArrowRightIcon,
   ChevronDownIcon,
   ChevronUpIcon,
   GlobeIcon,
-  HeartHandshakeIcon,
   MailIcon,
   MessageCircleIcon,
   UsersIcon,
@@ -16,6 +14,7 @@ import {
 
 import { config } from '@/lib/lguConfig';
 import { SEO } from '@/components/layout/SEO';
+import { PageHead, buttonPrimary } from '@/components/site';
 
 const ContactUs: FC = () => {
   const contactMethods = [
@@ -26,7 +25,7 @@ const ContactUs: FC = () => {
         'Send us an email for general inquiries and collaboration opportunities',
       contact: config.portal.contactEmail,
       action: `mailto:${config.portal.contactEmail}`,
-      color: 'bg-kapwa-bg-brand-weak text-kapwa-text-brand',
+      color: 'bg-ba-blue-weak text-ba-blue',
     },
     {
       icon: <MessageCircleIcon className='h-8 w-8' />,
@@ -35,7 +34,7 @@ const ContactUs: FC = () => {
         'Join our volunteer community for real-time discussions and support',
       contact: 'Discord',
       action: config.portal.discordUrl,
-      color: 'bg-kapwa-bg-brand-weak text-kapwa-text-brand',
+      color: 'bg-ba-blue-weak text-ba-blue',
     },
     {
       icon: <UsersIcon className='h-8 w-8' />,
@@ -43,7 +42,7 @@ const ContactUs: FC = () => {
       description: 'Help us build better digital services for Filipinos',
       contact: 'Become a Volunteer',
       action: '/join-us',
-      color: 'bg-kapwa-bg-brand-weak text-kapwa-text-brand',
+      color: 'bg-ba-blue-weak text-ba-blue',
     },
     {
       icon: <GlobeIcon className='h-8 w-8' />,
@@ -51,7 +50,7 @@ const ContactUs: FC = () => {
       description: 'Found a bug or have a suggestion? Open an issue on GitHub',
       contact: 'GitHub Issues',
       action: `${config.portal.githubUrl}/issues`,
-      color: 'bg-kapwa-bg-brand-weak text-kapwa-text-brand',
+      color: 'bg-ba-blue-weak text-ba-blue',
     },
   ];
 
@@ -91,55 +90,36 @@ const ContactUs: FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   return (
-    <div className='bg-kapwa-bg-surface-raised min-h-screen'>
+    <main className='grow bg-white'>
       <SEO
         title='Contact Us'
         description='Get in touch with our volunteers, report issues, or join our community.'
         keywords={['contact', 'volunteer', 'feedback', 'support']}
       />
+      <PageHead
+        breadcrumbs={[{ label: 'Contact' }]}
+        title='Connect with Us'
+        description='Ask a question, report an issue or join the volunteers improving digital public services.'
+      />
 
-      <div className='container mx-auto px-4 py-8 md:py-12'>
-        {/* Header Section */}
-        <div className='bg-kapwa-bg-surface border-kapwa-border-weak mt-4 rounded-lg border p-6 shadow-xs md:p-8 md:py-16'>
-          <div className='mx-auto max-w-4xl text-center'>
-            <div className='mb-6 flex justify-center'>
-              <div className='bg-kapwa-bg-info-weak rounded-full p-4'>
-                <HeartHandshakeIcon className='text-kapwa-text-info h-12 w-12' />
-              </div>
-            </div>
-            <h1 className='text-kapwa-text-strong kapwa-heading-xl font-extrabold'>
-              Connect with Us
-            </h1>
-            <p className='text-kapwa-text-support mx-auto mb-8 max-w-3xl text-lg md:text-xl'>
-              We&apos;re a passionate community of volunteers, developers, and
-              designers dedicated to improving digital public services in the
-              Philippines. Whether you have a question, a suggestion, or want to
-              join our mission, we&apos;d love to hear from you.
-            </p>
-          </div>
-        </div>
-
+      <div className='ba-container pb-16'>
         {/* Contact Methods Grid */}
-        <div className='mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4'>
+        <div className='grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4'>
           {contactMethods.map((method, index) => (
             <div
               key={index}
-              className='bg-kapwa-bg-surface border-kapwa-border-weak rounded-lg border p-6 shadow-xs transition-shadow hover:shadow-md'
+              className='rounded-2xl border border-ba-line bg-white p-6'
             >
-              <div className={`${method.color} mb-4 w-fit rounded-lg p-3`}>
+              <div className={`${method.color} mb-4 w-fit rounded-xl p-3`}>
                 {method.icon}
               </div>
-              <h3 className='text-kapwa-text-strong mb-2 text-lg font-semibold'>
+              <h3 className='mb-2 text-lg font-extrabold text-ba-ink'>
                 {method.title}
               </h3>
-              <p className='text-kapwa-text-support mb-4 text-sm'>
-                {method.description}
-              </p>
-              <Button
+              <p className='mb-4 text-sm text-ba-muted'>{method.description}</p>
+              <a
                 href={method.action}
-                variant='link'
-                size='sm'
-                rightIcon={<ArrowRightIcon className='h-4 w-4' />}
+                className='inline-flex items-center gap-1.5 text-sm font-semibold text-ba-blue hover:underline'
                 target={method.action.startsWith('http') ? '_blank' : undefined}
                 rel={
                   method.action.startsWith('http')
@@ -148,41 +128,42 @@ const ContactUs: FC = () => {
                 }
               >
                 {method.contact}
-              </Button>
+                <ArrowRightIcon className='h-4 w-4' />
+              </a>
             </div>
           ))}
         </div>
 
         {/* FAQ Section */}
-        <div className='bg-kapwa-bg-surface mt-8 rounded-lg border p-6 shadow-xs md:p-8'>
+        <div className='mt-10 rounded-2xl border border-ba-line bg-white p-6 md:p-8'>
           <div className='mx-auto max-w-4xl'>
             <div className='mb-8 text-center'>
-              <h2 className='text-kapwa-text-strong mb-4 kapwa-heading-lg font-bold'>
+              <h2 className='mb-2 text-2xl font-extrabold text-ba-ink'>
                 Frequently Asked Questions
               </h2>
-              <p className='text-kapwa-text-support'>
+              <p className='text-ba-muted'>
                 Find answers to common questions about BetterGov
               </p>
             </div>
 
             <div className='space-y-4'>
               {faqs.map((faq, index) => (
-                <div key={index} className='rounded-lg border'>
+                <div key={index} className='rounded-xl border border-ba-line'>
                   <button
                     onClick={() => setOpenFaq(openFaq === index ? null : index)}
                     className='flex w-full items-center justify-between p-4 text-left'
                   >
-                    <h3 className='text-kapwa-text-support flex-1 font-semibold'>
+                    <h3 className='flex-1 font-semibold text-ba-ink'>
                       {faq.question}
                     </h3>
                     {openFaq === index ? (
-                      <ChevronUpIcon className='text-kapwa-text-disabled h-5 w-5' />
+                      <ChevronUpIcon className='h-5 w-5 text-ba-faint' />
                     ) : (
-                      <ChevronDownIcon className='text-kapwa-text-disabled h-5 w-5' />
+                      <ChevronDownIcon className='h-5 w-5 text-ba-faint' />
                     )}
                   </button>
                   {openFaq === index && (
-                    <div className='text-kapwa-text-support p-4 pt-0 text-sm leading-relaxed'>
+                    <div className='p-4 pt-0 text-ba-body text-sm leading-relaxed'>
                       <p>
                         {faq.answer}
                         {faq.link && (
@@ -190,7 +171,7 @@ const ContactUs: FC = () => {
                             {' '}
                             <Link
                               to={faq.link.href}
-                              className='text-kapwa-text-info font-medium hover:text-kapwa-text-link-hover'
+                              className='font-medium text-ba-blue hover:underline'
                               target={
                                 faq.link.href.startsWith('http')
                                   ? '_blank'
@@ -217,24 +198,21 @@ const ContactUs: FC = () => {
         </div>
 
         {/* Call to Action */}
-        <div className='from-kapwa-brand-600 to-kapwa-purple-600 bg-linear-to-r mt-8 rounded-lg p-8 text-center'>
-          <h3 className='text-kapwa-text-inverse mb-4 kapwa-heading-md font-bold'>
+        <div className='mt-10 rounded-2xl bg-ba-surface p-8 text-center'>
+          <h3 className='mb-3 text-2xl font-extrabold text-ba-ink'>
             Ready to Make a Difference?
           </h3>
-          <p className='text-kapwa-text-inverse/80 mx-auto mb-6 max-w-2xl'>
+          <p className='mx-auto mb-6 max-w-2xl text-ba-muted'>
             Join our community of volunteers building better digital services
             for the Philippines.
           </p>
-          <Link
-            to='/join-us'
-            className='bg-kapwa-bg-surface text-kapwa-text-info hover:bg-kapwa-bg-surface-raised inline-flex items-center rounded-lg px-6 py-3 font-semibold transition-colors'
-          >
+          <Link to='/join-us' className={buttonPrimary}>
             Become a Volunteer
-            <ArrowRightIcon className='ml-2 h-5 w-5' />
+            <ArrowRightIcon className='h-5 w-5' />
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 

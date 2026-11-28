@@ -4,6 +4,7 @@ import {
   BrowserRouter as Router,
   Routes,
   useLocation,
+  useParams,
 } from 'react-router-dom';
 
 import { lazy, Suspense } from 'react';
@@ -16,7 +17,6 @@ import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { SEO } from '@/components/layout/SEO';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
-import Ticker from '@/components/ui/Ticker';
 
 // --- Lazy-loaded Pages ---
 const Home = lazy(() => import('@/pages/Home'));
@@ -150,6 +150,12 @@ import NotFound from '@/pages/NotFound';
 // Citizens Charter AI Chat — feature gated
 const ChatPage = lazy(() => import('@/pages/chat'));
 
+/** /airports/:airport -> /tourism/getting-here/:airport */
+function LegacyAirportRedirect() {
+  const { airport } = useParams();
+  return <Navigate to={`/tourism/getting-here/${airport ?? ''}`} replace />;
+}
+
 /** Minimal loading fallback for route transitions */
 function PageLoader() {
   return (
@@ -178,7 +184,6 @@ function AppContent() {
     <div className='flex flex-col min-h-screen'>
       <SEO />
       {!isAdminRoute && <Navbar />}
-      {!isAdminRoute && !isChatRoute && <Ticker />}
       <ScrollToTop />
 
       <Suspense fallback={<PageLoader />}>
@@ -256,11 +261,14 @@ function AppContent() {
           {/* Map — feature gated */}
           {config.features.map && <Route path='map' element={<MapPage />} />}
 
-          {/* Airports — feature gated */}
+          {/* Airports moved under Tourism › Getting here; keep old links working */}
           {config.features.airports && (
-            <Route path='airports' element={<AirportsLayout />}>
-              <Route index element={<AirportsIndex />} />
-              <Route path=':airport' element={<AirportDetail />} />
+            <Route path='airports'>
+              <Route
+                index
+                element={<Navigate to='/tourism/getting-here' replace />}
+              />
+              <Route path=':airport' element={<LegacyAirportRedirect />} />
             </Route>
           )}
 
@@ -269,9 +277,15 @@ function AppContent() {
             <Route path='tourism' element={<TourismLayout />}>
               <Route index element={<TourismIndex />} />
               <Route path='accommodations'>
-                <Route index element={<Navigate to='mainland' replace />} />
+                <Route index element={<Navigate to='boracay' replace />} />
                 <Route path=':area' element={<AccommodationsPage />} />
               </Route>
+              {config.features.airports && (
+                <Route path='getting-here' element={<AirportsLayout />}>
+                  <Route index element={<AirportsIndex />} />
+                  <Route path=':airport' element={<AirportDetail />} />
+                </Route>
+              )}
               <Route
                 path=':municipality'
                 element={<TourismMunicipalityDetail />}

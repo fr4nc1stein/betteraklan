@@ -1,281 +1,396 @@
 import { useMemo, useState } from 'react';
 
-import { CHART_THEME, standardAxisProps } from '@/constants/charts';
-import { Info, LineChart as LineIcon, TrendingUp, Users } from 'lucide-react';
+import { BarChart3Icon, DownloadIcon, ListIcon } from 'lucide-react';
 import {
+  Bar,
+  BarChart,
   CartesianGrid,
-  Legend,
-  Line,
-  LineChart,
+  Cell,
+  LabelList,
+  ResponsiveContainer,
   Tooltip,
+  TooltipProps,
   XAxis,
   YAxis,
 } from 'recharts';
 
-import { StatCard } from '@/components/ui/StatCard';
-import { Badge } from '@/components/ui/Badge';
+import { buttonSecondary } from '@/components/site';
 import {
-  ChartTooltip,
-  ResponsiveChart,
-} from '@/components/data-display/ChartContainer';
-import { DetailSection } from '@/components/layout/PageLayouts';
-import { PageHero } from '@/components/layout/PageLayouts';
+  Panel,
+  RankedBars,
+  SegmentedSwitch,
+  SourceBox,
+  StatTile,
+} from '@/components/data-display/DataBlocks';
+import {
+  BAR_STRONG,
+  BAR_WEAK,
+  downloadCsv,
+} from '@/components/data-display/dataFormat';
 
-import { cn } from '@/lib/utils';
-
-// Data Import
 import populationData from '@/data/statistics/population.json';
 
-// 14 Highly Distinct Colors (Top 3 mapped to Brand Primaries)
-const BRGY_COLORS = [
-  '#0066eb', // 1. Municipal Blue (Mayondon)
-  '#cc3e00', // 2. Brand Orange (San Antonio)
-  '#059669', // 3. Emerald Green (Batong Malake)
-  '#7c3aed', // 4. Vivid Purple
-  '#dc2626', // 5. Strong Red
-  '#0891b2', // 6. Cyan/Teal
-  '#db2777', // 7. Pink/Rose
-  '#1e40af', // 8. Navy
-  '#b45309', // 9. Amber/Brown
-  '#4f46e5', // 10. Indigo
-  '#0d9488', // 11. Dark Teal
-  '#9333ea', // 12. Violet
-  '#475569', // 13. Slate
-  '#be123c', // 14. Crimson
-];
+import { StatisticsHead } from './components/StatisticsHead';
 
-// 1. DEFINED INTERFACES: Removes 'any' completely
-interface BarangayPopulationPoint {
+interface CensusPoint {
   year: number;
-  [key: string]: number | null; // Allows dynamic barangay names as keys
+  population: number;
+  /** Average growth per year since the previous census, in % */
+  rate?: number;
+  since?: number;
+}
+
+interface Town {
+  id: string;
+  name: string;
+  capital: boolean;
+  history: { year: number; population: number }[];
+  latest: number;
+  previous: number;
+  /** Total change between the last two censuses (0.077 = +7.7%) */
+  change: number;
+}
+
+const cleanName = (name: string) => name.replace(/\s*\(Capital\)\s*/i, '');
+const signed = (n: number, digits = 1) =>
+  `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(digits)}`;
+
+function CensusTooltip({ active, payload }: TooltipProps<number, string>) {
+  if (!active || !payload?.length) return null;
+  const p = payload[0].payload as CensusPoint;
+  return (
+    <div className='rounded-lg bg-ba-navy px-2.5 py-2 whitespace-nowrap shadow-[0_4px_6px_rgba(10,23,51,0.2)]'>
+      <p className='text-[11px] text-ba-notice-text'>{p.year} census</p>
+      <p className='text-[13px] font-bold text-white'>
+        {p.population.toLocaleString()} people
+      </p>
+      {p.rate !== undefined && (
+        <p className='text-[11px] text-ba-notice-text'>
+          {signed(p.rate, 2)}% a year since {p.since}
+        </p>
+      )}
+    </div>
+  );
 }
 
 export default function PopulationPage() {
-  const [activeTab, setActiveTab] = useState<'municipality' | 'barangays'>(
-    'municipality'
+  const { municipality, barangays } = populationData;
+  const [view, setView] = useState<'chart' | 'table'>('chart');
+  const [townMode, setTownMode] = useState<'population' | 'change'>(
+    'population'
   );
-  const { municipality, barangays, meta } = populationData;
 
-  const latestMuni = municipality.history[municipality.history.length - 1];
-  const growth = municipality.growthRates.find(
-    r => r.period === '2020-2024'
-  )?.rate;
-  const sortedBarangaysForLine = useMemo(() => {
-    return [...populationData.barangays].sort((a, b) => {
-      const latestA = a.history[a.history.length - 1].population;
-      const latestB = b.history[b.history.length - 1].population;
-      return latestB - latestA;
-    });
-  }, []);
+  const history = useMemo<CensusPoint[]>(
+    () =>
+      municipality.history.map((h, i, all) => {
+        const prev = all[i - 1];
+        const rate = prev
+          ? municipality.growthRates.find(
+              r => r.period === `${prev.year}-${h.year}`
+            )?.rate
+          : undefined;
+        return { ...h, rate, since: prev?.year };
+      }),
+    [municipality]
+  );
 
-  // 1. PIVOT DATA: Combine all barangay histories into one array for the Multi-line chart
-  const comparativeData = useMemo<BarangayPopulationPoint[]>(() => {
-    const years = [2010, 2015, 2020, 2024];
-    return years.map(year => {
-      // Initialize with year, then type-safely add barangay counts
-      const point: BarangayPopulationPoint = { year };
-      barangays.forEach(b => {
-        point[b.name] =
-          b.history.find(h => h.year === year)?.population || null;
-      });
-      return point;
-    });
-  }, [barangays]);
+  const latest = history[history.length - 1];
+  const previous = history[history.length - 2];
+  const latestRate = latest.rate;
+  const previousRate = previous.rate;
+
+  const towns = useMemo<Town[]>(
+    () =>
+      barangays.map(b => {
+        const l = b.history[b.history.length - 1].population;
+        const p = b.history[b.history.length - 2].population;
+        return {
+          id: b.id,
+          name: cleanName(b.name),
+          capital: /capital/i.test(b.name),
+          history: b.history,
+          latest: l,
+          previous: p,
+          change: (l - p) / p,
+        };
+      }),
+    [barangays]
+  );
+
+  const byPopulation = [...towns].sort((a, b) => b.latest - a.latest);
+  const byChange = [...towns].sort((a, b) => b.change - a.change);
+  const largest = byPopulation[0];
+  const fastest = byChange[0];
+
+  const yMax = Math.ceil((latest.population * 1.05) / 100_000) * 100_000;
+  const yTicks = Array.from(
+    { length: Math.floor(yMax / 200_000) + 1 },
+    (_, i) => i * 200_000
+  ).filter(t => t < yMax);
+
+  const handleDownload = () => {
+    const years = municipality.history.map(h => h.year);
+    downloadCsv(`aklan-population-${years[0]}-${latest.year}.csv`, [
+      [
+        'Area',
+        ...years.map(String),
+        `Change ${previous.year}-${latest.year} (%)`,
+      ],
+      [
+        'Province of Aklan',
+        ...municipality.history.map(h => h.population),
+        (
+          ((latest.population - previous.population) / previous.population) *
+          100
+        ).toFixed(2),
+      ],
+      ...byPopulation.map(t => [
+        t.name,
+        ...years.map(y => t.history.find(h => h.year === y)?.population ?? ''),
+        (t.change * 100).toFixed(2),
+      ]),
+    ]);
+  };
+
+  const townRows = (townMode === 'population' ? byPopulation : byChange).map(
+    t => ({
+      key: t.id,
+      label: t.name,
+      value: townMode === 'population' ? t.latest : t.change,
+      display:
+        townMode === 'population'
+          ? t.latest.toLocaleString()
+          : `${signed(t.change * 100)}%`,
+      aside:
+        townMode === 'population'
+          ? `${signed(t.change * 100)}%`
+          : `${t.latest - t.previous >= 0 ? '+' : '−'}${Math.abs(
+              t.latest - t.previous
+            ).toLocaleString()}`,
+      highlight: t.capital,
+    })
+  );
 
   return (
     <>
-      {/* PageHero - documented pattern for layout headers */}
-      <PageHero
-        title='Population Profile'
-        description='Demographic analysis of the Province of Aklan based on the 2024 Census of Population (PSA).'
-      >
-        <div className='flex flex-wrap gap-2 justify-center'>
-          <Badge variant='primary' dot>
-            Census {latestMuni.year}
-          </Badge>
-          <Badge variant='slate'>{barangays.length} Municipalities</Badge>
-        </div>
-      </PageHero>
-
-      {/* KPI Cards - using new StatCard component */}
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-3 mb-kapwa-lg'>
-        <StatCard
-          label='Total Population'
-          value={latestMuni.population.toLocaleString()}
-          subtext='Actual Resident Count'
-          variant='primary'
-          trend={{ value: growth || 0, positive: true }}
-        />
-        <StatCard
-          label='Growth Rate'
-          value={`${growth}%`}
-          subtext='Annual (2020-2024)'
-          variant='secondary'
-        />
-        <StatCard
-          label='Local Units'
-          value={barangays.length}
-          subtext='Municipalities'
-          variant='slate'
-          icon={Users}
-        />
-      </div>
-
-      {/* Unified Tab Switcher */}
-      <div className='mb-kapwa-lg bg-kapwa-bg-hover flex gap-1.5 rounded-2xl p-1.5'>
-        <button
-          onClick={() => setActiveTab('municipality')}
-          className={cn(
-            'flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl py-3 text-xs font-bold tracking-widest uppercase transition-all',
-            activeTab === 'municipality'
-              ? 'text-kapwa-text-brand-bold bg-kapwa-bg-surface shadow-md'
-              : 'hover:text-kapwa-text-support text-kapwa-text-strong0'
-          )}
-        >
-          <TrendingUp className='w-4 h-4' /> Province Growth
-        </button>
-        <button
-          onClick={() => setActiveTab('barangays')}
-          className={cn(
-            'flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl py-3 text-xs font-bold tracking-widest uppercase transition-all',
-            activeTab === 'barangays'
-              ? 'text-kapwa-text-brand-bold bg-kapwa-bg-surface shadow-md'
-              : 'hover:text-kapwa-text-support text-kapwa-text-strong0'
-          )}
-        >
-          <LineIcon className='w-4 h-4' /> Municipal Comparison
-        </button>
-      </div>
-
-      {/* Chart wrapped in DetailSection - documented pattern */}
-      <DetailSection
-        title={
-          activeTab === 'municipality'
-            ? 'Total Province Growth (2010–2024)'
-            : 'Municipal Population Trends'
-        }
-        icon={TrendingUp}
-      >
-        <ResponsiveChart height={activeTab === 'barangays' ? 550 : 400}>
-          {activeTab === 'municipality' ? (
-            <LineChart
-              data={municipality.history}
-              margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
-            >
-              <CartesianGrid
-                vertical={false}
-                stroke={CHART_THEME.grid}
-                strokeDasharray='3 3'
-              />
-              <XAxis dataKey='year' {...standardAxisProps} dy={10} />
-              <YAxis
-                {...standardAxisProps}
-                tickFormatter={val => `${val / 1000}k`}
-              />
-              <Tooltip
-                content={<ChartTooltip formatter={v => v.toLocaleString()} />}
-              />
-              <Line
-                type='monotone'
-                dataKey='population'
-                name='Total Residents'
-                stroke='var(--color-kapwa-blue-600)'
-                strokeWidth={5}
-                dot={{
-                  fill: 'var(--color-kapwa-blue-600)',
-                  r: 4,
-                  strokeWidth: 2,
-                  stroke: '#fff',
-                }}
-                activeDot={{ r: 8, strokeWidth: 4, stroke: '#fff' }}
-              />
-            </LineChart>
-          ) : (
-            <LineChart
-              data={comparativeData}
-              margin={{ top: 10, right: 10, left: 0, bottom: 20 }}
-            >
-              <CartesianGrid
-                vertical={false}
-                stroke={CHART_THEME.grid}
-                strokeDasharray='3 3'
-              />
-              <XAxis dataKey='year' {...standardAxisProps} dy={10} />
-              <YAxis {...standardAxisProps} />
-              <Tooltip
-                content={<ChartTooltip formatter={v => v.toLocaleString()} />}
-              />
-              <Legend
-                verticalAlign='top'
-                iconType='circle'
-                wrapperStyle={{
-                  paddingBottom: '30px',
-                  fontSize: '10px',
-                  fontWeight: 'bold',
-                  textTransform: 'uppercase',
-                  letterSpacing: '1px',
-                }}
-              />
-              {sortedBarangaysForLine.map((b, i) => {
-                const isTop3 = i < 3;
-
-                return (
-                  <Line
-                    key={b.id}
-                    type='monotone'
-                    dataKey={b.name}
-                    // 0 = Blue, 1 = Orange, 2 = Emerald
-                    stroke={BRGY_COLORS[i % BRGY_COLORS.length]}
-                    // Make the top 3 lines bolder (Accessibility: emphasis)
-                    strokeWidth={isTop3 ? 4 : 2}
-                    // Only show dots on top 3 to reduce visual clutter on 14 lines
-                    dot={
-                      isTop3 ? { r: 4, strokeWidth: 2, stroke: '#555' } : false
-                    }
-                    activeDot={{ r: 8, strokeWidth: 4, stroke: '#fff' }}
-                  />
-                );
-              })}
-            </LineChart>
-          )}
-        </ResponsiveChart>
-      </DetailSection>
-
-      {/* Info box using DetailSection for consistency */}
-      <DetailSection title='How to read this data' icon={Info}>
-        <p className='text-xs italic leading-relaxed text-kapwa-text-disabled'>
-          {activeTab === 'municipality'
-            ? 'The provincial growth chart tracks long-term population expansion from 1970 to the 2024 Census.'
-            : 'The comparison chart shows population trends for all 17 municipalities of Aklan based on PSA census data.'}
-        </p>
-      </DetailSection>
-
-      {/* Footer using documented footer pattern */}
-      <footer className='pt-10 space-y-4 text-center border-t border-kapwa-border-weak'>
-        <div className='flex justify-center items-center mx-auto w-6 h-6 rounded-full bg-kapwa-bg-success-weak text-kapwa-text-success'>
-          <svg
-            className='w-4 h-4'
-            fill='none'
-            viewBox='0 0 24 24'
-            stroke='currentColor'
+      <StatisticsHead
+        crumb='Population'
+        title='Population of Aklan'
+        description={`From the ${latest.year} Census of Population by the Philippine Statistics Authority (PSA).`}
+        actions={
+          <button
+            type='button'
+            onClick={handleDownload}
+            className={buttonSecondary}
           >
-            <path
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              strokeWidth={2}
-              d='M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'
-            />
-          </svg>
+            <DownloadIcon className='size-[18px]' aria-hidden='true' />
+            Download data (CSV)
+          </button>
+        }
+      />
+
+      <div className='ba-container flex flex-col gap-5 md:gap-6'>
+        {/* Headline numbers, each with what it means */}
+        <section
+          aria-label='Headline numbers'
+          className='grid grid-cols-2 gap-3 pt-1 md:gap-5 lg:grid-cols-4'
+        >
+          <StatTile
+            label={`People in Aklan (${latest.year})`}
+            value={latest.population.toLocaleString()}
+            note={`${(latest.population - previous.population).toLocaleString()} more than in ${previous.year}`}
+          />
+          <StatTile
+            label={`Growth per year, ${previous.year}–${latest.year}`}
+            value={latestRate !== undefined ? `${latestRate}%` : undefined}
+            note={
+              latestRate !== undefined && previousRate !== undefined
+                ? `${latestRate < previousRate ? 'Slower' : 'Faster'} than ${previousRate}% a year in ${previous.since}–${previous.year}`
+                : undefined
+            }
+          />
+          <StatTile
+            label='Largest town'
+            value={largest.name}
+            note={`${largest.latest.toLocaleString()} people, about ${Math.round(
+              (largest.latest / latest.population) * 100
+            )}% of Aklan`}
+          />
+          <StatTile
+            label={`Fastest growing since ${previous.year}`}
+            value={fastest.name}
+            note={`${signed(fastest.change * 100)}%, now ${fastest.latest.toLocaleString()} people`}
+          />
+        </section>
+
+        {/* Charts */}
+        <div className='grid gap-5 lg:grid-cols-[480px_minmax(0,1fr)]'>
+          <Panel
+            title={`Aklan population, ${history[0].year}–${latest.year}`}
+            action={
+              <button
+                type='button'
+                onClick={() =>
+                  setView(v => (v === 'chart' ? 'table' : 'chart'))
+                }
+                className='inline-flex items-center gap-1.5 text-[13px] font-semibold text-ba-blue hover:underline'
+                aria-pressed={view === 'table'}
+              >
+                {view === 'chart' ? 'View as table' : 'View as chart'}
+                {view === 'chart' ? (
+                  <ListIcon className='size-[15px]' aria-hidden='true' />
+                ) : (
+                  <BarChart3Icon className='size-[15px]' aria-hidden='true' />
+                )}
+              </button>
+            }
+            footnote={
+              latestRate !== undefined && previousRate !== undefined
+                ? `Growth ${latestRate < previousRate ? 'slowed' : 'rose'} to ${latestRate}% a year in ${previous.year}–${latest.year}, from ${previousRate}% in ${previous.since}–${previous.year}.${view === 'chart' ? ' Hover a bar for details.' : ''}`
+                : undefined
+            }
+          >
+            {view === 'chart' ? (
+              <div
+                className='h-[280px] md:h-[328px]'
+                role='img'
+                aria-label={`Column chart of Aklan's population: ${history
+                  .map(h => `${h.year}: ${h.population.toLocaleString()}`)
+                  .join(', ')}`}
+              >
+                <ResponsiveContainer width='100%' height='100%'>
+                  <BarChart
+                    data={history}
+                    margin={{ top: 22, right: 0, bottom: 0, left: 0 }}
+                    barCategoryGap='26%'
+                  >
+                    <CartesianGrid vertical={false} stroke='#eef1f5' />
+                    <XAxis
+                      dataKey='year'
+                      axisLine={{ stroke: '#c9d0da' }}
+                      tickLine={false}
+                      tick={{ fontSize: 12, fontWeight: 500, fill: '#5b6474' }}
+                      dy={4}
+                    />
+                    <YAxis
+                      width={40}
+                      axisLine={false}
+                      tickLine={false}
+                      domain={[0, yMax]}
+                      ticks={yTicks}
+                      tickFormatter={(v: number) =>
+                        v === 0 ? '0' : `${v / 1000}k`
+                      }
+                      tick={{ fontSize: 11, fill: '#8a93a3' }}
+                    />
+                    <Tooltip
+                      cursor={{ fill: 'rgba(11, 92, 219, 0.06)' }}
+                      content={<CensusTooltip />}
+                    />
+                    <Bar
+                      dataKey='population'
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={56}
+                      isAnimationActive={false}
+                    >
+                      {history.map((p, i) => (
+                        <Cell
+                          key={p.year}
+                          fill={
+                            i === history.length - 1 ? BAR_STRONG : BAR_WEAK
+                          }
+                        />
+                      ))}
+                      <LabelList
+                        dataKey='population'
+                        position='top'
+                        offset={8}
+                        formatter={(v: number) => v.toLocaleString()}
+                        style={{
+                          fontSize: 12,
+                          fontWeight: 700,
+                          fill: '#0f172a',
+                        }}
+                      />
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <div className='overflow-x-auto'>
+                <table className='w-full text-left text-[14px]'>
+                  <caption className='sr-only'>
+                    Aklan population by census year
+                  </caption>
+                  <thead>
+                    <tr className='border-b border-ba-line text-[12px] font-semibold text-ba-muted'>
+                      <th scope='col' className='py-2 pr-4'>
+                        Census
+                      </th>
+                      <th scope='col' className='py-2 pr-4 text-right'>
+                        People
+                      </th>
+                      <th scope='col' className='py-2 text-right'>
+                        Growth per year
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className='divide-y divide-ba-line'>
+                    {history.map(h => (
+                      <tr key={h.year}>
+                        <th
+                          scope='row'
+                          className='py-2.5 pr-4 font-medium text-ba-body'
+                        >
+                          {h.year}
+                        </th>
+                        <td className='py-2.5 pr-4 text-right font-semibold text-ba-ink tabular-nums'>
+                          {h.population.toLocaleString()}
+                        </td>
+                        <td className='py-2.5 text-right text-ba-muted tabular-nums'>
+                          {h.rate !== undefined
+                            ? `${signed(h.rate, 2)}% since ${h.since}`
+                            : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Panel>
+
+          <Panel
+            title={`People by town, ${latest.year}`}
+            action={
+              <SegmentedSwitch
+                label='Sort towns by'
+                value={townMode}
+                onChange={setTownMode}
+                options={[
+                  { value: 'population', label: 'Population' },
+                  {
+                    value: 'change',
+                    label: `Change since ${previous.year}`,
+                  },
+                ]}
+              />
+            }
+            footnote={`Change is the total from the ${previous.year} to the ${latest.year} census. ${
+              towns.find(t => t.capital)?.name ?? 'The capital'
+            } is highlighted as the capital.`}
+            className='gap-2.5'
+          >
+            <RankedBars rows={townRows} className='pt-1.5' />
+          </Panel>
         </div>
-        <div className='space-y-1'>
-          <p className='text-kapwa-text-strong text-[10px] font-bold tracking-widest uppercase'>
-            Verified Data Audit
-          </p>
-          <p className='text-kapwa-text-disabled text-[10px] font-bold tracking-widest uppercase'>
-            Source: {meta.source}
-          </p>
-        </div>
-      </footer>
+
+        <SourceBox>
+          Source: Philippine Statistics Authority, {previous.year} and{' '}
+          {latest.year} Census of Population. The {latest.year} count was
+          declared official by Proclamation No. 973 on July 11, 2025.
+        </SourceBox>
+      </div>
     </>
   );
 }

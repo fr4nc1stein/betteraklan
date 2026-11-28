@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, ReactNode } from 'react';
 
 import {
   AlertCircleIcon,
@@ -14,13 +14,23 @@ import {
   Volume2Icon,
 } from 'lucide-react';
 
-import {
-  PageHeader,
-  SectionAlternator,
-  SectionBlock,
-} from '@/components/layout';
 import { SEO } from '@/components/layout/SEO';
 import { config } from '@/lib/lguConfig';
+import { PageHead } from '@/components/site';
+
+const Section: FC<{
+  title: string;
+  icon: FC<{ className?: string }>;
+  children: ReactNode;
+}> = ({ title, icon: Icon, children }) => (
+  <section className='mb-12'>
+    <h2 className='mb-5 flex items-center gap-2 text-2xl font-extrabold text-ba-ink'>
+      <Icon className='h-6 w-6 text-ba-blue' />
+      {title}
+    </h2>
+    {children}
+  </section>
+);
 
 const AccessibilityPage: FC = () => {
   const accessibilityFeatures = [
@@ -116,27 +126,27 @@ const AccessibilityPage: FC = () => {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'compliant':
-        return <CheckCircleIcon className='text-kapwa-text-success h-5 w-5' />;
+        return <CheckCircleIcon className='text-ba-green h-5 w-5' />;
       case 'partial':
-        return <AlertCircleIcon className='text-kapwa-text-warning h-5 w-5' />;
+        return <AlertCircleIcon className='text-ba-rust h-5 w-5' />;
       default:
-        return <InfoIcon className='text-kapwa-text-brand h-5 w-5' />;
+        return <InfoIcon className='text-ba-blue h-5 w-5' />;
     }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'compliant':
-        return 'bg-kapwa-bg-success-weak border-kapwa-border-success';
+        return 'bg-ba-surface border-ba-line';
       case 'partial':
-        return 'bg-kapwa-bg-warning-weak border-kapwa-border-warning';
+        return 'bg-ba-warm border-ba-line';
       default:
-        return 'bg-kapwa-bg-info-weak border-kapwa-border-info';
+        return 'bg-ba-blue-weak border-ba-blue-line';
     }
   };
 
   return (
-    <div className='min-h-screen'>
+    <main className='grow bg-white'>
       <SEO
         title='Accessibility Statement'
         description='Our commitment to web accessibility, including WCAG compliance, accessibility features, and how to request accommodations.'
@@ -150,209 +160,200 @@ const AccessibilityPage: FC = () => {
         ]}
       />
 
-      <PageHeader
-        variant='centered'
+      <PageHead
+        breadcrumbs={[{ label: 'Accessibility' }]}
         title='Accessibility Statement'
-        description={`${config.portal.name} is committed to ensuring digital accessibility for people with disabilities. We are continually improving the user experience for everyone and applying the relevant accessibility standards.`}
-        autoBreadcrumbs={true}
+        description={`${config.portal.name} is committed to digital accessibility for everyone, including people who use assistive technology.`}
       />
 
-      <SectionAlternator>
+      <div className='ba-container pb-16'>
         {/* Commitment Section */}
-        <SectionBlock title='Our Commitment' icon={CheckCircleIcon}>
-          <div className='mx-auto max-w-4xl space-y-4'>
-            <p className='text-kapwa-text-support text-lg'>
+        <Section title='Our Commitment' icon={CheckCircleIcon}>
+          <div className='max-w-4xl space-y-4'>
+            <p className='text-ba-body text-lg'>
               We believe that everyone should have equal access to government
               information and services. Our website is designed to be accessible
               to all users, including those who rely on assistive technologies
               such as screen readers, voice recognition software, and keyboard
               navigation.
             </p>
-            <p className='text-kapwa-text-support text-lg'>
+            <p className='text-ba-body text-lg'>
               We are committed to providing an inclusive experience that allows
               all users to access Philippine government information, services,
               and resources with ease and independence.
             </p>
           </div>
-        </SectionBlock>
+        </Section>
 
         {/* Accessibility Features */}
-        <SectionBlock title='Accessibility Features' icon={EyeIcon}>
-          <div className='mx-auto max-w-4xl grid grid-cols-1 gap-6 md:grid-cols-2'>
+        <Section title='Accessibility Features' icon={EyeIcon}>
+          <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
             {accessibilityFeatures.map((feature, index) => (
               <div
                 key={index}
-                className='border-kapwa-border-weak bg-kapwa-bg-surface rounded-lg border p-6'
+                className='border-ba-line bg-white rounded-2xl border p-6'
               >
                 <div className='mb-4 flex items-center'>
-                  <div className='bg-kapwa-bg-surface-raised text-kapwa-text-brand mr-3 rounded-md p-2'>
+                  <div className='bg-ba-surface text-ba-blue mr-3 rounded-xl p-2'>
                     {feature.icon}
                   </div>
-                  <h3 className='text-kapwa-text-strong text-lg font-semibold'>
+                  <h3 className='text-ba-ink text-lg font-semibold'>
                     {feature.title}
                   </h3>
                 </div>
                 <ul className='space-y-2'>
                   {feature.features.map((item, itemIndex) => (
                     <li key={itemIndex} className='flex items-start'>
-                      <CheckCircleIcon className='text-kapwa-text-success mt-0.5 mr-2 h-4 w-4 flex-shrink-0' />
-                      <span className='text-kapwa-text-support text-sm'>
-                        {item}
-                      </span>
+                      <CheckCircleIcon className='text-ba-green mt-0.5 mr-2 h-4 w-4 flex-shrink-0' />
+                      <span className='text-ba-body text-sm'>{item}</span>
                     </li>
                   ))}
                 </ul>
               </div>
             ))}
           </div>
-        </SectionBlock>
+        </Section>
 
         {/* Standards Compliance */}
-        <SectionBlock title='Standards Compliance' icon={InfoIcon}>
-          <div className='mx-auto max-w-4xl space-y-4'>
+        <Section title='Standards Compliance' icon={InfoIcon}>
+          <div className='max-w-4xl space-y-4'>
             {wcagCompliance.map((standard, index) => (
               <div
                 key={index}
-                className={`rounded-lg border p-4 ${getStatusColor(
+                className={`rounded-2xl border p-4 ${getStatusColor(
                   standard.status
                 )}`}
               >
                 <div className='mb-2 flex items-center'>
                   {getStatusIcon(standard.status)}
-                  <h3 className='text-kapwa-text-strong ml-2 text-lg font-semibold'>
+                  <h3 className='text-ba-ink ml-2 text-lg font-semibold'>
                     {standard.level}
                   </h3>
                 </div>
-                <p className='text-kapwa-text-support'>
-                  {standard.description}
-                </p>
+                <p className='text-ba-body'>{standard.description}</p>
               </div>
             ))}
           </div>
-        </SectionBlock>
+        </Section>
 
         {/* Keyboard Shortcuts */}
-        <SectionBlock title='Keyboard Shortcuts' icon={KeyboardIcon}>
-          <div className='mx-auto max-w-4xl grid grid-cols-1 gap-4 md:grid-cols-2'>
+        <Section title='Keyboard Shortcuts' icon={KeyboardIcon}>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
             <div className='space-y-3'>
-              <div className='bg-kapwa-bg-surface-raised flex items-center justify-between rounded-lg p-3'>
-                <span className='text-kapwa-text-strong font-medium'>
+              <div className='bg-ba-surface flex items-center justify-between rounded-2xl p-3'>
+                <span className='text-ba-ink font-medium'>
                   Skip to main content
                 </span>
-                <kbd className='bg-kapwa-bg-active rounded-sm px-2 py-1 font-mono text-sm'>
+                <kbd className='bg-ba-line rounded-md px-2 py-1 font-mono text-sm'>
                   Tab
                 </kbd>
               </div>
-              <div className='bg-kapwa-bg-surface-raised flex items-center justify-between rounded-lg p-3'>
-                <span className='text-kapwa-text-strong font-medium'>
-                  Navigate links
-                </span>
-                <kbd className='bg-kapwa-bg-active rounded-sm px-2 py-1 font-mono text-sm'>
+              <div className='bg-ba-surface flex items-center justify-between rounded-2xl p-3'>
+                <span className='text-ba-ink font-medium'>Navigate links</span>
+                <kbd className='bg-ba-line rounded-md px-2 py-1 font-mono text-sm'>
                   Tab / Shift+Tab
                 </kbd>
               </div>
-              <div className='bg-kapwa-bg-surface-raised flex items-center justify-between rounded-lg p-3'>
-                <span className='text-kapwa-text-strong font-medium'>
+              <div className='bg-ba-surface flex items-center justify-between rounded-2xl p-3'>
+                <span className='text-ba-ink font-medium'>
                   Activate link/button
                 </span>
-                <kbd className='bg-kapwa-bg-active rounded-sm px-2 py-1 font-mono text-sm'>
+                <kbd className='bg-ba-line rounded-md px-2 py-1 font-mono text-sm'>
                   Enter / Space
                 </kbd>
               </div>
             </div>
             <div className='space-y-3'>
-              <div className='bg-kapwa-bg-surface-raised flex items-center justify-between rounded-lg p-3'>
-                <span className='text-kapwa-text-strong font-medium'>
-                  Search
-                </span>
-                <kbd className='bg-kapwa-bg-active rounded-sm px-2 py-1 font-mono text-sm'>
+              <div className='bg-ba-surface flex items-center justify-between rounded-2xl p-3'>
+                <span className='text-ba-ink font-medium'>Search</span>
+                <kbd className='bg-ba-line rounded-md px-2 py-1 font-mono text-sm'>
                   Ctrl+K
                 </kbd>
               </div>
-              <div className='bg-kapwa-bg-surface-raised flex items-center justify-between rounded-lg p-3'>
-                <span className='text-kapwa-text-strong font-medium'>
+              <div className='bg-ba-surface flex items-center justify-between rounded-2xl p-3'>
+                <span className='text-ba-ink font-medium'>
                   Close modal/menu
                 </span>
-                <kbd className='bg-kapwa-bg-active rounded-sm px-2 py-1 font-mono text-sm'>
+                <kbd className='bg-ba-line rounded-md px-2 py-1 font-mono text-sm'>
                   Escape
                 </kbd>
               </div>
-              <div className='bg-kapwa-bg-surface-raised flex items-center justify-between rounded-lg p-3'>
-                <span className='text-kapwa-text-strong font-medium'>
+              <div className='bg-ba-surface flex items-center justify-between rounded-2xl p-3'>
+                <span className='text-ba-ink font-medium'>
                   Navigate menu items
                 </span>
-                <kbd className='bg-kapwa-bg-active rounded-sm px-2 py-1 font-mono text-sm'>
+                <kbd className='bg-ba-line rounded-md px-2 py-1 font-mono text-sm'>
                   Arrow Keys
                 </kbd>
               </div>
             </div>
           </div>
-        </SectionBlock>
+        </Section>
 
         {/* Feedback and Support */}
-        <SectionBlock title='Feedback and Support' icon={MailIcon}>
-          <div className='mx-auto max-w-4xl'>
-            <p className='text-kapwa-text-support mb-6 text-lg'>
+        <Section title='Feedback and Support' icon={MailIcon}>
+          <div className='max-w-4xl'>
+            <p className='text-ba-body mb-6 text-lg'>
               We welcome your feedback on the accessibility of{' '}
               {config.portal.name}. If you encounter accessibility barriers or
               have suggestions for improvement, please let us know.
             </p>
 
             <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
-              <div className='border-kapwa-border-weak bg-kapwa-bg-surface rounded-lg border p-6'>
+              <div className='border-ba-line bg-white rounded-2xl border p-6'>
                 <div className='mb-4 flex items-center'>
-                  <MailIcon className='text-kapwa-text-brand mr-3 h-6 w-6' />
-                  <h3 className='text-kapwa-text-strong text-lg font-semibold'>
+                  <MailIcon className='mr-3 h-6 w-6 text-ba-blue' />
+                  <h3 className='text-ba-ink text-lg font-semibold'>
                     Email Support
                   </h3>
                 </div>
-                <p className='text-kapwa-text-support mb-3'>
+                <p className='text-ba-body mb-3'>
                   Send us your accessibility feedback or request assistance.
                 </p>
                 <a
                   href={`mailto:${config.portal.contactEmail}`}
-                  className='text-kapwa-text-brand hover:text-kapwa-text-brand font-medium'
+                  className='font-medium text-ba-blue hover:underline'
                 >
                   {config.portal.contactEmail}
                 </a>
               </div>
 
-              <div className='border-kapwa-border-weak bg-kapwa-bg-surface rounded-lg border p-6'>
+              <div className='border-ba-line bg-white rounded-2xl border p-6'>
                 <div className='mb-4 flex items-center'>
-                  <PhoneIcon className='text-kapwa-text-brand mr-3 h-6 w-6' />
-                  <h3 className='text-kapwa-text-strong text-lg font-semibold'>
+                  <PhoneIcon className='mr-3 h-6 w-6 text-ba-blue' />
+                  <h3 className='text-ba-ink text-lg font-semibold'>
                     Phone Support
                   </h3>
                 </div>
-                <p className='text-kapwa-text-support mb-3'>
+                <p className='text-ba-body mb-3'>
                   Call us for immediate accessibility assistance.
                 </p>
                 <a
                   href='tel:+63-2-8888-1000'
-                  className='text-kapwa-text-brand hover:text-kapwa-text-brand font-medium'
+                  className='font-medium text-ba-blue hover:underline'
                 >
                   +63 (2) 8888-1000
                 </a>
               </div>
             </div>
           </div>
-        </SectionBlock>
+        </Section>
 
         {/* Alternative Formats */}
-        <SectionBlock variant='default' className='!py-8'>
-          <div className='mx-auto max-w-4xl text-center'>
-            <p className='text-kapwa-text-support text-sm'>
+        <div className='border-t border-ba-line pt-8'>
+          <div className='max-w-4xl'>
+            <p className='text-ba-body text-sm'>
               This accessibility statement was last updated on{' '}
               <time dateTime='2025-09-08'>September 8, 2025</time>.
             </p>
-            <p className='text-kapwa-text-support mt-2 text-sm'>
+            <p className='text-ba-body mt-2 text-sm'>
               We review and update this statement regularly to ensure it remains
               accurate and current.
             </p>
           </div>
-        </SectionBlock>
-      </SectionAlternator>
-    </div>
+        </div>
+      </div>
+    </main>
   );
 };
 

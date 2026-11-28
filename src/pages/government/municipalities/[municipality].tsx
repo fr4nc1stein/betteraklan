@@ -1,195 +1,308 @@
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 
-import { Briefcase, GraduationCapIcon, UsersIcon } from 'lucide-react';
+import {
+  CompassIcon,
+  ExternalLinkIcon,
+  GlobeIcon,
+  MailIcon,
+  MapIcon,
+  MapPinIcon,
+  PhoneIcon,
+  UserIcon,
+  UsersIcon,
+} from 'lucide-react';
 
 import { MunicipalityBoundaryMap } from '@/components/government/MunicipalityBoundaryMap';
-import { MunicipalityHeader } from '@/components/government/MunicipalityHeader';
-import { MayorCard, OfficialCard } from '@/components/government/OfficialCard';
 import {
-  Breadcrumb,
-  BreadcrumbHome,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/navigation/Breadcrumb';
+  ArrowLink,
+  NotListed,
+  PageHead,
+  PhotoCredits,
+  buttonPrimary,
+  buttonSecondary,
+  chipClass,
+} from '@/components/site';
 
-import { toTitleCase } from '@/lib/stringUtils';
+import { config } from '@/lib/lguConfig';
 
-import municipalitiesData from '@/data/directory/municipal.json';
+import {
+  Avatar,
+  HelpWanted,
+  InfoRow,
+  SourceLine,
+  SuggestLink,
+} from '../components/DirectoryUI';
+import {
+  POPULATION_SOURCE,
+  findTown,
+  formatPersonName,
+  formatNumber,
+  telHref,
+  towns,
+  withHonorific,
+} from '../lib/directory';
+import TownPhoto from './components/TownPhoto';
+
+const crumbs = [
+  { label: 'Government', href: '/government' },
+  { label: 'Municipalities', href: '/government/municipalities' },
+];
+
+const h2 =
+  'text-[22px] font-extrabold tracking-[-0.12px] text-ba-ink md:text-2xl';
 
 export default function MunicipalityDetail() {
-  const { municipality: slug } = useParams();
-  const municipality = municipalitiesData.find(m => m.slug === slug);
+  const { municipality: param } = useParams();
+  const town = findTown(param);
 
-  if (!municipality)
-    return <div className='p-20 text-center'>Municipality not found</div>;
+  if (!town) {
+    return (
+      <>
+        <PageHead
+          breadcrumbs={[...crumbs, { label: 'Not found' }]}
+          title='Town not found'
+          description={`We could not find that town. ${config.lgu.name} has ${towns.length} towns; pick one from the list.`}
+        />
+        <div className='ba-container pb-16'>
+          <Link to='/government/municipalities' className={buttonPrimary}>
+            See all {towns.length} towns
+          </Link>
+        </div>
+      </>
+    );
+  }
 
-  const mayor = municipality.officials?.find(o =>
-    o.role.includes('Municipal Mayor')
+  const phone = town.phones[0];
+  const tel = telHref(phone);
+  const lead = town.isCapital
+    ? `Capital of ${config.lgu.name}`
+    : (town.note ?? `A town of the ${config.lgu.fullName}`);
+  const people = town.population
+    ? `, with ${formatNumber(town.population)} people (${POPULATION_SOURCE.replace(' Census', '')})`
+    : '';
+  const officials = [...town.officials].sort(
+    (a, b) =>
+      Number(/municipal mayor/i.test(b.role)) -
+      Number(/municipal mayor/i.test(a.role))
   );
-  const councilors = municipality.officials?.filter(o =>
-    o.role.includes('SB Member')
-  );
-  const skOfficials = municipality.officials?.filter(o =>
-    o.role.includes('SK')
-  );
-  const secretary = municipality.officials?.find(o =>
-    o.role.includes('Secretary')
-  );
-  const treasurer = municipality.officials?.find(o =>
-    o.role.includes('Treasurer')
-  );
-  const hasAdministration = Boolean(secretary || treasurer);
-  const boundarySlug = municipality.slug.replace('municipality-of-', '');
+  const website = town.website
+    ? /^https?:\/\//.test(town.website)
+      ? town.website
+      : `https://${town.website}`
+    : undefined;
 
   return (
-    <div className='animate-in fade-in space-y-6 pb-20 duration-500'>
-      {/* Skip Link for Accessibility */}
-      <a
-        href='#main-content'
-        className='focus:bg-kapwa-bg-surface focus:text-kapwa-text-strong focus:ring-kapwa-border-focus sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:ring-2'
-      >
-        Skip to main content
-      </a>
-
-      {/* --- BREADCRUMBS --- */}
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbHome href='/' />
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink href='/government/municipalities'>
-              Municipalities
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>
-              {toTitleCase(municipality.barangay_name.replace('BARANGAY ', ''))}
-            </BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-
-      {/* --- COMPACT IDENTITY HEADER --- */}
-      <MunicipalityHeader municipality={municipality} />
-
-      {/* --- BOUNDARY MAP --- */}
-      <MunicipalityBoundaryMap
-        key={boundarySlug}
-        slug={boundarySlug}
-        className='border-kapwa-border-weak h-64 w-full overflow-hidden rounded-xl border shadow-sm md:h-80'
+    <>
+      <PageHead
+        breadcrumbs={[...crumbs, { label: town.name }]}
+        title={town.name}
+        description={`${lead}${people}. Who leads the town, how to reach the town hall and where it is.`}
+        actions={
+          <div className='flex flex-wrap gap-3'>
+            {phone && tel && (
+              <a href={tel} className={buttonPrimary}>
+                <PhoneIcon className='size-4' aria-hidden='true' />
+                Call town hall
+              </a>
+            )}
+            {config.features.tourism && (
+              <Link
+                to={`/tourism/${town.slug}`}
+                className={`${buttonSecondary} py-3`}
+              >
+                <CompassIcon className='size-4' aria-hidden='true' />
+                Things to do
+              </Link>
+            )}
+          </div>
+        }
       />
 
-      {/* --- OFFICIALS SECTION (Unified) --- */}
-      <main id='main-content' className='space-y-6'>
-        {/* Section Header */}
-        <div className='border-kapwa-border-weak flex items-center gap-2 border-b pb-3'>
-          <UsersIcon
-            aria-hidden='true'
-            className='text-kapwa-text-disabled h-4 w-4'
-          />
-          <h2
-            id='officials-heading'
-            className='kapwa-heading-md text-kapwa-text-strong'
+      <div className='ba-container flex flex-col gap-10 pt-2 pb-14 md:gap-12'>
+        <div className='grid gap-6 lg:grid-cols-2 lg:gap-8'>
+          {/* Photo + contact */}
+          <div className='flex min-w-0 flex-col gap-6'>
+            <div className='aspect-[16/10] overflow-hidden rounded-[18px] bg-ba-line'>
+              <TownPhoto town={town} priority />
+            </div>
+            <section
+              aria-labelledby='contact-heading'
+              className='flex flex-col gap-4'
+            >
+              <h2 id='contact-heading' className={h2}>
+                Town hall
+              </h2>
+              <div className='rounded-[18px] border border-ba-line bg-white px-5 py-1.5 shadow-[0_4px_7px_rgba(10,23,51,0.04)]'>
+                <InfoRow icon={UserIcon} label='Mayor'>
+                  {town.mayor ?? <NotListed className='text-[13px]' />}
+                </InfoRow>
+                <InfoRow icon={PhoneIcon} label='Phone'>
+                  {town.phones.length > 0 ? (
+                    <ul className='flex flex-col gap-1'>
+                      {town.phones.map(p => {
+                        const href = telHref(p);
+                        return (
+                          <li key={p}>
+                            {href ? (
+                              <a
+                                href={href}
+                                className='font-semibold text-ba-blue hover:underline'
+                              >
+                                {p}
+                              </a>
+                            ) : (
+                              p
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <NotListed className='text-[13px]' />
+                  )}
+                </InfoRow>
+                <InfoRow icon={MailIcon} label='Email'>
+                  {town.email ? (
+                    <a
+                      href={`mailto:${town.email}`}
+                      className='font-semibold text-ba-blue hover:underline'
+                    >
+                      {town.email}
+                    </a>
+                  ) : (
+                    <NotListed className='text-[13px]' />
+                  )}
+                </InfoRow>
+                <InfoRow icon={GlobeIcon} label='Website or page'>
+                  {website ? (
+                    <a
+                      href={website}
+                      target='_blank'
+                      rel='noreferrer'
+                      className='inline-flex items-center gap-1.5 font-semibold text-ba-blue hover:underline'
+                    >
+                      {website.replace(/^https?:\/\/(www\.)?/, '')}
+                      <ExternalLinkIcon
+                        className='size-3.5'
+                        aria-hidden='true'
+                      />
+                    </a>
+                  ) : (
+                    <NotListed className='text-[13px]' />
+                  )}
+                </InfoRow>
+                {town.address && (
+                  <InfoRow icon={MapPinIcon} label='Address'>
+                    {town.address}
+                  </InfoRow>
+                )}
+              </div>
+            </section>
+          </div>
+
+          {/* Map */}
+          <section
+            aria-labelledby='map-heading'
+            className='flex min-w-0 flex-col gap-4'
           >
-            Municipal Officials
-          </h2>
+            <h2 id='map-heading' className={`${h2} lg:sr-only`}>
+              Where it is
+            </h2>
+            <MunicipalityBoundaryMap
+              key={town.slug}
+              slug={town.slug}
+              className='relative z-0 h-72 w-full overflow-hidden rounded-[18px] border border-ba-line md:h-[420px] lg:h-[540px]'
+            />
+            <div className='flex flex-wrap gap-x-6 gap-y-2'>
+              {config.features.map && (
+                <ArrowLink to={`/map?town=${town.slug}`} icon={MapIcon}>
+                  Open on our map
+                </ArrowLink>
+              )}
+              {config.features.tourism && (
+                <ArrowLink to={`/tourism/${town.slug}`}>
+                  Things to do in {town.name}
+                </ArrowLink>
+              )}
+            </div>
+          </section>
         </div>
 
-        {/* Mayor */}
-        {mayor && (
-          <div className='space-y-2' role='group' aria-label='Chief Executive'>
-            <p className='sr-only'>Chief Executive</p>
-            <p className='text-kapwa-text-disabled pl-1 text-[10px] font-bold tracking-widest uppercase'>
-              Chief Executive
-            </p>
-            <MayorCard official={mayor} />
+        {/* Officials */}
+        <section
+          aria-labelledby='officials-heading'
+          className='flex flex-col gap-4'
+        >
+          <h2 id='officials-heading' className={h2}>
+            Town officials
+          </h2>
+          <div className='grid items-start gap-4 md:grid-cols-2 md:gap-5'>
+            {officials.length > 0 && (
+              <ul className='flex flex-col rounded-[18px] border border-ba-line bg-white px-5 py-1'>
+                {officials.map((o, i) => {
+                  const name = /^(mr|mrs|ms)\.?\s/i.test(o.name)
+                    ? formatPersonName(o.name)
+                    : withHonorific(o.name);
+                  return (
+                    <li
+                      key={`${o.name}-${i}`}
+                      className='flex items-center gap-3 border-t border-ba-line py-2.5 first:border-t-0'
+                    >
+                      <Avatar name={name} index={i + 2} />
+                      <div className='flex min-w-0 flex-1 flex-col gap-px'>
+                        <p className='text-[15px] font-semibold text-ba-ink'>
+                          {name}
+                        </p>
+                        <p className='text-[13px] text-ba-muted'>{o.role}</p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {officials.length <= 1 && (
+              <HelpWanted
+                icon={UsersIcon}
+                title='Vice mayor and councilors aren’t listed yet'
+                text={`Know who sits on the ${town.name} Sangguniang Bayan? Help us add them.`}
+                action='Add officials'
+                issueTitle={`Add ${town.name} town officials`}
+              />
+            )}
           </div>
-        )}
+        </section>
 
-        {/* Sangguniang Bayan */}
-        {councilors && councilors.length > 0 && (
-          <div
-            className='space-y-2'
-            role='group'
-            aria-label='Sangguniang Bayan'
-          >
-            <p className='sr-only'>Sangguniang Bayan</p>
-            <p className='text-kapwa-text-disabled pl-1 text-[10px] font-bold tracking-widest uppercase'>
-              Sangguniang Bayan
-            </p>
-            <div className='grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3'>
-              {councilors.map(councilor => (
-                <OfficialCard
-                  key={councilor.name}
-                  official={councilor}
-                  role='Councilor'
-                  icon={UsersIcon}
-                />
+        {/* Other towns */}
+        <nav aria-labelledby='other-towns' className='flex flex-col gap-3'>
+          <h2 id='other-towns' className='text-base font-bold text-ba-ink'>
+            Other towns
+          </h2>
+          <ul className='flex flex-wrap gap-2'>
+            {towns
+              .filter(t => t.slug !== town.slug)
+              .map(t => (
+                <li key={t.slug}>
+                  <Link
+                    to={`/government/municipalities/${t.slug}`}
+                    className={chipClass()}
+                  >
+                    {t.name}
+                  </Link>
+                </li>
               ))}
-            </div>
-          </div>
-        )}
+          </ul>
+        </nav>
 
-        {/* Sangguniang Kabataan */}
-        {skOfficials && skOfficials.length > 0 && (
-          <div
-            className='space-y-2'
-            role='group'
-            aria-label='Sangguniang Kabataan'
-          >
-            <p className='sr-only'>Sangguniang Kabataan</p>
-            <p className='text-kapwa-text-disabled pl-1 text-[10px] font-bold tracking-widest uppercase'>
-              Sangguniang Kabataan
-            </p>
-            <div className='grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3'>
-              {skOfficials.map(sk => (
-                <OfficialCard
-                  key={sk.name}
-                  official={sk}
-                  role={sk.role.replace('SK ', '')}
-                  icon={GraduationCapIcon}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Municipal Administration */}
-        {hasAdministration && (
-          <div
-            className='space-y-2'
-            role='group'
-            aria-label='Municipal Administration'
-          >
-            <p className='sr-only'>Municipal Administration</p>
-            <p className='text-kapwa-text-disabled pl-1 text-[10px] font-bold tracking-widest uppercase'>
-              Municipal Administration
-            </p>
-            <div className='grid grid-cols-1 gap-3 md:grid-cols-2'>
-              {secretary && (
-                <OfficialCard
-                  official={secretary}
-                  role='Municipal Secretary'
-                  icon={Briefcase}
-                />
-              )}
-              {treasurer && (
-                <OfficialCard
-                  official={treasurer}
-                  role='Municipal Treasurer'
-                  icon={Briefcase}
-                />
-              )}
-            </div>
-          </div>
-        )}
-      </main>
-    </div>
+        <div className='flex flex-col gap-1'>
+          <SourceLine>
+            Mayor and numbers: BetterAklan municipal directory. Population:{' '}
+            {POPULATION_SOURCE}. Something out of date?{' '}
+            <SuggestLink title={`Update for ${town.name}`}>Tell us</SuggestLink>
+            .
+          </SourceLine>
+          {town.photo && <PhotoCredits photos={[town.photo]} />}
+        </div>
+      </div>
+    </>
   );
 }

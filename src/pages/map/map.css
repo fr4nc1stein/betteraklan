@@ -1,0 +1,147 @@
+/* Aklan map (src/pages/map). Leaflet overrides scoped to .ba-map. */
+
+.ba-map.leaflet-container {
+  background: #d4e8f6;
+  font-family: var(--font-sans, inherit);
+}
+
+/* Street map underneath, muted so the town outlines read first. */
+.ba-map .ba-basemap {
+  filter: saturate(0.35) brightness(1.04) contrast(0.92);
+  opacity: 0.6;
+}
+
+.ba-map .ba-map-icon {
+  background: none;
+  border: 0;
+}
+
+.ba-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  border-radius: 9999px;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(10, 23, 51, 0.28);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.ba-pin:hover {
+  transform: scale(1.08);
+}
+
+.ba-pin--spot {
+  background: #0e9384;
+}
+
+.ba-pin--airport {
+  background: #0b1b3f;
+}
+
+.ba-pin--stay {
+  background: #0b5cdb;
+}
+
+.ba-pin--count,
+.ba-pin--cluster {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ba-pin--cluster {
+  background: #0b5cdb;
+  border-width: 3px;
+  font-size: 14px;
+  box-shadow:
+    0 0 0 4px rgba(11, 92, 219, 0.18),
+    0 3px 8px rgba(10, 23, 51, 0.3);
+}
+
+/* markercluster wraps our icon; drop its default bubble styling. */
+.ba-map .marker-cluster {
+  background: none;
+}
+
+.ba-selected {
+  position: relative;
+  display: block;
+  width: 30px;
+  height: 38px;
+  filter: drop-shadow(0 3px 4px rgba(10, 23, 51, 0.3));
+  pointer-events: none;
+}
+
+.ba-selected__label {
+  position: absolute;
+  top: 2px;
+  left: 34px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  background: #fff;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(10, 23, 51, 0.18);
+}
+
+.ba-town-label {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transform: translate(-50%, -50%);
+  color: #344054;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff,
+    0 0 6px #fff;
+  pointer-events: none;
+}
+
+.ba-town-label__wx {
+  padding: 2px 7px;
+  border: 1px solid #e3e8ef;
+  border-radius: 9999px;
+  background: #fff;
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 700;
+  text-shadow: none;
+  box-shadow: 0 1px 3px rgba(10, 23, 51, 0.12);
+}
+
+/* Town names only once the towns are big enough to hold them. */
+.ba-map.ba-map--far .ba-town-label__name {
+  display: none;
+}
+
+.ba-you {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border: 3px solid #fff;
+  border-radius: 9999px;
+  background: #0b5cdb;
+  box-shadow: 0 0 0 6px rgba(11, 92, 219, 0.2);
+}
+
+.ba-map .leaflet-control-attribution {
+  padding: 2px 8px;
+  border-top-left-radius: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #5b6474;
+  font-size: 11px;
+}
+
+.ba-map .leaflet-control-attribution a {
+  color: #5b6474;
+}

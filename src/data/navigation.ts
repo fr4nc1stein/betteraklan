@@ -12,51 +12,54 @@ export const mainNavigation: NavigationItem[] = [
   {
     label: 'Services',
     href: '/services',
-    children: (serviceCategories.categories as Category[]).map(category => ({
-      label: category.name,
-      href: `/services?category=${category.slug}`,
-    })),
+    children: [
+      { label: 'All services', href: '/services' },
+      ...(serviceCategories.categories as Category[]).map(category => ({
+        label: category.name,
+        href: `/services?category=${category.slug}`,
+      })),
+    ],
   },
   {
     label: 'Government',
     href: '/government',
     children: [
-      { label: 'Elected Officials', href: '/government/elected-officials' },
+      { label: 'Elected officials', href: '/government/elected-officials' },
       { label: 'Departments', href: '/government/departments' },
       { label: 'Municipalities', href: '/government/municipalities' },
     ],
   },
   {
-    label: 'Statistics',
-    href: '/statistics',
+    label: 'Transparency',
+    href: '/transparency',
     children: [
-      { label: 'Demographics', href: '/statistics' },
-      { label: 'Competitiveness', href: '/statistics/competitiveness' },
+      { label: 'Overview', href: '/transparency' },
+      { label: 'Budget', href: '/transparency/budget' },
+      { label: 'Procurement', href: '/transparency/procurement' },
       {
-        label: `${lguLabels.adjective} Income`,
-        href: '/statistics/provincial-income',
+        // The FY2027 budget transparency portal: a separate deployment of
+        // bettergovph/transparency-portal, scoped to Aklan's two districts.
+        label: 'DPWH Projects',
+        href: 'https://transparency.betteraklan.org',
+        target: '_blank',
       },
     ],
+    ...(config.features.transparency ? {} : { hidden: true }),
+  },
+  {
+    label: 'Statistics',
+    href: '/statistics',
     ...(config.features.statistics ? {} : { hidden: true }),
   },
   {
     label: 'Tourism',
     href: '/tourism',
-    children: [
-      { label: 'Attractions', href: '/tourism' },
-      { label: 'Accommodations', href: '/tourism/accommodations/mainland' },
-    ],
     ...(config.features.tourism ? {} : { hidden: true }),
   },
   {
     label: 'Map',
     href: '/map',
     ...(config.features.map ? {} : { hidden: true }),
-  },
-  {
-    label: 'Airports',
-    href: '/airports',
-    ...(config.features.airports ? {} : { hidden: true }),
   },
   {
     label: 'Chat',
@@ -73,85 +76,97 @@ export const mainNavigation: NavigationItem[] = [
     ],
     ...(config.features.openLGU ? {} : { hidden: true }),
   },
-  {
-    label: 'Transparency',
-    href: '/transparency',
-    children: [
-      { label: 'Budget', href: '/transparency/budget' },
-      {
-        label: 'Procurement',
-        href: '/transparency/procurement',
-      },
-      {
-        // The FY2027 budget transparency portal: a separate deployment of
-        // bettergovph/transparency-portal, scoped to Aklan's two districts.
-        label: 'DPWH Projects',
-        href: 'https://transparency.betteraklan.org',
-        target: '_blank',
-      },
-    ],
-    ...(config.features.transparency ? {} : { hidden: true }),
-  },
 ].filter(item => !(item as NavigationItem & { hidden?: boolean }).hidden);
 
+/** Utility links in the dark notice bar (desktop). */
+export const utilityNavigation: NavigationItem[] = [
+  { label: 'Join us', href: '/join-us' },
+  { label: 'About', href: '/about' },
+  { label: 'Open data', href: 'https://data.bettergov.ph', target: '_blank' },
+];
+
+/** Province-wide emergency hotlines (BetterGov hotlines directory). */
+export const emergencyHotlinesUrl = `https://hotlines.bettergov.ph/?province=${encodeURIComponent(config.lgu.province)}`;
+
+/**
+ * Second-level menu for every Tourism page (Figma: "Tourism sub-nav").
+ * Things to do / Festivals / Towns are sections of the overview page.
+ */
+export const tourismTabs: NavigationItem[] = [
+  { label: 'Overview', href: '/tourism' },
+  { label: 'Things to do', href: '/tourism#things-to-do' },
+  { label: 'Festivals', href: '/tourism#festivals' },
+  { label: 'Where to stay', href: '/tourism/accommodations' },
+  ...(config.features.airports
+    ? [{ label: 'Getting here', href: '/tourism/getting-here' }]
+    : []),
+  { label: 'Towns', href: '/tourism#towns' },
+  ...(config.features.map ? [{ label: 'Map', href: '/map' }] : []),
+];
+
+/** Second-level menu for every Government page (Figma: "Section tabs"). */
+export const governmentTabs: NavigationItem[] = [
+  { label: 'Elected officials', href: '/government/elected-officials' },
+  { label: 'Departments', href: '/government/departments' },
+  { label: 'Municipalities', href: '/government/municipalities' },
+];
+
 export const footerNavigation = {
-  // Brand Section (Matches the Solano/Bacolod mission-style text)
   brand: {
     title: config.portal.name,
-    description: `An open-source civic tech initiative making government information and municipal services accessible for the people of ${config.lgu.name}.`,
-    cost: `Cost to the People of ${config.lgu.name} = ₱0`,
+    description: `An open-source initiative giving everyone clear access to municipal services, local legislation and public data for the people of ${config.lgu.name}.`,
   },
 
   mainSections: [
     {
-      title: 'Local Services',
+      title: 'Local services',
       links: [
-        { label: 'All Services', href: '/services' },
+        { label: 'All services', href: '/services' },
         {
-          label: 'Business, Trade & Investment',
+          label: 'Certificates & vital records',
+          href: '/services?category=certificates-vital-records',
+        },
+        {
+          label: 'Business, trade & investment',
           href: '/services?category=business-trade-investment',
         },
         {
-          label: 'Health & Wellness',
+          label: 'Health & wellness',
           href: '/services?category=health-wellness',
         },
         {
-          label: 'Social Services',
+          label: 'Social services',
           href: '/services?category=social-services-assistance',
-        },
-        {
-          label: 'Agriculture & Economic Development',
-          href: '/services?category=agriculture-economic-development',
         },
       ],
     },
     {
-      title: 'Provincial Government',
+      title: `${lguLabels.adjective} government`,
       links: [
-        { label: 'Elected Officials', href: '/government/elected-officials' },
+        { label: 'Elected officials', href: '/government/elected-officials' },
         { label: 'Departments', href: '/government/departments' },
         ...(config.features.openLGU
           ? [{ label: 'OpenLGU Portal', href: '/openlgu' }]
           : []),
-        { label: 'Transparency', href: '/transparency/budget' },
+        ...(config.features.transparency
+          ? [{ label: 'Transparency', href: '/transparency' }]
+          : []),
+        ...(config.features.statistics
+          ? [{ label: 'Statistics', href: '/statistics' }]
+          : []),
       ],
     },
     {
-      title: 'BetterGov Network',
+      title: 'BetterGov network',
       links: [
         {
-          label: 'Transparency Portal',
-          href: 'https://transparency.bettergov.ph',
+          label: 'BetterGov.ph',
+          href: 'https://bettergov.ph',
           target: '_blank',
         },
         {
           label: 'Open Data Portal',
           href: 'https://data.bettergov.ph',
-          target: '_blank',
-        },
-        {
-          label: 'Petitions PH',
-          href: 'https://petition.ph',
           target: '_blank',
         },
         {
@@ -164,40 +179,37 @@ export const footerNavigation = {
           href: 'https://budget.bettergov.ph',
           target: '_blank',
         },
-        {
-          label: 'Philgeps Tracker',
-          href: 'https://philgeps.bettergov.ph',
-          target: '_blank',
-        },
       ],
     },
     {
       title: 'Resources',
       links: [
         {
-          label: `${config.lgu.name} Gov.ph`,
+          label: config.lgu.officialWebsite.replace(/^https?:\/\//, ''),
           href: config.lgu.officialWebsite,
           target: '_blank',
         },
-        // {
-        //   label: 'Official Gazette',
-        //   href: 'https://www.officialgazette.gov.ph',
-        //   target: '_blank',
-        // },
         {
           label: 'Freedom of Information',
           href: 'https://www.foi.gov.ph',
           target: '_blank',
         },
         {
-          label: `Province of ${config.lgu.province}`,
-          href: config.lgu.provinceWebsite,
+          label: 'Emergency hotlines',
+          href: emergencyHotlinesUrl,
           target: '_blank',
         },
-        // { label: 'Privacy Policy', href: '/privacy' },
-        // { label: 'Accessibility', href: '/accessibility' },
+        {
+          label: 'Report an error',
+          href: `${config.portal.githubUrl}/issues/new`,
+          target: '_blank',
+        },
       ],
     },
+  ],
+  bottomLinks: [
+    { label: 'GitHub', href: config.portal.githubUrl, target: '_blank' },
+    { label: 'Sitemap', href: '/sitemap' },
   ],
   socialLinks: [
     {

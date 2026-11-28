@@ -1,217 +1,271 @@
-import { Building2, CheckCircle2, FileText, Layers } from 'lucide-react';
+import { FC, useState } from 'react';
 
-import { ScrollArea } from '@/components/ui/ScrollArea';
-import { getAllOfficeDivisions } from '@/lib/services';
+import { CheckIcon, ListIcon, SlidersHorizontalIcon } from 'lucide-react';
 
-// Types
-export type ServiceSource = 'citizens-charter' | 'community' | 'all';
-export type ClassificationFilter = 'Simple' | 'Complex' | 'all';
+import { chipClass } from '@/components/site';
+import { cn } from '@/lib/utils';
 
-interface ServiceFiltersProps {
-  selectedOfficeDivision: string;
-  selectedSource: ServiceSource;
-  selectedClassification: ClassificationFilter;
-  onOfficeDivisionChange: (division: string) => void;
-  onSourceChange: (source: ServiceSource) => void;
-  onClassificationChange: (classification: ClassificationFilter) => void;
+import { SERVICE_CATEGORIES } from '../serviceModel';
+
+export type ModeFilter = 'walk-in' | 'online';
+export type SourceFilter = 'official' | 'community';
+
+export interface ServiceFilterState {
+  category: string;
+  modes: ModeFilter[];
+  sources: SourceFilter[];
 }
 
-export default function ServiceFilters({
-  selectedOfficeDivision,
-  selectedSource,
-  selectedClassification,
-  onOfficeDivisionChange,
-  onSourceChange,
-  onClassificationChange,
-}: ServiceFiltersProps) {
-  const officeDivisions = getAllOfficeDivisions();
+interface ServiceFiltersProps extends ServiceFilterState {
+  /** Number of matching services per category slug, plus 'all' */
+  counts: Record<string, number>;
+  onCategory: (slug: string) => void;
+  onModes: (modes: ModeFilter[]) => void;
+  onSources: (sources: SourceFilter[]) => void;
+  onClear: () => void;
+}
+
+const MODE_OPTIONS: { value: ModeFilter; label: string }[] = [
+  { value: 'walk-in', label: 'Walk-in' },
+  { value: 'online', label: 'Online' },
+];
+
+const SOURCE_OPTIONS: { value: SourceFilter; label: string; testId: string }[] =
+  [
+    {
+      value: 'official',
+      label: 'Official citizen’s charter',
+      testId: 'filter-source-official',
+    },
+    {
+      value: 'community',
+      label: 'Community-added',
+      testId: 'filter-source-community',
+    },
+  ];
+
+const toggle = <T,>(list: T[], value: T) =>
+  list.includes(value) ? list.filter(v => v !== value) : [...list, value];
+
+const GroupLabel: FC<{ children: string; id?: string }> = ({
+  children,
+  id,
+}) => (
+  <p
+    id={id}
+    className='text-[12px] font-bold tracking-[0.72px] text-ba-faint uppercase'
+  >
+    {children}
+  </p>
+);
+
+const Checkbox: FC<{
+  checked: boolean;
+  label: string;
+  onChange: () => void;
+  testId?: string;
+}> = ({ checked, label, onChange, testId }) => (
+  <label className='flex cursor-pointer items-center gap-2.5 py-0.5 text-[14px] font-medium text-ba-body'>
+    <input
+      type='checkbox'
+      checked={checked}
+      onChange={onChange}
+      data-testid={testId}
+      className='peer sr-only'
+    />
+    <span
+      className={cn(
+        'flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border-[1.5px] transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ba-blue peer-focus-visible:ring-offset-1',
+        checked
+          ? 'border-ba-blue bg-ba-blue text-white'
+          : 'border-[#d0d5dd] bg-white'
+      )}
+      aria-hidden='true'
+    >
+      {checked && <CheckIcon className='size-3' strokeWidth={3} />}
+    </span>
+    {label}
+  </label>
+);
+
+const CheckGroups: FC<
+  Pick<ServiceFiltersProps, 'modes' | 'sources' | 'onModes' | 'onSources'>
+> = ({ modes, sources, onModes, onSources }) => (
+  <>
+    <fieldset className='flex flex-col gap-2.5'>
+      <legend className='mb-2.5'>
+        <GroupLabel>How to apply</GroupLabel>
+      </legend>
+      {MODE_OPTIONS.map(o => (
+        <Checkbox
+          key={o.value}
+          label={o.label}
+          checked={modes.includes(o.value)}
+          onChange={() => onModes(toggle(modes, o.value))}
+        />
+      ))}
+    </fieldset>
+    <fieldset className='flex flex-col gap-2.5'>
+      <legend className='mb-2.5'>
+        <GroupLabel>Source</GroupLabel>
+      </legend>
+      {SOURCE_OPTIONS.map(o => (
+        <Checkbox
+          key={o.value}
+          label={o.label}
+          testId={o.testId}
+          checked={sources.includes(o.value)}
+          onChange={() => onSources(toggle(sources, o.value))}
+        />
+      ))}
+    </fieldset>
+  </>
+);
+
+const categoryOptions = [
+  { slug: 'all', label: 'All categories', icon: ListIcon },
+  ...SERVICE_CATEGORIES,
+];
+
+/** Desktop filter column (Figma 64:3629): categories with counts + checks. */
+export const ServiceFilterSidebar: FC<ServiceFiltersProps> = props => {
+  const { category, counts, onCategory, onClear } = props;
+  const active =
+    category !== 'all' || props.modes.length > 0 || props.sources.length > 0;
 
   return (
-    <div className='border-kapwa-border-weak bg-kapwa-bg-surface space-y-5 rounded-2xl border p-5 shadow-sm'>
-      {/* Source Filter */}
-      <div>
-        <div className='mb-3 flex items-center gap-2'>
-          <CheckCircle2 className='text-kapwa-text-disabled h-4 w-4' />
-          <h4 className='text-kapwa-text-strong text-xs font-bold uppercase tracking-wider'>
-            Data Source
-          </h4>
-        </div>
-        <div className='flex flex-wrap gap-2'>
-          <SourceBadge
-            source='all'
-            selected={selectedSource === 'all'}
-            onClick={() => onSourceChange('all')}
-          />
-          <SourceBadge
-            source='citizens-charter'
-            selected={selectedSource === 'citizens-charter'}
-            onClick={() => onSourceChange('citizens-charter')}
-          />
-          <SourceBadge
-            source='community'
-            selected={selectedSource === 'community'}
-            onClick={() => onSourceChange('community')}
-          />
-        </div>
+    <div className='flex flex-col gap-6'>
+      <div className='flex items-center justify-between'>
+        <h2 className='text-[18px] font-bold text-ba-ink'>Filter</h2>
+        {active && (
+          <button
+            type='button'
+            onClick={onClear}
+            className='text-[14px] font-semibold text-ba-blue hover:underline'
+          >
+            Clear all
+          </button>
+        )}
       </div>
 
-      {/* Classification Filter (only for Citizens Charter services) */}
-      <div>
-        <div className='mb-3 flex items-center gap-2'>
-          <Layers className='text-kapwa-text-disabled h-4 w-4' />
-          <h4 className='text-kapwa-text-strong text-xs font-bold uppercase tracking-wider'>
-            Classification
-          </h4>
-        </div>
-        <div className='flex flex-wrap gap-2'>
-          <ClassificationBadge
-            classification='all'
-            selected={selectedClassification === 'all'}
-            onClick={() => onClassificationChange('all')}
-          />
-          <ClassificationBadge
-            classification='Simple'
-            selected={selectedClassification === 'Simple'}
-            onClick={() => onClassificationChange('Simple')}
-          />
-          <ClassificationBadge
-            classification='Complex'
-            selected={selectedClassification === 'Complex'}
-            onClick={() => onClassificationChange('Complex')}
-          />
-        </div>
-      </div>
+      <nav aria-labelledby='filter-category' className='flex flex-col gap-0.5'>
+        <GroupLabel id='filter-category'>Category</GroupLabel>
+        <ul className='mt-0.5 flex flex-col gap-0.5'>
+          {categoryOptions.map(c => {
+            const selected = category === c.slug;
+            const count = counts[c.slug] ?? 0;
+            if (c.slug !== 'all' && count === 0 && !selected) return null;
+            const Icon = c.icon;
+            return (
+              <li key={c.slug}>
+                <button
+                  type='button'
+                  onClick={() => onCategory(c.slug)}
+                  aria-pressed={selected}
+                  className={cn(
+                    'flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-[9px] text-left text-[14px] transition-colors',
+                    selected
+                      ? 'bg-ba-blue-weak font-semibold text-ba-blue'
+                      : 'font-medium text-ba-body hover:bg-ba-surface'
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      'size-[18px] shrink-0',
+                      selected ? 'text-ba-blue' : 'text-ba-muted'
+                    )}
+                    aria-hidden='true'
+                  />
+                  <span className='min-w-0 flex-1'>{c.label}</span>
+                  <span
+                    className={cn(
+                      'text-[13px] tabular-nums',
+                      selected ? 'font-bold text-ba-blue' : 'text-ba-faint'
+                    )}
+                  >
+                    {count}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
 
-      {/* Office Division Filter */}
-      <div>
-        <div className='mb-3 flex items-center gap-2'>
-          <Building2 className='text-kapwa-text-disabled h-4 w-4' />
-          <h4 className='text-kapwa-text-strong text-xs font-bold uppercase tracking-wider'>
-            Office Division
-          </h4>
-        </div>
-        <ScrollArea className='h-48'>
-          <div className='space-y-1 pr-2'>
-            <OfficeDivisionItem
-              division='All Offices'
-              value='all'
-              selected={selectedOfficeDivision === 'all'}
-              onClick={() => onOfficeDivisionChange('all')}
-            />
-            {officeDivisions.map(division => (
-              <OfficeDivisionItem
-                key={division}
-                division={division}
-                value={division}
-                selected={selectedOfficeDivision === division}
-                onClick={() => onOfficeDivisionChange(division)}
-              />
-            ))}
-          </div>
-        </ScrollArea>
-      </div>
+      <CheckGroups {...props} />
     </div>
   );
-}
+};
 
-// Source Badge Component
-interface SourceBadgeProps {
-  source: ServiceSource;
-  selected: boolean;
-  onClick: () => void;
-}
-
-function SourceBadge({ source, selected, onClick }: SourceBadgeProps) {
-  const labels: Record<Exclude<ServiceSource, 'all'>, string> = {
-    'citizens-charter': 'Official',
-    community: 'Community',
-  };
-
-  const isSelected = source === 'all';
+/** Phone/tablet filters: category chips that scroll + a "More filters" panel. */
+export const ServiceFilterBar: FC<ServiceFiltersProps> = props => {
+  const { category, counts, onCategory, onClear } = props;
+  const [open, setOpen] = useState(false);
+  const checks = props.modes.length + props.sources.length;
 
   return (
-    <button
-      type='button'
-      onClick={onClick}
-      className={`transition-all ${
-        selected
-          ? 'border-kapwa-border-brand bg-kapwa-bg-brand-weak text-kapwa-text-brand'
-          : 'border-kapwa-border-weak bg-kapwa-bg-surface text-kapwa-text-support hover:border-kapwa-border-weak hover:bg-kapwa-bg-surface-raised'
-      } inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-bold`}
-    >
-      {isSelected ? (
-        <>
-          <CheckCircle2 className='h-3.5 w-3.5' />
-          All Sources
-        </>
-      ) : (
-        <>
-          <FileText className='h-3.5 w-3.5' />
-          {labels[source]}
-        </>
+    <div className='flex flex-col gap-3'>
+      <div
+        className='-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]'
+        role='group'
+        aria-label='Category'
+      >
+        {categoryOptions.map(c => {
+          const selected = category === c.slug;
+          const count = counts[c.slug] ?? 0;
+          if (c.slug !== 'all' && count === 0 && !selected) return null;
+          return (
+            <button
+              key={c.slug}
+              type='button'
+              onClick={() => onCategory(c.slug)}
+              aria-pressed={selected}
+              className={cn(chipClass(selected), 'shrink-0')}
+            >
+              {c.slug === 'all' ? 'All' : c.label}
+              <span
+                className={cn(
+                  'text-[12px] tabular-nums',
+                  selected ? 'text-ba-blue' : 'text-ba-faint'
+                )}
+              >
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className='flex items-center gap-3'>
+        <button
+          type='button'
+          onClick={() => setOpen(o => !o)}
+          aria-expanded={open}
+          data-testid='filter-bar-toggle'
+          className={cn(chipClass(open || checks > 0), 'rounded-[10px]')}
+        >
+          <SlidersHorizontalIcon className='size-4' aria-hidden='true' />
+          More filters
+          {checks > 0 && (
+            <span className='flex size-5 items-center justify-center rounded-full bg-ba-blue text-[11px] font-bold text-white'>
+              {checks}
+            </span>
+          )}
+        </button>
+        {(category !== 'all' || checks > 0) && (
+          <button
+            type='button'
+            onClick={onClear}
+            className='text-[14px] font-semibold text-ba-blue hover:underline'
+          >
+            Clear all
+          </button>
+        )}
+      </div>
+      {open && (
+        <div className='grid grid-cols-1 gap-5 rounded-2xl border border-ba-line bg-white p-4 sm:grid-cols-2'>
+          <CheckGroups {...props} />
+        </div>
       )}
-    </button>
+    </div>
   );
-}
-
-// Classification Badge Component
-interface ClassificationBadgeProps {
-  classification: ClassificationFilter;
-  selected: boolean;
-  onClick: () => void;
-}
-
-function ClassificationBadge({
-  classification,
-  selected,
-  onClick,
-}: ClassificationBadgeProps) {
-  return (
-    <button
-      type='button'
-      onClick={onClick}
-      className={`transition-all ${
-        selected
-          ? 'border-kapwa-border-brand bg-kapwa-bg-brand-weak text-kapwa-text-brand'
-          : 'border-kapwa-border-weak bg-kapwa-bg-surface text-kapwa-text-support hover:border-kapwa-border-weak hover:bg-kapwa-bg-surface-raised'
-      } inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-bold`}
-    >
-      {classification === 'all' ? (
-        <>All Types</>
-      ) : (
-        <>
-          <Layers className='h-3.5 w-3.5' />
-          {classification}
-        </>
-      )}
-    </button>
-  );
-}
-
-// Office Division Item Component
-interface OfficeDivisionItemProps {
-  division: string;
-  value: string;
-  selected: boolean;
-  onClick: () => void;
-}
-
-function OfficeDivisionItem({
-  division,
-  selected,
-  onClick,
-}: OfficeDivisionItemProps) {
-  return (
-    <button
-      type='button'
-      onClick={onClick}
-      className={`w-full text-left transition-all ${
-        selected
-          ? 'bg-kapwa-bg-brand-weak text-kapwa-text-brand'
-          : 'text-kapwa-text-support hover:bg-kapwa-bg-surface-raised'
-      } rounded-lg px-3 py-2 text-xs font-medium`}
-    >
-      {division}
-    </button>
-  );
-}
+};

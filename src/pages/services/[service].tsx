@@ -1,539 +1,567 @@
+import { FC, ReactNode } from 'react';
+
 import { Link, useParams } from 'react-router-dom';
 
 import { format, isValid } from 'date-fns';
 import {
-  AlertCircle,
-  ArrowRight,
-  Banknote,
-  BookOpen,
-  Building2,
-  Calendar,
-  CalendarCheck,
-  CheckCircle2Icon,
-  ClipboardList,
-  Clock,
-  Edit3,
-  ExternalLink,
-  FileText,
-  HeartHandshake,
-  Info,
+  ArrowRightIcon,
+  BookOpenIcon,
+  Building2Icon,
+  CalendarCheckIcon,
+  CalendarIcon,
+  CheckIcon,
+  ClipboardListIcon,
+  ClockIcon,
+  ExternalLinkIcon,
+  FileTextIcon,
+  InfoIcon,
   LinkIcon,
   LucideIcon,
-  Users,
+  PencilIcon,
+  ShieldCheckIcon,
+  TimerIcon,
+  UsersIcon,
 } from 'lucide-react';
 
-import { DetailSection, useBreadcrumbs } from '@/components/layout';
+import { SEO } from '@/components/layout/SEO';
 import {
-  Breadcrumb,
-  BreadcrumbHome,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/navigation/Breadcrumb';
-import { Badge } from '@/components/ui/Badge';
-import { Card } from '@/components/ui/Card';
-import { RequirementGrid } from './components/RequirementGrid';
-import { ProcessTimeline } from './components/ProcessTimeline';
-import { SupportingDocumentsDetail } from './components/SupportingDocumentsDetail';
-import { FeesCard } from './components/FeesCard';
-
-import { getServiceBySlug } from '@/lib/services';
-import { config } from '@/lib/lguConfig';
-import { toTitleCase } from '@/lib/stringUtils';
+  ArrowLink,
+  buttonPrimary,
+  buttonSecondary,
+  chipClass,
+  IconTile,
+  NotListed,
+  PageHead,
+} from '@/components/site';
+import { getRelatedServices, getServiceBySlug } from '@/lib/services';
+import { cn } from '@/lib/utils';
 
 import departmentsData from '@/data/directory/departments.json';
 import executiveData from '@/data/directory/executive.json';
 import legislativeData from '@/data/directory/legislative.json';
-
 import type { QuickInfo, Source } from '@/types/servicesTypes';
+
+import { CannotFindIt } from './components/CannotFindIt';
+import { DetailCard } from './components/DetailCard';
+import { FeesCard } from './components/FeesCard';
+import { ProcessTimeline } from './components/ProcessTimeline';
+import { RequirementGrid } from './components/RequirementGrid';
+import { ServiceResult, ServiceTags } from './components/ServiceResult';
+import { SupportingDocumentsDetail } from './components/SupportingDocumentsDetail';
+import {
+  cleanText,
+  getServiceEntry,
+  listingMode,
+  ServiceEntry,
+  suggestEditUrl,
+  timeLimitLabel,
+  titleCase,
+} from './serviceModel';
 
 const QUICK_INFO_CONFIG: Record<
   keyof QuickInfo,
   { label: string; icon: LucideIcon }
 > = {
-  processingTime: { label: 'Processing Time', icon: Clock },
-  fee: { label: 'Fee', icon: Banknote },
-  whoCanApply: { label: 'Who Can Apply', icon: Users },
-  appointmentType: { label: 'Appointment Type', icon: Calendar },
-  validity: { label: 'Validity Period', icon: CalendarCheck },
-  documents: { label: 'Documents Required', icon: FileText },
+  processingTime: { label: 'Processing time', icon: ClockIcon },
+  fee: { label: 'Fee', icon: FileTextIcon },
+  whoCanApply: { label: 'Who can apply', icon: UsersIcon },
+  appointmentType: { label: 'Appointment', icon: CalendarIcon },
+  validity: { label: 'Valid for', icon: CalendarCheckIcon },
+  documents: { label: 'Documents', icon: FileTextIcon },
 };
+
+const TRANSACTION_TYPES: Record<string, string> = {
+  G2C: 'Citizens (G2C)',
+  G2B: 'Businesses (G2B)',
+  G2G: 'Government offices (G2G)',
+};
+
+interface Fact {
+  label: string;
+  icon: LucideIcon;
+  value?: string | null;
+}
+
+/** One key fact; missing values ask for help instead of showing nothing. */
+const FactTile: FC<Fact> = ({ label, icon: Icon, value }) => (
+  <div className='flex items-start gap-3 rounded-2xl border border-ba-line bg-white p-4'>
+    <span
+      className='flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-ba-blue-weak text-ba-blue'
+      aria-hidden='true'
+    >
+      <Icon className='size-[18px]' />
+    </span>
+    <div className='flex min-w-0 flex-col gap-0.5'>
+      <p className='text-[12px] font-bold tracking-[0.72px] text-ba-faint uppercase'>
+        {label}
+      </p>
+      {value ? (
+        <p className='text-[15px] leading-[21px] font-semibold text-ba-ink'>
+          {value}
+        </p>
+      ) : (
+        <NotListed className='text-[14px]' />
+      )}
+    </div>
+  </div>
+);
+
+const SideCard: FC<{
+  title: string;
+  children: ReactNode;
+  className?: string;
+}> = ({ title, children, className }) => (
+  <section
+    className={cn(
+      'flex flex-col gap-3 rounded-2xl border border-ba-line bg-white p-5',
+      className
+    )}
+  >
+    <h2 className='text-[16px] font-bold text-ba-ink'>{title}</h2>
+    {children}
+  </section>
+);
 
 export default function ServiceDetail() {
   const { service: serviceSlug } = useParams<{ service: string }>();
+  const slug = serviceSlug ? decodeURIComponent(serviceSlug) : '';
+  const service = slug ? getServiceBySlug(slug) : undefined;
+  const entry = slug ? getServiceEntry(slug) : undefined;
 
-  // Auto-generate breadcrumbs using the hook (must be called before early returns)
-  const breadcrumbs = useBreadcrumbs();
-
-  if (!serviceSlug) return null;
-
-  const service = getServiceBySlug(decodeURIComponent(serviceSlug));
-  if (!service)
+  if (!service || !entry) {
     return (
-      <div className='text-kapwa-text-disabled p-20 text-center font-bold tracking-widest uppercase'>
-        Service not found
-      </div>
+      <>
+        <SEO title='Service not found' noIndex />
+        <div className='bg-ba-surface'>
+          <PageHead
+            breadcrumbs={[
+              { label: 'Services', href: '/services' },
+              { label: 'Not found' },
+            ]}
+            title='Service not found'
+            description='This service may have moved or been merged with another one.'
+            actions={
+              <Link to='/services' className={buttonPrimary}>
+                All services
+              </Link>
+            }
+          />
+        </div>
+        <div className='ba-container py-10 md:py-14'>
+          <CannotFindIt query={slug.replace(/-/g, ' ')} />
+        </div>
+      </>
     );
+  }
 
-  const officeSlugs = Array.isArray(service.officeSlug)
-    ? service.officeSlug
-    : [service.officeSlug].filter(Boolean);
+  return <ServiceDetailView service={service} entry={entry} />;
+}
 
-  // Collect offices from all sources (departments, executive, legislative)
+function ServiceDetailView({
+  service,
+  entry,
+}: {
+  service: NonNullable<ReturnType<typeof getServiceBySlug>>;
+  entry: ServiceEntry;
+}) {
+  const title = cleanText(service.plainLanguageName || service.service);
+  const officialName = cleanText(service.service);
+  const isOfficialSource = service.source !== 'community';
+  const isTransaction = service.type === 'transaction';
+  const needsVerification = service.needsVerification === true;
+  const helpUrl = suggestEditUrl(service.service);
+  const updatedAt = service.updatedAt ? new Date(service.updatedAt) : null;
+  const hasUpdated = updatedAt !== null && isValid(updatedAt);
+
+  const officeSlugs = (
+    Array.isArray(service.officeSlug)
+      ? service.officeSlug
+      : [service.officeSlug]
+  ).filter(Boolean);
+
   const involvedOffices = [
     ...departmentsData
       .filter(d => officeSlugs.includes(d.slug))
       .map(d => ({
         slug: d.slug,
-        name: d.office_name,
-        type: 'department',
+        name: titleCase(d.office_name),
+        href: `/government/departments/${d.slug}`,
       })),
     ...executiveData
       .filter(e => officeSlugs.includes(e.slug))
       .map(e => ({
         slug: e.slug,
-        name: e.role,
-        type: 'executive',
+        name: titleCase(e.role),
+        href: `/government/executive/${e.slug}`,
       })),
     ...legislativeData
       .filter(l => officeSlugs.includes(l.slug))
       .map(l => ({
         slug: l.slug,
-        name: l.chamber,
-        type: 'legislative',
+        name: titleCase(l.chamber),
+        href: `/government/legislative/${l.slug}`,
       })),
   ];
-  const isTransaction = service.type === 'transaction';
-  const updatedAtDate = service.updatedAt ? new Date(service.updatedAt) : null;
-  const isVerified = updatedAtDate !== null && isValid(updatedAtDate);
 
-  // Citizens Charter specific
-  const isOfficialSource = service.source === 'citizens-charter';
-  const needsVerification = service.needsVerification === true;
+  /* Key facts: Citizen's Charter fields, or the community quick info */
+  const facts: Fact[] = isOfficialSource
+    ? [
+        {
+          label: 'Time at the counter',
+          icon: ClockIcon,
+          value: service.processingTime,
+        },
+        {
+          label: 'Legal time limit',
+          icon: TimerIcon,
+          value:
+            timeLimitLabel(
+              service.classification as ServiceEntry['classification']
+            ) ?? service.turnaroundTime,
+        },
+        {
+          label: 'Who can apply',
+          icon: UsersIcon,
+          value: service.whoMayAvail,
+        },
+        ...(service.typeOfTransaction
+          ? [
+              {
+                label: 'For',
+                icon: Building2Icon,
+                value:
+                  TRANSACTION_TYPES[service.typeOfTransaction] ??
+                  service.typeOfTransaction,
+              },
+            ]
+          : []),
+      ]
+    : service.quickInfo
+      ? (Object.entries(service.quickInfo) as [keyof QuickInfo, string][]).map(
+          ([key, value]) => ({
+            label: QUICK_INFO_CONFIG[key]?.label ?? key,
+            icon: QUICK_INFO_CONFIG[key]?.icon ?? FileTextIcon,
+            value,
+          })
+        )
+      : [];
 
-  const quickInfoArray = service.quickInfo
-    ? (Object.entries(service.quickInfo) as [keyof QuickInfo, string][]).map(
-        ([key, value]) => ({
-          label: QUICK_INFO_CONFIG[key]?.label || key,
-          icon: QUICK_INFO_CONFIG[key]?.icon || FileText,
-          value,
-        })
-      )
-    : [];
+  /* Tags describe this version, not the whole merged entry */
+  const listingEntry: ServiceEntry = {
+    ...entry,
+    mode: listingMode(service),
+    classification:
+      (service.classification as ServiceEntry['classification']) ?? null,
+  };
 
-  // Build Citizens Charter specific info items
-  const ccInfoItems: { label: string; value: string; icon: LucideIcon }[] = [];
-  if (service.processingTime) {
-    ccInfoItems.push({
-      label: 'Processing Time',
-      value: service.processingTime,
-      icon: Clock,
-    });
-  }
-  if (service.whoMayAvail) {
-    ccInfoItems.push({
-      label: 'Who Can Apply',
-      value: service.whoMayAvail,
-      icon: Users,
-    });
-  }
-  if (service.classification) {
-    ccInfoItems.push({
-      label: 'Classification',
-      value: service.classification,
-      icon: FileText,
-    });
-  }
+  const onlineUrl = service.website || service.url;
+  const description =
+    service.description ||
+    (entry.office
+      ? `From the ${entry.office}: what you need, the steps, the fees and how long it takes.`
+      : 'What you need, the steps, the fees and how long it takes.');
+  const related = getRelatedServices(service, 6)
+    .map(s => getServiceEntry(s.slug))
+    .filter(
+      (e, i, all): e is ServiceEntry =>
+        !!e &&
+        e.slug !== entry.slug &&
+        all.findIndex(x => x?.slug === e.slug) === i
+    )
+    .slice(0, 3);
 
   return (
-    <div className='animate-in fade-in mx-auto max-w-7xl space-y-6 duration-500'>
-      <Breadcrumb>
-        <BreadcrumbList>
-          {breadcrumbs.map((crumb, index) => {
-            const isLast = index === breadcrumbs.length - 1;
-            return (
-              <div key={crumb.href} className='flex items-center gap-2'>
-                {index === 0 ? (
-                  <BreadcrumbItem>
-                    <BreadcrumbHome href={crumb.href} />
-                  </BreadcrumbItem>
-                ) : (
-                  <>
-                    <BreadcrumbSeparator />
-                    <BreadcrumbItem>
-                      {isLast ? (
-                        <BreadcrumbPage>
-                          {service.plainLanguageName || service.service}
-                        </BreadcrumbPage>
-                      ) : (
-                        <BreadcrumbLink href={crumb.href}>
-                          {crumb.label}
-                        </BreadcrumbLink>
-                      )}
-                    </BreadcrumbItem>
-                  </>
-                )}
-              </div>
-            );
-          })}
-        </BreadcrumbList>
-      </Breadcrumb>
+    <>
+      <SEO
+        title={title}
+        description={
+          service.description ||
+          `${title} in Aklan: requirements, steps and fees.`
+        }
+        keywords={[title, entry.category.label, 'Aklan', 'requirements']}
+      />
 
-      {/* HEADER */}
-      <header
-        className={`border-kapwa-border-weak bg-kapwa-bg-surface overflow-hidden rounded-3xl border p-8 shadow-sm md:p-10 ${
-          isOfficialSource ? 'border-l-4 border-l-kapwa-border-success' : ''
-        }`}
-      >
-        <div className='max-w-3xl'>
-          <div className='mb-6 flex flex-wrap items-center gap-2'>
-            <Badge variant='primary'>{service.category.name}</Badge>
-            <Badge variant={isTransaction ? 'success' : 'secondary'} dot>
-              {isTransaction ? 'Transactional' : 'Resource'}
-            </Badge>
-            <Badge variant={isOfficialSource ? 'success' : 'secondary'} dot>
-              {isOfficialSource ? 'Official (CC)' : 'Community'}
-            </Badge>
-            {service.serviceNumber && (
-              <Badge variant='outline'>
-                Service No. {service.serviceNumber}
-              </Badge>
-            )}
-            {needsVerification && (
-              <Badge variant='warning' dot>
-                Pending Verification
-              </Badge>
+      <div className='bg-ba-surface'>
+        <PageHead
+          breadcrumbs={[
+            { label: 'Services', href: '/services' },
+            {
+              label: entry.category.label,
+              href: `/services?category=${entry.category.slug}`,
+            },
+            { label: title },
+          ]}
+          title={title}
+          description={description}
+          actions={
+            onlineUrl ? (
+              <a
+                href={onlineUrl}
+                target='_blank'
+                rel='noreferrer'
+                className={buttonPrimary}
+              >
+                {isTransaction ? 'Apply online' : 'Open the official page'}
+                <ExternalLinkIcon className='size-4' aria-hidden='true' />
+              </a>
+            ) : undefined
+          }
+        >
+          <div className='flex flex-col gap-4'>
+            <ServiceTags entry={listingEntry} />
+            {entry.listings.length > 1 && (
+              <div className='flex flex-col gap-2'>
+                <p className='text-[14px] font-medium text-ba-muted'>
+                  This service has {entry.listings.length} versions in the
+                  citizen’s charter:
+                </p>
+                <div className='flex flex-wrap gap-2'>
+                  {entry.listings.map(l => (
+                    <Link
+                      key={l.slug}
+                      to={`/services/${l.slug}`}
+                      className={chipClass(l.slug === service.slug)}
+                      aria-current={
+                        l.slug === service.slug ? 'page' : undefined
+                      }
+                    >
+                      {l.slug === service.slug && (
+                        <CheckIcon className='size-3.5' aria-hidden='true' />
+                      )}
+                      {cleanText(l.service)}
+                    </Link>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
+        </PageHead>
+      </div>
 
-          <h1 className='text-kapwa-text-strong kapwa-heading-xl font-extrabold'>
-            {service.plainLanguageName || service.service}
-          </h1>
-
-          {service.description && (
-            <p className='text-kapwa-text-support mb-8 max-w-2xl text-base leading-relaxed'>
-              &quot;{service.description}&quot;
-            </p>
-          )}
-
-          {/* Who May Avail (Citizens Charter) */}
-          {service.whoMayAvail && !needsVerification && (
-            <div className='border-kapwa-border-weak bg-kapwa-bg-surface-raised mb-8 rounded-xl border p-4'>
-              <p className='text-kapwa-text-support text-sm font-medium'>
-                <span className='text-kapwa-text-brand font-semibold'>
-                  Who may avail:{' '}
-                </span>
-                {service.whoMayAvail}
-              </p>
-            </div>
-          )}
-
-          {/* SINGLE PRIMARY ACTION */}
-          {service.website && (
-            <a
-              href={service.website}
-              target='_blank'
-              rel='noreferrer'
-              className='bg-kapwa-bg-brand-default hover:bg-kapwa-bg-brand-weak text-kapwa-text-inverse inline-flex min-h-[48px] items-center gap-3 rounded-xl px-6 py-3 font-semibold shadow-sm transition-all'
-            >
-              Access Online Portal
-              <ExternalLink className='h-4 w-4 transition-transform group-hover:translate-x-0.5' />
-            </a>
-          )}
-          {service.url && !service.website && (
-            <a
-              href={service.url}
-              target='_blank'
-              rel='noreferrer'
-              className='bg-kapwa-bg-brand-default hover:bg-kapwa-bg-brand-weak text-kapwa-text-inverse inline-flex min-h-[48px] items-center gap-3 rounded-xl px-6 py-3 font-semibold shadow-sm transition-all'
-            >
-              {isTransaction ? 'Access Online Portal' : 'View Full Document'}
-              <ExternalLink className='h-4 w-4 transition-transform group-hover:translate-x-0.5' />
-            </a>
-          )}
-        </div>
-      </header>
-
-      {/* --- CONTENT AREA --- */}
-      <div className='flex flex-col gap-8 xl:flex-row'>
-        <div className='min-w-0 flex-1 space-y-8'>
-          {/* Citizens Charter Info Grid (processing time, fees, etc.) */}
-          {isOfficialSource && ccInfoItems.length > 0 && (
-            <div className='grid grid-cols-2 gap-3 md:grid-cols-3'>
-              {ccInfoItems.map((info, idx) => (
-                <div
-                  key={idx}
-                  className='border-kapwa-border-weak bg-kapwa-bg-surface flex items-start gap-3 rounded-2xl border p-4 shadow-xs'
-                >
-                  <div className='text-kapwa-text-brand bg-kapwa-bg-surface-raised shrink-0 rounded-lg p-2'>
-                    <info.icon className='h-4 w-4' />
-                  </div>
-                  <div>
-                    <p className='text-kapwa-text-disabled mb-1 text-[10px] font-bold tracking-widest uppercase'>
-                      {info.label}
-                    </p>
-                    <p className='text-kapwa-text-strong text-xs font-bold'>
-                      {info.value}
-                    </p>
-                  </div>
-                </div>
+      <div className='ba-container grid grid-cols-1 gap-6 pt-6 pb-16 md:pt-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8 lg:pb-[72px]'>
+        <div className='flex min-w-0 flex-col gap-6'>
+          {facts.length > 0 && (
+            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+              {facts.map(f => (
+                <FactTile key={f.label} {...f} />
               ))}
             </div>
           )}
 
-          {/* Fees Card (Citizens Charter) */}
-          {isOfficialSource && service.fees && <FeesCard fees={service.fees} />}
-
-          {/* Pending Verification Notice */}
           {needsVerification && (
-            <div className='border-kapwa-border-warning bg-kapwa-bg-warning-weak/30 flex items-start gap-3 rounded-2xl border p-4'>
-              <Info className='text-kapwa-text-warning h-5 w-5 shrink-0' />
-              <div>
-                <p className='text-kapwa-text-strong mb-1 text-sm font-bold'>
-                  Detailed Information Pending Verification
-                </p>
-                <p className='text-kapwa-text-support text-xs leading-relaxed'>
-                  This service data is from the Citizens Charter document.
-                  Detailed requirements, steps, and fee information will be
-                  added as we verify and extract data from the official
-                  document.
-                </p>
-              </div>
+            <div className='flex items-start gap-3 rounded-2xl bg-[#fffaeb] p-4 text-[14px] leading-[21px] text-ba-body'>
+              <InfoIcon
+                className='mt-0.5 size-5 shrink-0 text-[#b54708]'
+                aria-hidden='true'
+              />
+              <p>
+                <span className='font-bold text-ba-ink'>
+                  Details are being checked.
+                </span>{' '}
+                Requirements, steps and fees will be added as we verify them
+                against the official citizen’s charter.
+              </p>
             </div>
           )}
 
-          {/* Requirements (Citizens Charter) */}
-          {isOfficialSource &&
-            service.detailedRequirements &&
-            service.detailedRequirements.length > 0 && (
-              <RequirementGrid requirements={service.detailedRequirements} />
-            )}
+          {isOfficialSource && service.fees && <FeesCard fees={service.fees} />}
 
-          {/* Supporting Documents Detail (Citizens Charter - optional) */}
+          {isOfficialSource && service.detailedRequirements?.length ? (
+            <RequirementGrid requirements={service.detailedRequirements} />
+          ) : null}
+
           {isOfficialSource &&
             service.supportingDocumentsDetail &&
             Object.keys(service.supportingDocumentsDetail).length > 0 && (
-              <div className='space-y-4'>
-                <SupportingDocumentsDetail
-                  detail={service.supportingDocumentsDetail}
-                />
-              </div>
+              <SupportingDocumentsDetail
+                detail={service.supportingDocumentsDetail}
+              />
             )}
 
-          {/* Process Timeline (Citizens Charter) */}
-          {isOfficialSource &&
-            service.clientSteps &&
-            service.clientSteps.length > 0 && (
-              <ProcessTimeline steps={service.clientSteps} />
-            )}
+          {isOfficialSource && service.clientSteps?.length ? (
+            <ProcessTimeline steps={service.clientSteps} />
+          ) : null}
 
-          {/* Regular Steps (community services) */}
           {!isOfficialSource && service.steps && service.steps.length > 0 && (
-            <DetailSection
-              title={isTransaction ? 'Process Steps' : 'Information Details'}
-              icon={ClipboardList}
+            <DetailCard
+              title={isTransaction ? 'How to apply' : 'What to know'}
+              icon={ClipboardListIcon}
             >
-              <div className='space-y-6'>
+              <ol className='flex flex-col gap-4'>
                 {service.steps.map((step, idx) => (
-                  <div key={idx} className='group flex gap-4'>
-                    <div
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-sm font-bold transition-colors ${
-                        isTransaction
-                          ? 'bg-kapwa-bg-surface text-kapwa-text-brand border-kapwa-border-brand'
-                          : 'text-kapwa-text-accent-orange bg-kapwa-bg-accent-orange-weak border-kapwa-border-weak'
-                      }`}
-                    >
+                  <li key={idx} className='flex gap-4'>
+                    <span className='flex size-8 shrink-0 items-center justify-center rounded-full bg-ba-blue-weak text-[14px] font-bold text-ba-blue'>
                       {idx + 1}
-                    </div>
-                    <p className='text-kapwa-text-support pt-1 text-sm leading-relaxed md:text-base'>
+                    </span>
+                    <p className='pt-1 text-[15px] leading-[22px] text-ba-body'>
                       {step}
                     </p>
-                  </div>
+                  </li>
                 ))}
-              </div>
-            </DetailSection>
+              </ol>
+            </DetailCard>
           )}
 
-          {/* Quick Info Grid (community services) */}
-          {!isOfficialSource && isTransaction && quickInfoArray.length > 0 && (
-            <div className='grid grid-cols-2 gap-3 md:grid-cols-3'>
-              {quickInfoArray.map((info, idx) => (
-                <div
-                  key={idx}
-                  className='border-kapwa-border-weak bg-kapwa-bg-surface flex items-start gap-3 rounded-2xl border p-4 shadow-xs'
-                >
-                  <div className='text-kapwa-text-brand bg-kapwa-bg-surface-raised shrink-0 rounded-lg p-2'>
-                    <info.icon className='h-4 w-4' />
-                  </div>
-                  <div>
-                    <p className='text-kapwa-text-disabled mb-1 text-[10px] font-bold tracking-widest uppercase'>
-                      {info.label}
-                    </p>
-                    <p className='text-kapwa-text-strong text-xs font-bold'>
-                      {info.value}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Sources and References */}
-          {service.sources && service.sources.length > 0 && (
-            <DetailSection title='Sources & References' icon={BookOpen}>
-              <ul className='grid grid-cols-1 gap-3' role='list'>
-                {service.sources.map((source: Source, idx: number) => (
+          {!isOfficialSource && service.requirements?.length ? (
+            <DetailCard title='What you need' icon={FileTextIcon}>
+              <ul className='flex flex-col gap-2'>
+                {service.requirements.map((r, idx) => (
                   <li
                     key={idx}
-                    className='hover:border-kapwa-border-brand group border-kapwa-border-weak bg-kapwa-bg-surface-raised/50 flex items-start gap-3 rounded-xl border p-4 transition-all'
+                    className='flex items-start gap-2.5 text-[15px] leading-[22px] text-ba-body'
                   >
-                    <div className='group-hover:text-kapwa-text-brand bg-kapwa-bg-surface text-kapwa-text-disabled rounded-lg p-2 shadow-sm'>
-                      <LinkIcon className='h-3.5 w-3.5' />
-                    </div>
-                    <div className='flex flex-col'>
-                      <p className='text-kapwa-text-disabled mb-1 text-[10px] font-bold tracking-widest uppercase'>
-                        Reference
-                      </p>
-                      {source.url ? (
-                        <a
-                          href={source.url}
-                          target='_blank'
-                          rel='noreferrer'
-                          className='text-kapwa-text-brand inline-flex items-center gap-1.5 text-sm font-bold hover:underline'
-                        >
-                          {source.name} <ExternalLink className='h-3 w-3' />
-                        </a>
-                      ) : (
-                        <span className='text-kapwa-text-support text-sm font-bold'>
-                          {source.name}
-                        </span>
-                      )}
-                    </div>
+                    <CheckIcon
+                      className='mt-1 size-4 shrink-0 text-ba-blue'
+                      aria-hidden='true'
+                    />
+                    {r}
                   </li>
                 ))}
               </ul>
-            </DetailSection>
+            </DetailCard>
+          ) : null}
+
+          {service.sources && service.sources.length > 0 && (
+            <DetailCard title='Sources' icon={BookOpenIcon}>
+              <ul className='flex flex-col gap-2.5'>
+                {service.sources.map((source: Source, idx: number) => (
+                  <li
+                    key={idx}
+                    className='flex items-start gap-2.5 text-[15px]'
+                  >
+                    <LinkIcon
+                      className='mt-1 size-4 shrink-0 text-ba-muted'
+                      aria-hidden='true'
+                    />
+                    {source.url ? (
+                      <a
+                        href={source.url}
+                        target='_blank'
+                        rel='noreferrer'
+                        className='font-semibold text-ba-blue hover:underline'
+                      >
+                        {source.name}
+                      </a>
+                    ) : (
+                      <span className='text-ba-body'>{source.name}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </DetailCard>
+          )}
+
+          {related.length > 0 && (
+            <section
+              aria-labelledby='related-heading'
+              className='flex flex-col gap-3.5 pt-2'
+            >
+              <div className='flex items-center justify-between gap-4'>
+                <h2
+                  id='related-heading'
+                  className='text-[18px] font-bold text-ba-ink'
+                >
+                  Related services
+                </h2>
+                <ArrowLink to={`/services?category=${entry.category.slug}`}>
+                  All in {entry.category.label.toLowerCase()}
+                </ArrowLink>
+              </div>
+              <ul className='flex flex-col gap-3'>
+                {related.map(r => (
+                  <li key={r.slug}>
+                    <ServiceResult entry={r} />
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
         </div>
 
-        {/* --- SIDEBAR --- */}
-        <aside className='w-full space-y-6 xl:w-80'>
-          {/* Data Integrity Card */}
-          <div
-            className={`flex flex-col gap-3 rounded-2xl border p-5 transition-colors ${
-              isOfficialSource
-                ? 'border-kapwa-border-success bg-kapwa-bg-success-weak/30'
-                : isVerified
-                  ? 'border-kapwa-border-success bg-kapwa-bg-success-weak/30'
-                  : 'border-kapwa-border-weak bg-kapwa-bg-surface'
-            }`}
-          >
-            <div className='flex items-center justify-between'>
-              <p className='text-kapwa-text-disabled text-[10px] font-bold tracking-widest uppercase'>
-                Data Integrity
-              </p>
-              {isOfficialSource || isVerified ? (
-                <CheckCircle2Icon className='h-4 w-4 text-kapwa-text-success' />
-              ) : (
-                <AlertCircle className='text-kapwa-text-support h-4 w-4' />
-              )}
-            </div>
-            <div className='flex items-center gap-3'>
-              <Clock
-                className={`h-5 w-5 ${
-                  isOfficialSource || isVerified
-                    ? 'text-kapwa-text-success'
-                    : 'text-kapwa-text-support'
-                }`}
+        <aside className='flex flex-col gap-5'>
+          <SideCard title='Where this comes from'>
+            <div className='flex items-start gap-3'>
+              <IconTile
+                icon={isOfficialSource ? ShieldCheckIcon : UsersIcon}
+                size='sm'
+                className={
+                  isOfficialSource ? undefined : 'bg-[#fffaeb] text-[#b54708]'
+                }
               />
-              <div>
-                <p
-                  className={`text-sm font-bold ${
-                    isOfficialSource || isVerified
-                      ? 'text-kapwa-text-strong'
-                      : 'text-kapwa-text-strong0'
-                  }`}
-                >
+              <div className='flex flex-col gap-1'>
+                <p className='text-[15px] font-semibold text-ba-ink'>
                   {isOfficialSource
-                    ? 'Official Data'
-                    : isVerified
-                      ? 'Verified Information'
-                      : 'Unverified Data'}
+                    ? 'Official citizen’s charter'
+                    : 'Community-added · not verified yet'}
                 </p>
-                <p className='text-kapwa-text-disabled text-[11px] font-medium'>
+                <p className='text-[14px] leading-5 text-ba-muted'>
                   {isOfficialSource
-                    ? 'From Citizens Charter document'
-                    : isVerified
-                      ? `Last Audit: ${format(updatedAtDate!, 'MMMM yyyy')}`
-                      : 'Awaiting official verification'}
+                    ? `Copied from the office’s citizen’s charter${service.serviceNumber ? ` (service ${service.serviceNumber})` : ''}. Check with the office before you go.`
+                    : 'Added by volunteers from public information. Please check with the office before you go.'}
                 </p>
+                {hasUpdated && (
+                  <p className='text-[13px] text-ba-faint'>
+                    Last checked {format(updatedAt!, 'MMMM yyyy')}
+                  </p>
+                )}
+                {entry.listings.length > 1 && (
+                  <p className='text-[13px] text-ba-faint'>
+                    Official name: {officialName}
+                  </p>
+                )}
               </div>
             </div>
-          </div>
+          </SideCard>
 
-          {/* Involved Offices */}
-          {involvedOffices.length > 0 && (
-            <DetailSection title='Responsible Offices' icon={Building2}>
-              <div className='space-y-6'>
-                {involvedOffices.map((off, idx) => {
-                  const officePath =
-                    off.type === 'executive'
-                      ? `/government/executive/${off.slug}`
-                      : off.type === 'legislative'
-                        ? `/government/legislative/${off.slug}`
-                        : `/government/departments/${off.slug}`;
-
-                  return (
-                    <div
-                      key={off.slug}
-                      className={
-                        idx > 0 ? 'border-t border-kapwa-border-weak pt-5' : ''
-                      }
-                    >
-                      <Link to={officePath} className='group block'>
-                        <h3 className='group-hover:text-kapwa-text-brand text-kapwa-text-strong leading-tight font-bold transition-colors'>
-                          {toTitleCase(off.name)}
-                        </h3>
-                        <span className='text-kapwa-text-brand mt-2 flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase'>
-                          View Profile{' '}
-                          <ArrowRight className='h-3 w-3 transition-transform group-hover:translate-x-1' />
+          {(involvedOffices.length > 0 || entry.office) && (
+            <SideCard title='Where to go'>
+              {involvedOffices.length > 0 ? (
+                <ul className='flex flex-col divide-y divide-ba-line'>
+                  {involvedOffices.map(off => (
+                    <li key={off.slug} className='py-2.5 first:pt-0 last:pb-0'>
+                      <Link
+                        to={off.href}
+                        className='group flex items-center justify-between gap-3'
+                      >
+                        <span className='text-[15px] font-semibold text-ba-ink group-hover:text-ba-blue'>
+                          {off.name}
                         </span>
+                        <ArrowRightIcon
+                          className='size-4 shrink-0 text-ba-faint group-hover:text-ba-blue'
+                          aria-hidden='true'
+                        />
                       </Link>
-                    </div>
-                  );
-                })}
-              </div>
-            </DetailSection>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className='text-[15px] font-semibold text-ba-ink'>
+                  {entry.office}
+                </p>
+              )}
+              <ArrowLink to='/government/departments' className='text-[14px]'>
+                Office directory
+              </ArrowLink>
+            </SideCard>
           )}
 
-          {/* SUGGEST AN EDIT - NEW PLACEMENT & STYLE */}
-          <Card hover={false} className='space-y-4'>
-            <div className='flex items-center gap-3'>
-              <div className='bg-kapwa-bg-accent-orange-weak text-kapwa-text-accent-orange rounded-lg p-2'>
-                <HeartHandshake className='h-5 w-5' />
-              </div>
-              <h4 className='text-kapwa-text-strong text-sm leading-tight font-bold'>
-                Help improve this data
-              </h4>
-            </div>
-            <p className='text-kapwa-text-disabled text-xs leading-relaxed'>
-              Find an error or outdated info? Our community helps keep this
-              portal accurate.
+          <SideCard title='Help keep this right' className='bg-ba-surface'>
+            <p className='text-[14px] leading-5 text-ba-muted'>
+              Found a mistake or something out of date? BetterAklan is run by
+              volunteers and fixes are welcome.
             </p>
             <a
-              href={`${config.portal.githubUrl}/issues/new?template=contribution.yml&title=${encodeURIComponent(`[Edit] ${service.service}`)}`}
+              href={helpUrl}
               target='_blank'
-              rel='noopener noreferrer'
-              className='group border-kapwa-border-weak text-kapwa-text-support hover:border-kapwa-border-weak hover:bg-kapwa-bg-surface-raised flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border-2 px-4 py-2.5 text-xs font-bold transition-all'
+              rel='noreferrer'
+              className={cn(buttonSecondary, 'w-full')}
             >
-              <Edit3 className='group-hover:text-kapwa-text-accent-orange text-kapwa-text-disabled h-3.5 w-3.5 transition-colors' />
-              Suggest an Edit
+              <PencilIcon className='size-4' aria-hidden='true' />
+              Suggest an edit
             </a>
-          </Card>
+          </SideCard>
         </aside>
       </div>
-    </div>
+    </>
   );
 }

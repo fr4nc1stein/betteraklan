@@ -1,128 +1,123 @@
 import { FC, useState } from 'react';
 
-import { Building2, ClipboardList, Info } from 'lucide-react';
-
-import { Badge } from '@/components/ui/Badge';
-import { CardGrid } from '@/components/ui/Card';
-import { StatCard } from '@/components/ui/StatCard';
+import {
+  RankedBars,
+  SegmentedSwitch,
+} from '@/components/data-display/DataBlocks';
+import { formatPesoWords } from '@/components/data-display/dataFormat';
 
 import procurementPlan from '@/data/transparency/procurementPlan';
 
 import { formatPesoAdaptive } from '@/lib/format';
 
+const INITIAL_ROWS = 10;
+
+/** Each office's planned purchases for the year (not contracts awarded). */
 const AnnualProcurementPlan: FC = () => {
   const [selectedYear, setSelectedYear] = useState(
     procurementPlan[procurementPlan.length - 1].year
   );
+  const [showAll, setShowAll] = useState(false);
 
   const current =
     procurementPlan.find(y => y.year === selectedYear) ??
     procurementPlan[procurementPlan.length - 1];
-
-  const topDepartment = current.departments[0];
+  const departments = [...current.departments].sort(
+    (a, b) => b.totalCost - a.totalCost
+  );
+  const shown = showAll ? departments : departments.slice(0, INITIAL_ROWS);
+  const top = departments[0];
 
   return (
-    <section className='space-y-6'>
-      <div className='border-kapwa-border-weak bg-kapwa-bg-surface flex flex-col gap-6 rounded-3xl border p-8 shadow-sm lg:flex-row lg:items-center lg:justify-between'>
-        <div className='space-y-3'>
-          <div className='flex flex-wrap items-center gap-2'>
-            <Badge variant='primary' dot>
-              Planned, not yet awarded
-            </Badge>
-            <Badge variant='slate'>CY {current.year}</Badge>
-          </div>
-          <h2 className='text-kapwa-text-strong kapwa-heading-lg font-extrabold flex items-center gap-3'>
-            <ClipboardList className='h-6 w-6 text-kapwa-text-brand' />
-            Annual Procurement Plan
+    <section
+      aria-labelledby='app-title'
+      className='flex flex-col gap-5 rounded-[18px] border border-ba-line bg-white p-4 md:p-6'
+    >
+      <div className='flex flex-col gap-3 md:flex-row md:items-start md:justify-between'>
+        <div className='max-w-[640px]'>
+          <h2
+            id='app-title'
+            className='text-[16px] font-bold text-ba-ink md:text-[17px]'
+          >
+            Annual Procurement Plan {current.year}
           </h2>
-          <p className='text-kapwa-text-disabled max-w-xl text-sm leading-relaxed'>
-            Each department&apos;s planned procurement budget for the year, as
-            filed with the Bids and Awards Committee. This is the budget plan,
-            not the record of contracts actually awarded &mdash; see the award
-            search above for that.
+          <p className='mt-1 text-[14px] leading-[21px] text-ba-muted'>
+            What each office plans to buy this year, as filed with the Bids and
+            Awards Committee. This is a plan, not the list of contracts actually
+            awarded.
           </p>
         </div>
-
-        <div className='border-kapwa-border-weak bg-kapwa-bg-surface-raised flex shrink-0 gap-1 rounded-2xl border p-2'>
-          {procurementPlan.map(y => (
-            <button
-              key={y.year}
-              onClick={() => setSelectedYear(y.year)}
-              className={`rounded-xl px-4 py-2 text-sm font-bold transition-colors ${
-                y.year === selectedYear
-                  ? 'bg-kapwa-brand-600 text-kapwa-text-inverse'
-                  : 'text-kapwa-text-support hover:bg-kapwa-bg-surface'
-              }`}
-            >
-              {y.year}
-            </button>
-          ))}
-        </div>
+        <SegmentedSwitch
+          label='Plan year'
+          value={selectedYear}
+          onChange={y => {
+            setSelectedYear(y);
+            setShowAll(false);
+          }}
+          options={procurementPlan.map(y => ({ value: y.year, label: y.year }))}
+        />
       </div>
 
-      <CardGrid columns={3}>
-        <StatCard
-          icon={ClipboardList}
-          label='Total Planned Budget'
-          value={formatPesoAdaptive(current.grandTotal).fullString}
-          subtext={`Across ${current.departments.length} offices`}
-          iconBg='bg-kapwa-green-50 text-kapwa-green-600'
-        />
-        <StatCard
-          icon={Building2}
-          label='Largest Allocation'
-          value={formatPesoAdaptive(topDepartment.totalCost).fullString}
-          subtext={topDepartment.department}
-          iconBg='bg-kapwa-bg-brand-weak text-kapwa-text-brand'
-        />
-        <StatCard
-          icon={Info}
-          label='Offices Listed'
-          value={current.departments.length}
-          subtext='Procuring entities'
-          iconBg='bg-kapwa-bg-surface-raised text-kapwa-text-strong'
-        />
-      </CardGrid>
+      <dl className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
+        {[
+          {
+            term: 'Total planned',
+            desc: formatPesoWords(current.grandTotal),
+          },
+          {
+            term: 'Largest plan',
+            desc: top ? `${top.department}` : '—',
+            sub: top ? formatPesoWords(top.totalCost) : undefined,
+          },
+          {
+            term: 'Offices listed',
+            desc: current.departments.length.toLocaleString(),
+          },
+        ].map(item => (
+          <div key={item.term} className='rounded-xl bg-ba-surface px-4 py-3'>
+            <dt className='text-[13px] font-medium text-ba-muted'>
+              {item.term}
+            </dt>
+            <dd className='mt-0.5 text-[18px] leading-snug font-bold text-ba-ink'>
+              {item.desc}
+              {item.sub && (
+                <span className='block text-[13px] font-medium text-ba-muted'>
+                  {item.sub}
+                </span>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
 
-      <div className='border-kapwa-border-weak bg-kapwa-bg-surface overflow-hidden rounded-xl border shadow-sm'>
-        <div className='overflow-x-auto'>
-          <table className='w-full text-left text-sm'>
-            <thead className='border-kapwa-border-weak bg-kapwa-bg-surface-raised text-kapwa-text-disabled border-b text-xs font-bold tracking-wider uppercase'>
-              <tr>
-                <th className='px-4 py-3 sm:px-6 sm:py-4'>
-                  Office / Department
-                </th>
-                <th className='hidden px-4 py-3 sm:table-cell sm:px-6 sm:py-4'>
-                  Head
-                </th>
-                <th className='px-4 py-3 text-right sm:px-6 sm:py-4'>
-                  Planned Budget
-                </th>
-              </tr>
-            </thead>
-            <tbody className='divide-y divide-kapwa-border-weak'>
-              {current.departments.map(dept => (
-                <tr
-                  key={dept.department}
-                  className='hover:bg-kapwa-bg-surface-raised/50 transition-colors'
-                >
-                  <td className='text-kapwa-text-strong px-4 py-3 font-medium sm:px-6 sm:py-4'>
-                    {dept.department}
-                  </td>
-                  <td className='text-kapwa-text-support hidden px-4 py-3 text-xs sm:table-cell sm:px-6 sm:py-4'>
-                    {dept.head ?? '—'}
-                  </td>
-                  <td className='text-kapwa-text-strong px-4 py-3 text-right font-mono font-bold sm:px-6 sm:py-4'>
-                    {formatPesoAdaptive(dept.totalCost).fullString}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <RankedBars
+        labelWidth='w-[120px] sm:w-[220px] md:w-[300px]'
+        rows={shown.map((d, i) => ({
+          key: d.department,
+          label: <span title={d.department}>{d.department}</span>,
+          value: d.totalCost,
+          display: formatPesoAdaptive(d.totalCost, 1).fullString.replace(
+            '.0 ',
+            ' '
+          ),
+          highlight: i === 0,
+        }))}
+        valueWidth='w-[84px] md:w-[96px]'
+      />
 
-      <p className='text-kapwa-text-disabled text-center text-xs leading-relaxed'>
+      {departments.length > INITIAL_ROWS && (
+        <button
+          type='button'
+          onClick={() => setShowAll(s => !s)}
+          className='self-start text-[14px] font-semibold text-ba-blue hover:underline'
+        >
+          {showAll
+            ? 'Show fewer offices'
+            : `Show all ${departments.length} offices`}
+        </button>
+      )}
+
+      <p className='text-[12px] leading-[18px] text-ba-muted md:text-[13px]'>
         {current.sourceNote}
       </p>
     </section>

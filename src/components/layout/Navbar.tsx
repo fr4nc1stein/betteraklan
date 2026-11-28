@@ -1,345 +1,444 @@
-import { FC, useState } from 'react';
+import { FC, useEffect, useRef, useState } from 'react';
 
 import { Link, useLocation } from 'react-router-dom';
 
 import {
   ChevronDownIcon,
-  ExternalLink,
+  ExternalLinkIcon,
+  GlobeIcon,
+  InfoIcon,
   MenuIcon,
+  PhoneIcon,
   SearchIcon,
   XIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@bettergov/kapwa/button';
-
 import { config } from '@/lib/lguConfig';
 import { cn } from '@/lib/utils';
 
-import { mainNavigation } from '../../data/navigation';
+import {
+  emergencyHotlinesUrl,
+  mainNavigation,
+  utilityNavigation,
+} from '../../data/navigation';
 import { LANGUAGES } from '../../i18n/languages';
-import { LanguageType } from '../../types';
+import { LanguageType, NavigationItem } from '../../types';
+import { Logo } from './Logo';
+
+const officialHost = config.lgu.officialWebsite.replace(/^https?:\/\//, '');
+
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+
+/** Renders an internal <Link> or an external <a target=_blank>. */
+const NavAnchor: FC<{
+  item: NavigationItem;
+  className?: string;
+  onClick?: () => void;
+  children?: React.ReactNode;
+}> = ({ item, className, onClick, children }) =>
+  isExternal(item.href) ? (
+    <a
+      href={item.href}
+      target={item.target ?? '_blank'}
+      rel='noreferrer'
+      className={className}
+      onClick={onClick}
+    >
+      {children ?? item.label}
+    </a>
+  ) : (
+    <Link to={item.href} className={className} onClick={onClick}>
+      {children ?? item.label}
+    </Link>
+  );
+
+const LanguageSelect: FC<{ className?: string; tone: 'dark' | 'light' }> = ({
+  className,
+  tone,
+}) => {
+  const { i18n } = useTranslation('common');
+  return (
+    <label
+      className={cn(
+        'relative flex items-center gap-1.5 text-[13px] font-medium',
+        tone === 'dark' ? 'text-ba-notice-link' : 'text-ba-text',
+        className
+      )}
+    >
+      <GlobeIcon className='size-3.5 shrink-0' aria-hidden='true' />
+      <select
+        aria-label='Select language'
+        value={i18n.language}
+        onChange={e => i18n.changeLanguage(e.target.value as LanguageType)}
+        className={cn(
+          'cursor-pointer appearance-none bg-transparent pr-4 outline-none focus-visible:ring-2 focus-visible:ring-ba-gold',
+          tone === 'dark' && '[&>option]:text-ba-ink'
+        )}
+      >
+        {Object.entries(LANGUAGES).map(([code, lang]) => (
+          <option key={code} value={code}>
+            {lang.name}
+          </option>
+        ))}
+      </select>
+      <ChevronDownIcon
+        className='pointer-events-none absolute right-0 size-3.5'
+        aria-hidden='true'
+      />
+    </label>
+  );
+};
 
 export const Navbar: FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [activeMobileSubmenu, setActiveMobileSubmenu] = useState<string | null>(
-    null
-  );
-  const [hoveredDropdown, setHoveredDropdown] = useState<string | null>(null);
-  const { t, i18n } = useTranslation('common');
+  // Where the pinned header ends, so the phone menu opens right under it
+  const [menuTop, setMenuTop] = useState(0);
+  const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const navRef = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation('common');
   const location = useLocation();
 
-  const toggleMenu = () => {
-    setIsOpen(!isOpen);
-    if (isOpen) setActiveMobileSubmenu(null);
-  };
-
-  const closeMenu = () => {
+  // Close menus whenever the route changes
+  useEffect(() => {
     setIsOpen(false);
-    setActiveMobileSubmenu(null);
-    setHoveredDropdown(null);
-  };
+    setOpenSubmenu(null);
+    setOpenDropdown(null);
+  }, [location.pathname, location.search]);
 
-  const changeLanguage = (newLanguage: LanguageType) => {
-    i18n.changeLanguage(newLanguage);
-  };
+  // Close desktop dropdown on outside click / Escape
+  useEffect(() => {
+    if (!openDropdown) return;
+    const onClick = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenDropdown(null);
+    };
+    document.addEventListener('mousedown', onClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [openDropdown]);
+
+  // Lock page scroll while the phone menu is open
+  useEffect(() => {
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
 
   const isActiveRoute = (href: string) => {
     const path = location.pathname.replace(/\/$/, '');
-    const target = href.replace(/\/$/, '');
-    return path === target || (target !== '' && path.startsWith(target + '/'));
+    const target = href.split(/[?#]/)[0].replace(/\/$/, '');
+    if (target === '') return path === '';
+    // Airports now live under Tourism › Getting here
+    if (target === '/tourism' && path.startsWith('/airports')) return true;
+    return path === target || path.startsWith(target + '/');
   };
 
+  const label = (item: NavigationItem) =>
+    t(`navbar.${item.label.toLowerCase()}`, item.label);
+
   return (
-    <nav
-      className='sticky top-0 z-50 border-b border-kapwa-border-weak bg-kapwa-bg-surface shadow-xs'
-      role='navigation'
-    >
-      {/* 1. TOP BAR: Responsive & Aligned Right */}
-      <div className='border-b border-kapwa-border-weak bg-kapwa-bg-surface-raised'>
-        <div className='container px-4 mx-auto'>
-          <div className='flex gap-3 justify-end items-center h-10 sm:gap-4 md:gap-6'>
-            <Link
-              to='/join-us'
-              className='text-kapwa-text-brand hover:text-kapwa-text-link-hover hidden text-[10px] font-bold tracking-widest whitespace-nowrap uppercase md:inline-flex md:text-xs'
-            >
-              🚀 Join Us
-            </Link>
-            <Link
-              to='/about'
-              className='hover:text-kapwa-text-brand hidden text-[10px] font-bold tracking-widest whitespace-nowrap text-kapwa-text-support uppercase md:inline-flex md:text-xs'
-            >
-              About
-            </Link>
+    <>
+      {/* 1. NOTICE BAR — scrolls away; the header below stays pinned */}
+      <div className='bg-ba-navy'>
+        <div className='ba-container flex items-center justify-between gap-4 py-2 md:py-[9px]'>
+          <p className='flex min-w-0 items-center gap-1.5 text-xs text-ba-notice-text md:gap-2 md:text-[13px]'>
+            <InfoIcon
+              className='size-[13px] shrink-0 md:size-3.5'
+              aria-hidden='true'
+            />
+            <span className='truncate md:hidden'>
+              Volunteer-run, not an official site
+            </span>
+            <span className='hidden md:inline'>
+              {config.portal.name} is a volunteer-run community portal, not an
+              official government website.
+            </span>
             <a
               href={config.lgu.officialWebsite}
               target='_blank'
               rel='noreferrer'
-              className='hover:text-kapwa-text-brand inline-flex text-[9px] font-bold tracking-widest whitespace-nowrap text-kapwa-text-support uppercase sm:text-[10px] md:text-xs'
+              className='ml-auto hidden shrink-0 items-center gap-1 font-semibold text-ba-gold hover:underline md:ml-0 md:inline-flex'
             >
-              <span className='inline sm:hidden'>Gov.ph</span>
-              <span className='hidden sm:inline'>Official Gov.ph</span>
+              Official site: {officialHost}
+              <ExternalLinkIcon className='size-[13px]' aria-hidden='true' />
             </a>
-            <Link
-              to={`https://hotlines.bettergov.ph/?city=${encodeURIComponent(config.lgu.name)}&province=${encodeURIComponent(config.lgu.province)}`}
-              className='hover:text-kapwa-text-brand inline-flex text-[9px] font-bold tracking-widest whitespace-nowrap text-kapwa-text-support uppercase sm:text-[10px] md:text-xs'
-            >
-              Hotlines
-            </Link>
-            <div className='flex items-center pl-2 border-l shrink-0 border-kapwa-border-weak'>
-              <select
-                aria-label='Select Language'
-                value={i18n.language}
-                onChange={e => changeLanguage(e.target.value as LanguageType)}
-                className='cursor-pointer bg-transparent text-[9px] font-bold tracking-widest text-kapwa-text-support uppercase outline-none sm:text-[10px] md:text-xs'
-              >
-                {Object.entries(LANGUAGES).map(([code, lang]) => (
-                  <option key={code} value={code}>
-                    {lang.nativeName}
-                  </option>
-                ))}
-              </select>
-            </div>
+          </p>
+          <a
+            href={config.lgu.officialWebsite}
+            target='_blank'
+            rel='noreferrer'
+            className='inline-flex shrink-0 items-center gap-[3px] text-xs font-semibold text-ba-gold hover:underline md:hidden'
+          >
+            {officialHost}
+            <ExternalLinkIcon className='size-3' aria-hidden='true' />
+          </a>
+          <div className='hidden shrink-0 items-center gap-5 md:flex'>
+            {utilityNavigation.map(item => (
+              <NavAnchor
+                key={item.label}
+                item={item}
+                className='text-[13px] font-medium whitespace-nowrap text-ba-notice-link hover:text-white hover:underline'
+              />
+            ))}
+            <LanguageSelect tone='dark' />
           </div>
         </div>
       </div>
 
-      {/* 2. MAIN NAV: Desktop Dropdowns + Mobile Toggle */}
-      <div className='container px-4 mx-auto'>
-        <div className='flex justify-between items-center h-16 md:h-20'>
-          {/* Brand/Logo Section (Constrained) */}
+      {/* 2. MAIN HEADER — pinned */}
+      <nav
+        ref={navRef}
+        className='sticky top-0 z-50 border-b border-ba-line bg-white'
+        aria-label='Main'
+      >
+        <div className='ba-container flex items-center justify-between gap-4 py-2.5 lg:py-4'>
           <Link
             to='/'
-            className='group flex max-w-[60%] min-w-0 items-center md:max-w-md'
-            onClick={closeMenu}
+            className='shrink-0 rounded-lg focus-visible:ring-2 focus-visible:ring-ba-blue focus-visible:outline-none'
+            aria-label={`${config.portal.name} home`}
           >
-            <img
-              src={config.portal.navbarLogoPath}
-              alt={`${config.portal.name} Logo`}
-              className='object-contain mr-3 w-12 h-12 transition-transform shrink-0 group-hover:scale-105 md:h-14 md:w-14'
-            />
-            <div className='flex flex-col justify-center min-w-0'>
-              <div className='text-lg font-black tracking-tighter leading-none text-kapwa-text-strong md:text-xl'>
-                {config.portal.name}
-              </div>
-              <div className='line-clamp-2 text-[9px] leading-tight font-medium text-kapwa-text-support md:line-clamp-1 md:text-xs md:leading-normal'>
-                Community Portal for {config.lgu.fullName}
-              </div>
-            </div>
+            <Logo size='large' className='hidden lg:flex' />
+            <Logo size='small' className='lg:hidden' />
           </Link>
 
-          {/* Desktop Menu */}
-          <div className='hidden items-center space-x-1 lg:flex xl:space-x-4'>
-            {mainNavigation
-              .filter(item => !item.hidden)
-              .map(item => {
-                const active = isActiveRoute(item.href);
-                const hasChildren = item.children && item.children.length > 0;
+          {/* Desktop nav */}
+          <ul className='hidden items-center gap-1 lg:flex'>
+            {mainNavigation.map(item => {
+              const active = isActiveRoute(item.href);
+              const hasChildren = !!item.children?.length;
+              const open = openDropdown === item.label;
+              const itemClass = cn(
+                'flex items-center gap-1 rounded-lg px-3 py-2 text-[15px] font-medium whitespace-nowrap transition-colors',
+                active
+                  ? 'bg-ba-blue-weak text-ba-blue'
+                  : 'text-ba-text hover:bg-ba-surface'
+              );
 
+              if (!hasChildren) {
                 return (
-                  <div
-                    key={item.label}
-                    className='flex relative items-center h-full'
-                    onMouseEnter={() =>
-                      hasChildren && setHoveredDropdown(item.label)
-                    }
-                    onMouseLeave={() => setHoveredDropdown(null)}
-                  >
+                  <li key={item.label}>
                     <Link
                       to={item.href}
-                      className={cn(
-                        'flex gap-1 items-center px-3 py-2 text-sm font-bold tracking-widest uppercase border-b-2 transition-all',
-                        active
-                          ? 'text-kapwa-text-brand border-kapwa-border-brand'
-                          : 'border-transparent hover:text-kapwa-text-brand text-kapwa-text-strong'
-                      )}
+                      className={itemClass}
+                      aria-current={active ? 'page' : undefined}
                     >
-                      {t(`navbar.${item.label.toLowerCase()}`)}
-                      {hasChildren && (
-                        <ChevronDownIcon
-                          className={cn(
-                            'h-3 w-3 transition-transform',
-                            hoveredDropdown === item.label && 'rotate-180'
-                          )}
-                        />
-                      )}
+                      {label(item)}
                     </Link>
-
-                    {/* Desktop Dropdown Menu */}
-                    {hasChildren && hoveredDropdown === item.label && (
-                      <div className='absolute left-0 top-full py-2 w-64 rounded-b-xl border shadow-xl duration-200 animate-in fade-in slide-in-from-top-2 border-kapwa-border-weak bg-kapwa-bg-surface'>
-                        {item.children?.map(child =>
-                          child.href.startsWith('http') ? (
-                            <a
-                              key={child.label}
-                              href={child.href}
-                              target={child.target ?? '_blank'}
-                              rel='noreferrer'
-                              className='flex gap-1 items-center px-5 py-3 text-xs font-bold tracking-wider uppercase transition-colors hover:bg-kapwa-bg-surface-raised hover:text-kapwa-text-link-hover text-kapwa-text-strong'
-                              onClick={closeMenu}
-                            >
-                              {child.label}
-                              <ExternalLink className='w-3 h-3 shrink-0' />
-                            </a>
-                          ) : (
-                            <Link
-                              key={child.label}
-                              to={child.href}
-                              className='block px-5 py-3 text-xs font-bold tracking-wider uppercase transition-colors hover:bg-kapwa-bg-surface-raised hover:text-kapwa-text-link-hover text-kapwa-text-strong'
-                              onClick={closeMenu}
-                            >
-                              {child.label}
-                            </Link>
-                          )
-                        )}
-                      </div>
-                    )}
-                  </div>
+                  </li>
                 );
-              })}
-            <Link
-              to='/search'
-              className='p-3 ml-4 transition-colors hover:text-kapwa-text-brand text-kapwa-text-strong'
-              aria-label='Search'
-            >
-              <SearchIcon className='w-5 h-5' />
-            </Link>
-          </div>
+              }
 
-          {/* Mobile Buttons */}
-          <div className='flex gap-1 items-center lg:hidden'>
+              return (
+                <li
+                  key={item.label}
+                  className='relative'
+                  onMouseEnter={() => setOpenDropdown(item.label)}
+                  onMouseLeave={() => setOpenDropdown(null)}
+                >
+                  <button
+                    type='button'
+                    className={itemClass}
+                    aria-expanded={open}
+                    aria-haspopup='true'
+                    onClick={() => setOpenDropdown(open ? null : item.label)}
+                  >
+                    {label(item)}
+                    <ChevronDownIcon
+                      className={cn(
+                        'size-4 transition-transform',
+                        active ? 'text-ba-blue' : 'text-ba-muted',
+                        open && 'rotate-180'
+                      )}
+                      aria-hidden='true'
+                    />
+                  </button>
+                  {open && (
+                    <div className='absolute top-full left-0 z-50 pt-2'>
+                      <ul className='min-w-[260px] rounded-xl border border-ba-line bg-white p-1.5 shadow-[0_12px_32px_rgba(10,23,51,0.12)]'>
+                        {item.children!.map(child => (
+                          <li key={child.label}>
+                            <NavAnchor
+                              item={child}
+                              onClick={() => setOpenDropdown(null)}
+                              className={cn(
+                                'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-[14px] whitespace-nowrap transition-colors hover:bg-ba-surface',
+                                !isExternal(child.href) &&
+                                  location.pathname + location.search ===
+                                    child.href
+                                  ? 'font-semibold text-ba-blue'
+                                  : 'text-ba-text'
+                              )}
+                            >
+                              {child.label}
+                              {isExternal(child.href) && (
+                                <ExternalLinkIcon
+                                  className='size-3.5 text-ba-muted'
+                                  aria-hidden='true'
+                                />
+                              )}
+                            </NavAnchor>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+
+          {/* Actions */}
+          <div className='flex items-center gap-2 lg:gap-2.5'>
             <Link
               to='/search'
-              className='p-3 text-kapwa-text-strong'
               aria-label='Search'
+              className='flex size-11 items-center justify-center rounded-xl border border-ba-line text-ba-ink transition-colors hover:bg-ba-surface lg:size-[42px] lg:rounded-[10px]'
             >
-              <SearchIcon className='w-6 h-6' />
+              <SearchIcon className='size-5 lg:size-[18px]' />
             </Link>
-            <Button
-              onClick={toggleMenu}
-              variant='ghost'
-              aria-label='Toggle Menu'
-              className='p-3 rounded-xl bg-kapwa-bg-surface-raised text-kapwa-text-strong'
+            <a
+              href={emergencyHotlinesUrl}
+              target='_blank'
+              rel='noreferrer'
+              className='hidden items-center gap-2 rounded-[10px] border border-ba-red-line bg-white px-4 py-2.5 text-[14px] font-semibold whitespace-nowrap text-ba-red transition-colors hover:bg-ba-red-weak lg:flex'
+            >
+              <PhoneIcon className='size-4' aria-hidden='true' />
+              Emergency hotlines
+            </a>
+            <button
+              type='button'
+              onClick={() => {
+                setMenuTop(navRef.current?.getBoundingClientRect().bottom ?? 0);
+                setIsOpen(o => !o);
+              }}
+              aria-label={isOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isOpen}
+              className='flex size-11 items-center justify-center rounded-xl border border-ba-line text-ba-ink transition-colors hover:bg-ba-surface lg:hidden'
             >
               {isOpen ? (
-                <XIcon className='w-6 h-6' />
+                <XIcon className='size-5' />
               ) : (
-                <MenuIcon className='w-6 h-6' />
+                <MenuIcon className='size-5' />
               )}
-            </Button>
+            </button>
           </div>
         </div>
-      </div>
 
-      {/* 3. MOBILE MENU OVERLAY: RESTORED NESTING */}
-      {isOpen && (
-        <div className='animate-in slide-in-from-right fixed inset-0 top-[104px] z-40 overflow-y-auto bg-kapwa-bg-surface duration-300 lg:hidden'>
-          <div className='flex flex-col p-4 pb-20'>
-            {mainNavigation
-              .filter(item => !item.hidden)
-              .map(item => {
-                const hasChildren = item.children && item.children.length > 0;
-                const isSubOpen = activeMobileSubmenu === item.label;
-
+        {/* 3. PHONE MENU */}
+        {isOpen && (
+          <div
+            className='fixed inset-x-0 bottom-0 z-40 overflow-y-auto border-t border-ba-line bg-white lg:hidden'
+            style={{ top: menuTop }}
+          >
+            <div className='ba-container flex flex-col gap-1 pt-3 pb-10'>
+              {mainNavigation.map(item => {
+                const hasChildren = !!item.children?.length;
+                const subOpen = openSubmenu === item.label;
+                const active = isActiveRoute(item.href);
                 return (
                   <div
                     key={item.label}
-                    className='border-b border-kapwa-border-weak last:border-0'
+                    className='border-b border-ba-line last:border-0'
                   >
-                    <div className='flex items-center'>
-                      <Link
-                        to={item.href}
-                        onClick={closeMenu}
+                    {hasChildren ? (
+                      <button
+                        type='button'
+                        onClick={() =>
+                          setOpenSubmenu(subOpen ? null : item.label)
+                        }
+                        aria-expanded={subOpen}
                         className={cn(
-                          'flex-1 p-4 text-lg font-bold transition-colors',
-                          isActiveRoute(item.href)
-                            ? 'text-kapwa-text-brand'
-                            : 'text-kapwa-text-strong'
+                          'flex w-full items-center justify-between py-4 text-left text-[17px] font-semibold',
+                          active ? 'text-ba-blue' : 'text-ba-ink'
                         )}
                       >
-                        {t(`navbar.${item.label.toLowerCase()}`)}
-                      </Link>
-                      {hasChildren && (
-                        <Button
-                          onClick={e => {
-                            e.preventDefault();
-                            setActiveMobileSubmenu(
-                              isSubOpen ? null : item.label
-                            );
-                          }}
-                          variant='ghost'
-                          className='p-4 text-kapwa-text-disabled'
-                        >
-                          <ChevronDownIcon
-                            className={cn(
-                              'h-6 w-6 transition-transform',
-                              isSubOpen && 'rotate-180'
-                            )}
-                          />
-                        </Button>
-                      )}
-                    </div>
-
-                    {/* Mobile Submenu Items */}
-                    {hasChildren && isSubOpen && (
-                      <div className='overflow-hidden mx-2 mb-2 rounded-2xl animate-in slide-in-from-top-2 bg-kapwa-bg-surface-raised'>
-                        {item.children?.map(child =>
-                          child.href.startsWith('http') ? (
-                            <a
-                              key={child.label}
-                              href={child.href}
-                              target={child.target ?? '_blank'}
-                              rel='noreferrer'
-                              onClick={closeMenu}
-                              className='flex gap-1 items-center p-4 text-sm font-bold border-b border-kapwa-bg-surface text-kapwa-text-strong last:border-0'
-                            >
-                              {child.label}
-                              <ExternalLink className='w-3 h-3 shrink-0' />
-                            </a>
-                          ) : (
-                            <Link
-                              key={child.label}
-                              to={child.href}
-                              onClick={closeMenu}
-                              className='block p-4 text-sm font-bold border-b border-kapwa-bg-surface text-kapwa-text-strong last:border-0'
-                            >
-                              {child.label}
-                            </Link>
-                          )
+                        {label(item)}
+                        <ChevronDownIcon
+                          className={cn(
+                            'size-5 text-ba-muted transition-transform',
+                            subOpen && 'rotate-180'
+                          )}
+                          aria-hidden='true'
+                        />
+                      </button>
+                    ) : (
+                      <Link
+                        to={item.href}
+                        className={cn(
+                          'block py-4 text-[17px] font-semibold',
+                          active ? 'text-ba-blue' : 'text-ba-ink'
                         )}
-                      </div>
+                      >
+                        {label(item)}
+                      </Link>
+                    )}
+                    {hasChildren && subOpen && (
+                      <ul className='mb-3 overflow-hidden rounded-xl bg-ba-surface'>
+                        {item.children!.map(child => (
+                          <li
+                            key={child.label}
+                            className='border-b border-white last:border-0'
+                          >
+                            <NavAnchor
+                              item={child}
+                              className='flex items-center gap-1.5 px-4 py-3 text-[15px] text-ba-text'
+                            >
+                              {child.label}
+                              {isExternal(child.href) && (
+                                <ExternalLinkIcon
+                                  className='size-3.5 text-ba-muted'
+                                  aria-hidden='true'
+                                />
+                              )}
+                            </NavAnchor>
+                          </li>
+                        ))}
+                      </ul>
                     )}
                   </div>
                 );
               })}
 
-            {/* Mobile-only additional links */}
-            <div className='pt-4 mt-4 space-y-1 border-t border-kapwa-border-weak'>
-              <Link
-                to='/join-us'
-                onClick={closeMenu}
-                className='block p-4 text-xs font-black tracking-widest uppercase text-kapwa-text-brand'
+              <a
+                href={emergencyHotlinesUrl}
+                target='_blank'
+                rel='noreferrer'
+                className='mt-4 flex items-center justify-center gap-2 rounded-xl border border-ba-red-line px-4 py-3 text-[15px] font-semibold text-ba-red'
               >
-                🚀 Join the Revolution
-              </Link>
-              <Link
-                to='/about'
-                onClick={closeMenu}
-                className='block p-4 text-xs font-bold tracking-widest uppercase text-kapwa-text-support'
-              >
-                About Better Aklan
-              </Link>
-              <Link
-                to='/contact'
-                onClick={closeMenu}
-                className='block p-4 text-xs font-bold tracking-widest uppercase text-kapwa-text-support'
-              >
-                Contact Us
-              </Link>
+                <PhoneIcon className='size-4' aria-hidden='true' />
+                Emergency hotlines
+              </a>
+
+              <div className='mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-ba-line pt-4'>
+                {utilityNavigation.map(item => (
+                  <NavAnchor
+                    key={item.label}
+                    item={item}
+                    className='text-[15px] font-medium text-ba-text'
+                  />
+                ))}
+                <Link
+                  to='/contact'
+                  className='text-[15px] font-medium text-ba-text'
+                >
+                  Contact
+                </Link>
+                <LanguageSelect tone='light' className='text-[15px]' />
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </nav>
+        )}
+      </nav>
+    </>
   );
 };

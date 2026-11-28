@@ -1,22 +1,9 @@
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 
-import { SidebarLayout } from '@/components/layout/SidebarLayout';
-
-import ElectedOfficialsSidebar from './components/ElectedOfficialsSidebar';
-
+/**
+ * Elected officials and standing committees. Full width: the Government section tabs come from the parent layout
+ * and each page renders its own PageHead.
+ */
 export default function ElectedOfficialsLayout() {
-  const location = useLocation();
-
-  // Logic: Collapse if not on the main index
-  const isDeepPage = location.pathname !== '/government/elected-officials';
-
-  return (
-    <SidebarLayout
-      sidebar={<ElectedOfficialsSidebar />}
-      collapsible={true}
-      defaultCollapsed={isDeepPage}
-    >
-      <Outlet />
-    </SidebarLayout>
-  );
+  return <Outlet />;
 }

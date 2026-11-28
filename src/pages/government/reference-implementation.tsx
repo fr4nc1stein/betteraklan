@@ -1,210 +1,214 @@
-import { PageHero } from '@/components/layout';
-import { Card, CardHeader, CardContent } from '@/components/ui/Card';
+import { useState } from 'react';
+
+import {
+  Building2Icon,
+  ChevronRightIcon,
+  LandmarkIcon,
+  PhoneIcon,
+  UsersIcon,
+} from 'lucide-react';
+
+import {
+  ArrowLink,
+  NotListed,
+  IconTile,
+  PageHead,
+  SectionHeader,
+  buttonPrimary,
+  buttonSecondary,
+  chipClass,
+} from '@/components/site';
+
+import {
+  Avatar,
+  HelpWanted,
+  SearchField,
+  SourceLine,
+  SuggestLink,
+} from './components/DirectoryUI';
+
+const SWATCHES = [
+  ['ba-ink', 'bg-ba-ink'],
+  ['ba-body', 'bg-ba-body'],
+  ['ba-muted', 'bg-ba-muted'],
+  ['ba-faint', 'bg-ba-faint'],
+  ['ba-line', 'bg-ba-line'],
+  ['ba-surface', 'bg-ba-surface'],
+  ['ba-blue', 'bg-ba-blue'],
+  ['ba-blue-weak', 'bg-ba-blue-weak'],
+  ['ba-navy', 'bg-ba-navy'],
+  ['ba-gold', 'bg-ba-gold'],
+  ['ba-red', 'bg-ba-red'],
+  ['ba-rust', 'bg-ba-rust'],
+] as const;
+
+const card =
+  'rounded-[18px] border border-ba-line bg-white p-5 shadow-[0_4px_7px_rgba(10,23,51,0.04)] md:p-[22px]';
 
 /**
- * Reference Implementation Page
- *
- * This page demonstrates proper design system patterns and serves as a reference
- * for implementing other pages in BetterAklan. It showcases:
- * - Kapwa semantic token usage
- * - Proper component composition
- * - Responsive layout patterns
- * - Accessibility best practices
+ * Reference implementation of the redesign building blocks used across the
+ * Government pages: page head, section header, colour tokens, buttons,
+ * chips, list cards and the "missing data asks for help" pattern.
  */
 export default function ReferenceImplementation() {
+  const [query, setQuery] = useState('');
+  const [chip, setChip] = useState('All');
+
   return (
-    <div className='min-h-screen bg-kapwa-bg-surface'>
-      <PageHero
-        title='Reference Implementation'
-        subtitle='Demonstrates design system patterns'
-        className='bg-kapwa-bg-surface-bold border-kapwa-border-weak'
+    <>
+      <PageHead
+        breadcrumbs={[
+          { label: 'Government', href: '/government' },
+          { label: 'Reference implementation' },
+        ]}
+        title='Reference implementation'
+        description='The building blocks every redesigned page uses, in one place, so new pages look and behave the same.'
       />
 
-      <main className='container mx-auto px-kapwa-md py-kapwa-lg'>
-        <div className='grid gap-kapwa-md md:grid-cols-2 lg:grid-cols-3'>
-          {/* Card Example 1: Basic Card */}
-          <Card className='bg-kapwa-bg-surface border-kapwa-border-weak'>
-            <CardHeader>
-              <h3 className='kapwa-heading-md text-kapwa-text-strong'>
-                Basic Card
-              </h3>
-            </CardHeader>
-            <CardContent>
-              <p className='kapwa-body-md text-kapwa-text-support'>
-                This card demonstrates proper semantic token usage with Kapwa
-                design system tokens for colors, typography, and spacing.
-              </p>
-            </CardContent>
-          </Card>
-
-          {/* Card Example 2: Status Card */}
-          <Card className='bg-kapwa-bg-surface border-kapwa-border-weak'>
-            <CardHeader>
-              <h3 className='kapwa-heading-md text-kapwa-text-strong'>
-                Status Indicators
-              </h3>
-            </CardHeader>
-            <CardContent>
-              <p className='kapwa-body-md text-kapwa-text-support mb-kapwa-sm'>
-                Semantic tokens for status and feedback:
-              </p>
-              <div className='flex flex-col gap-kapwa-sm'>
-                <span className='text-kapwa-text-success kapwa-body-sm'>
-                  ✓ Success state
-                </span>
-                <span className='text-kapwa-text-warning kapwa-body-sm'>
-                  ⚠ Warning state
-                </span>
-                <span className='text-kapwa-text-danger kapwa-body-sm'>
-                  ✕ Error state
-                </span>
-                <span className='text-kapwa-text-info kapwa-body-sm'>
-                  ℹ Info state
-                </span>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Card Example 3: Typography Scale */}
-          <Card className='bg-kapwa-bg-surface border-kapwa-border-weak'>
-            <CardHeader>
-              <h3 className='kapwa-heading-md text-kapwa-text-strong'>
-                Typography Scale
-              </h3>
-            </CardHeader>
-            <CardContent>
-              <div className='flex flex-col gap-kapwa-md'>
-                <p className='kapwa-heading-lg text-kapwa-text-strong'>
-                  Heading Large
-                </p>
-                <p className='kapwa-heading-md text-kapwa-text-strong'>
-                  Heading Medium
-                </p>
-                <p className='kapwa-body-lg text-kapwa-text-support'>
-                  Body Large text for emphasis
-                </p>
-                <p className='kapwa-body-md text-kapwa-text-support'>
-                  Body Medium standard text
-                </p>
-                <p className='kapwa-body-sm text-kapwa-text-disabled'>
-                  Body Small muted text
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Card Example 4: Spacing System */}
-          <Card className='bg-kapwa-bg-surface border-kapwa-border-weak'>
-            <CardHeader>
-              <h3 className='kapwa-heading-md text-kapwa-text-strong'>
-                Spacing Tokens
-              </h3>
-            </CardHeader>
-            <CardContent>
-              <p className='kapwa-body-md text-kapwa-text-support mb-kapwa-sm'>
-                Kapwa spacing scale follows 4px base unit:
-              </p>
-              <div className='flex flex-col gap-kapwa-sm'>
-                <div className='bg-kapwa-bg-surface-raised p-kapwa-sm'>
-                  Small padding (kapwa-sm)
-                </div>
-                <div className='bg-kapwa-bg-surface-raised p-kapwa-md'>
-                  Medium padding (kapwa-md)
-                </div>
-                <div className='bg-kapwa-bg-surface-raised p-kapwa-lg'>
-                  Large padding (kapwa-lg)
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Card Example 5: Border Variants */}
-          <Card className='bg-kapwa-bg-surface border-kapwa-border-weak'>
-            <CardHeader>
-              <h3 className='kapwa-heading-md text-kapwa-text-strong'>
-                Border Variants
-              </h3>
-            </CardHeader>
-            <CardContent>
-              <div className='flex flex-col gap-kapwa-md'>
-                <div className='border-kapwa-border-weak border p-kapwa-md'>
-                  Weak border (subtle)
-                </div>
-                <div className='border-kapwa-border-default border p-kapwa-md'>
-                  Default border
-                </div>
-                <div className='border-kapwa-border-strong border p-kapwa-md'>
-                  Strong border (prominent)
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Card Example 6: Interactive States */}
-          <Card className='bg-kapwa-bg-surface border-kapwa-border-weak'>
-            <CardHeader>
-              <h3 className='kapwa-heading-md text-kapwa-text-strong'>
-                Interactive States
-              </h3>
-            </CardHeader>
-            <CardContent>
-              <p className='kapwa-body-md text-kapwa-text-support mb-kapwa-sm'>
-                Links use semantic link colors:
-              </p>
-              <a
-                href='#'
-                className='text-kapwa-text-link hover:text-kapwa-text-link-hover kapwa-body-md'
-              >
-                Link text (hover to see state)
-              </a>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Code Example Section */}
-        <section className='mt-kapwa-xl'>
-          <h2 className='kapwa-heading-lg text-kapwa-text-strong mb-kapwa-md'>
-            Implementation Patterns
-          </h2>
-          <Card className='bg-kapwa-bg-surface border-kapwa-border-weak'>
-            <CardContent className='p-kapwa-lg'>
-              <h3 className='kapwa-heading-md text-kapwa-text-strong mb-kapwa-sm'>
-                DO: Use Semantic Tokens
-              </h3>
-              <pre className='bg-kapwa-bg-surface-bold border-kapwa-border-weak border p-kapwa-md text-kapwa-text-inverse kapwa-body-sm overflow-x-auto rounded-lg'>
-                {`// ✅ Correct - Semantic tokens
-<div className="bg-kapwa-bg-surface border-kapwa-border-weak">
-  <h2 className="kapwa-heading-md text-kapwa-text-strong">
-    Title
-  </h2>
-  <p className="kapwa-body-md text-kapwa-text-support">
-    Description
-  </p>
-</div>`}
-              </pre>
-            </CardContent>
-          </Card>
-
-          <Card className='bg-kapwa-bg-surface border-kapwa-border-weak mt-kapwa-md'>
-            <CardContent className='p-kapwa-lg'>
-              <h3 className='kapwa-heading-md text-kapwa-text-strong mb-kapwa-sm'>
-                DON&apos;T: Use Raw Colors
-              </h3>
-              <pre className='bg-kapwa-bg-surface-bold border-kapwa-border-weak border p-kapwa-md text-kapwa-text-inverse kapwa-body-sm overflow-x-auto rounded-lg'>
-                {`// ❌ Wrong - Raw color classes
-<div className="bg-white border-gray-200">
-  <h2 className="text-xl font-semibold text-slate-900">
-    Title
-  </h2>
-  <p className="text-base text-slate-600">
-    Description
-  </p>
-</div>`}
-              </pre>
-            </CardContent>
-          </Card>
+      <div className='ba-container flex flex-col gap-12 pt-2 pb-16'>
+        <section className='flex flex-col gap-5'>
+          <SectionHeader
+            eyebrow='Tokens'
+            title='Colours'
+            description='Use the ba-* tokens from src/index.css, e.g. text-ba-ink or bg-ba-surface.'
+          />
+          <ul className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6'>
+            {SWATCHES.map(([name, cls]) => (
+              <li key={name} className='flex flex-col gap-2'>
+                <span
+                  className={`h-14 rounded-xl border border-ba-line ${cls}`}
+                />
+                <code className='text-xs text-ba-muted'>{name}</code>
+              </li>
+            ))}
+          </ul>
         </section>
-      </main>
-    </div>
+
+        <section className='flex flex-col gap-5'>
+          <SectionHeader
+            eyebrow='Actions'
+            title='Buttons, links and chips'
+            description='One primary action per view; text links end with an arrow.'
+          />
+          <div className={`${card} flex flex-wrap items-center gap-4`}>
+            <button type='button' className={buttonPrimary}>
+              Primary action
+            </button>
+            <button type='button' className={buttonSecondary}>
+              <PhoneIcon className='size-4' aria-hidden='true' />
+              Call (036) 268-5338
+            </button>
+            <ArrowLink to='/government/departments'>All departments</ArrowLink>
+          </div>
+          <div className='flex flex-wrap gap-2'>
+            {['All', 'Finance', 'Health', 'Tourism'].map(label => (
+              <button
+                key={label}
+                type='button'
+                aria-pressed={chip === label}
+                onClick={() => setChip(label)}
+                className={chipClass(chip === label)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <SearchField
+            value={query}
+            onChange={setQuery}
+            label='Search example'
+            placeholder='Search an office, a head or a topic'
+            className='md:max-w-[560px]'
+          />
+        </section>
+
+        <section className='flex flex-col gap-5'>
+          <SectionHeader
+            eyebrow='Cards'
+            title='Leader card and list card'
+            description='Initials instead of stock photos; a list card holds one row per item.'
+          />
+          <div className='grid gap-5 md:grid-cols-2'>
+            <article className={`${card} flex gap-4`}>
+              <Avatar name='Juan Dela Cruz' index={2} size='lg' />
+              <div className='flex flex-col items-start gap-1.5'>
+                <span className='rounded-full bg-ba-blue-weak px-2.5 py-[3px] text-xs font-bold text-ba-blue uppercase'>
+                  Example role
+                </span>
+                <h3 className='text-xl font-bold text-ba-ink'>
+                  Hon. Juan Dela Cruz
+                </h3>
+                <p className='text-sm text-ba-muted'>Office of the Example</p>
+                <NotListed
+                  className='text-[13px]'
+                  label='No office line listed yet'
+                />
+              </div>
+            </article>
+            <div className='overflow-hidden rounded-[18px] border border-ba-line bg-white'>
+              <div className='flex items-center gap-3 bg-ba-surface px-5 py-3.5'>
+                <IconTile
+                  icon={LandmarkIcon}
+                  tone='white'
+                  size='sm'
+                  className='size-8 rounded-[9px]'
+                />
+                <h3 className='flex-1 text-base font-bold text-ba-ink'>
+                  Group head
+                </h3>
+                <span className='text-[13px] text-ba-muted'>2 offices</span>
+              </div>
+              {['First office', 'Second office'].map(name => (
+                <div
+                  key={name}
+                  className='flex items-center gap-3 border-t border-ba-line px-5 py-3.5'
+                >
+                  <span className='flex-1 text-[15px] font-semibold text-ba-ink'>
+                    {name}
+                  </span>
+                  <ChevronRightIcon
+                    className='size-[18px] text-ba-faint'
+                    aria-hidden='true'
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className='flex flex-col gap-5'>
+          <SectionHeader
+            eyebrow='Empty states'
+            title='Missing data asks for help'
+            description='Never show a blank or a 0: say what is missing and link to a pre-filled GitHub issue.'
+          />
+          <div className='grid gap-5 md:grid-cols-2'>
+            <HelpWanted
+              icon={UsersIcon}
+              title='Something isn’t listed yet'
+              text='Know the answer? Help us add it.'
+              action='Add it'
+              issueTitle='Reference page example'
+            />
+            <div className='flex items-center gap-4 rounded-[18px] bg-ba-blue-weak p-5 md:p-[22px]'>
+              <IconTile icon={Building2Icon} tone='white' />
+              <div className='flex flex-1 flex-col gap-1'>
+                <p className='text-base font-bold text-ba-ink'>
+                  Cross-link card
+                </p>
+                <p className='text-sm text-ba-muted'>
+                  Points to the next likely page.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <SourceLine>
+          Every page ends with a source line. Spot an error?{' '}
+          <SuggestLink title='Reference page feedback'>Tell us</SuggestLink>.
+        </SourceLine>
+      </div>
+    </>
   );
 }
