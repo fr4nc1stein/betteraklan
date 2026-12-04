@@ -63,6 +63,11 @@ export const mainNavigation: NavigationItem[] = [
         href: 'https://transparency.betteraklan.org/',
         target: '_blank',
       },
+      {
+        label: 'Hotlines',
+        href: 'https://hotlines.betteraklan.org/',
+        target: '_blank',
+      },
     ],
   },
   {
@@ -104,8 +109,8 @@ export const utilityNavigation: NavigationItem[] = [
   { label: 'Open data', href: 'https://data.bettergov.ph', target: '_blank' },
 ];
 
-/** Province-wide emergency hotlines (BetterGov hotlines directory). */
-export const emergencyHotlinesUrl = `https://hotlines.bettergov.ph/?province=${encodeURIComponent(config.lgu.province)}`;
+/** Aklan emergency hotlines directory (hotlines.betteraklan.org). */
+export const emergencyHotlinesUrl = 'https://hotlines.betteraklan.org/';
 
 /**
  * Second-level menu for every Tourism page (Figma: "Tourism sub-nav").

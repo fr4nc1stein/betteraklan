@@ -87,7 +87,7 @@ const SitemapPage: FC = () => {
         },
         {
           title: 'Hotlines',
-          url: 'https://hotlines.bettergov.ph/',
+          url: 'https://hotlines.betteraklan.org/',
           description: 'Emergency and important contact numbers',
         },
       ],
