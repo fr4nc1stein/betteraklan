@@ -2,22 +2,73 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="/betterklan.png" />
     <link rel="apple-touch-icon" href="/betterklan.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1b3f" />
+
+    <!-- Defaults; each page replaces these (pre-rendered at build time and
+         kept up to date in the browser by <SEO />). -->
+    <title>BetterAklan: Aklan Services, Towns, Tourism &amp; Open Data</title>
+    <meta
+      data-rh="true"
+      name="description"
+      content="Community portal for the Province of Aklan: step-by-step government services, all 17 towns, tourism, the provincial budget and public data. Free and volunteer-run."
+    />
+
+    <meta data-rh="true" property="og:site_name" content="BetterAklan" />
+    <meta data-rh="true" property="og:type" content="website" />
+    <meta property="og:locale" content="en_PH" />
+    <meta
+      data-rh="true"
+      property="og:image"
+      content="https://betteraklan.org/og-image.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="BetterAklan: Aklan's services, towns and tourism, explained simply."
+    />
+    <meta data-rh="true" name="twitter:card" content="summary_large_image" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
 
-    <meta property="og:image" content="/betterklan.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="664" />
-    <meta property="og:image:height" content="376" />
-    <meta property="og:type" content="website" />
+    <!-- Who publishes this site (schema.org). Page-level data is added per page. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://betteraklan.org/#website",
+            "url": "https://betteraklan.org/",
+            "name": "BetterAklan",
+            "alternateName": ["Better Aklan", "BetterAklan.org"],
+            "description": "Volunteer-run community portal for the Province of Aklan, Philippines.",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://betteraklan.org/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://betteraklan.org/#organization",
+            "name": "BetterAklan",
+            "url": "https://betteraklan.org/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://betteraklan.org/betteraklan-logo.png"
+            },
+            "sameAs": ["https://github.com/betteraklan/betteraklan"]
+          }
+        ]
+      }
+    </script>
   </head>
 
   <body>

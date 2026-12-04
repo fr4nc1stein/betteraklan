@@ -21,6 +21,7 @@ import { ScrollToTop } from '@/components/layout/ScrollToTop';
 // --- Lazy-loaded Pages ---
 const Home = lazy(() => import('@/pages/Home'));
 const AboutPage = lazy(() => import('@/pages/about'));
+const AboutAklanPage = lazy(() => import('@/pages/about-aklan'));
 const ContactUs = lazy(() => import('@/pages/ContactUs'));
 const AccessibilityPage = lazy(() => import('@/pages/accessibility'));
 const SearchPage = lazy(() => import('@/pages/Search'));
@@ -159,7 +160,10 @@ function LegacyAirportRedirect() {
 /** Minimal loading fallback for route transitions */
 function PageLoader() {
   return (
-    <div className='flex min-h-[40vh] items-center justify-center'>
+    <div
+      className='flex min-h-[40vh] items-center justify-center'
+      data-page-loader
+    >
       <div className='text-kapwa-text-muted text-sm'>Loading…</div>
     </div>
   );
@@ -191,6 +195,11 @@ function AppContent() {
           {/* Standard Global Pages */}
           <Route path='/' element={<Home />} />
           <Route path='/about' element={<AboutPage />} />
+          <Route path='/about-aklan' element={<AboutAklanPage />} />
+          <Route
+            path='/profile'
+            element={<Navigate to='/about-aklan' replace />}
+          />
           <Route path='/contact' element={<ContactUs />} />
           <Route path='/accessibility' element={<AccessibilityPage />} />
           <Route path='/search' element={<SearchPage />} />

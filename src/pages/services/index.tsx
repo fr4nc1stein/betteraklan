@@ -179,7 +179,11 @@ export default function ServicesPage() {
   return (
     <>
       <SEO
-        title={categoryInfo ? `${categoryInfo.label} services` : 'Services'}
+        title={
+          categoryInfo
+            ? `${categoryInfo.label} Services in Aklan`
+            : 'Aklan Government Services: Permits, Records & Aid'
+        }
         description={`${allEntries.length} government services in Aklan: what you need, where to go and how long it takes.`}
         keywords={[
           'Aklan services',

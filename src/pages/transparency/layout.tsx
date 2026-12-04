@@ -6,8 +6,8 @@ import { Outlet } from 'react-router-dom';
  */
 export default function TransparencyLayout() {
   return (
-    <div className='min-h-screen bg-white pb-12 md:pb-16'>
+    <main className='min-h-screen grow bg-white pb-12 md:pb-16'>
       <Outlet />
-    </div>
+    </main>
   );
 }

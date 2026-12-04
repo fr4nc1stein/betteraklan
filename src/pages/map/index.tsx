@@ -718,7 +718,7 @@ export default function MapPage() {
   /* Render ----------------------------------------------------------------- */
 
   return (
-    <div className='relative flex flex-col bg-white md:block md:h-[calc(100svh-114px)] md:min-h-[680px]'>
+    <main className='relative flex flex-col bg-white md:block md:h-[calc(100svh-114px)] md:min-h-[680px]'>
       {/* Map */}
       <div className='relative order-2 h-[62svh] min-h-[380px] md:absolute md:inset-0 md:h-auto md:min-h-0'>
         <MapContainer
@@ -1072,6 +1072,6 @@ export default function MapPage() {
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

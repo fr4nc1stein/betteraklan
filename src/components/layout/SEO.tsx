@@ -5,6 +5,7 @@ import { useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 
 import { config } from '@/lib/lguConfig';
+import { getRouteSeo } from '@/lib/seoRoutes';
 import {
   formatStandardDescription,
   formatStandardTitle,
@@ -76,12 +77,15 @@ export function SEO({
   const routeEntry = routeMetaMap[location.pathname] ?? null;
 
   const baseMeta = readMeta(routeEntry);
-  let routeTitle = baseMeta.title
-    ? resolveSeoTokens(baseMeta.title)
-    : undefined;
-  let routeDescription = baseMeta.description
-    ? resolveSeoTokens(baseMeta.description)
-    : undefined;
+  // Per-route titles for this site first (src/lib/seoRoutes.ts), then the
+  // older seo-metadata.json table
+  const routeSeo = getRouteSeo(location.pathname);
+  let routeTitle =
+    routeSeo?.title ??
+    (baseMeta.title ? resolveSeoTokens(baseMeta.title) : undefined);
+  let routeDescription =
+    routeSeo?.description ??
+    (baseMeta.description ? resolveSeoTokens(baseMeta.description) : undefined);
   let routeSubject = baseMeta.subject
     ? resolveSeoTokens(baseMeta.subject)
     : undefined;

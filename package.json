@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && npm run merge:services && vite build",
+    "build": "tsc && npm run merge:services && vite build && npm run seo:build",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "test": "vitest",
@@ -30,11 +30,12 @@
     "flights-refresh:dev": "cd workers/flights-refresh && npx wrangler dev --test-scheduled --persist-to ../../.wrangler/state",
     "flights-refresh:deploy": "cd workers/flights-refresh && npx wrangler deploy",
     "flights-refresh:secret": "cd workers/flights-refresh && npx wrangler secret put AERODATABOX_API_KEY",
-    "generate:sitemap": "node ./scripts/generate-sitemap.js",
+    "generate:sitemap": "npm run seo:build",
     "db:migrate": "./scripts/migrate.sh local",
     "db:migrate:remote": "./scripts/migrate.sh remote",
     "db:migrate:status": "./scripts/migrate.sh status",
-    "db:migrate:create": "./scripts/migrate.sh create"
+    "db:migrate:create": "./scripts/migrate.sh create",
+    "seo:build": "tsx --tsconfig tsconfig.app.json scripts/seo/build.ts"
   },
   "dependencies": {
     "@bettergov/kapwa": "^1.2.4",
