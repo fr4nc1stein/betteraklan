@@ -16,6 +16,7 @@ import { Footer } from '@/components/layout/Footer';
 // --- Layouts ---
 import { Navbar } from '@/components/layout/Navbar';
 import { SEO } from '@/components/layout/SEO';
+import { RouteFallback, RouteProgressBar } from '@/components/site';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
 
 // --- Lazy-loaded Pages ---
@@ -157,18 +158,6 @@ function LegacyAirportRedirect() {
   return <Navigate to={`/tourism/getting-here/${airport ?? ''}`} replace />;
 }
 
-/** Minimal loading fallback for route transitions */
-function PageLoader() {
-  return (
-    <div
-      className='flex min-h-[40vh] items-center justify-center'
-      data-page-loader
-    >
-      <div className='text-kapwa-text-muted text-sm'>Loading…</div>
-    </div>
-  );
-}
-
 function App() {
   return (
     <Router>
@@ -187,10 +176,11 @@ function AppContent() {
   return (
     <div className='flex flex-col min-h-screen'>
       <SEO />
+      <RouteProgressBar />
       {!isAdminRoute && <Navbar />}
       <ScrollToTop />
 
-      <Suspense fallback={<PageLoader />}>
+      <Suspense fallback={<RouteFallback />}>
         <Routes>
           {/* Standard Global Pages */}
           <Route path='/' element={<Home />} />

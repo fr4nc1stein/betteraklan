@@ -9,7 +9,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 
 import { CheckIcon, ExternalLinkIcon } from 'lucide-react';
 
-import { NotListed } from '@/components/site';
+import { NotListed, Skeleton } from '@/components/site';
 
 import {
   BAR_STRONG,
@@ -58,7 +58,7 @@ export const StatTile: FC<StatTileProps> = ({
         {value}
       </p>
     ) : status === 'loading' ? (
-      <span className='my-1.5 block h-7 w-2/3 animate-pulse rounded-md bg-ba-surface md:h-8' />
+      <Skeleton className='my-1.5 h-7 w-2/3 rounded-md md:h-8' />
     ) : status === 'unavailable' ? (
       <p className='py-1.5 text-[15px] leading-6 text-ba-faint'>
         Can’t load right now

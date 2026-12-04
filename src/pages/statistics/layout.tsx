@@ -1,4 +1,8 @@
+import { Suspense } from 'react';
+
 import { Outlet } from 'react-router-dom';
+
+import { RouteFallback } from '@/components/site';
 
 /**
  * Statistics section. Each page renders its own page head (breadcrumbs,
@@ -7,7 +11,9 @@ import { Outlet } from 'react-router-dom';
 export default function StatisticsLayout() {
   return (
     <main className='min-h-screen grow bg-white pb-12 md:pb-16'>
-      <Outlet />
+      <Suspense fallback={<RouteFallback inSection />}>
+        <Outlet />
+      </Suspense>
     </main>
   );
 }

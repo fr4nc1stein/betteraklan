@@ -108,6 +108,29 @@
 
 /* --- ANIMATIONS --- */
 @theme {
+  /* Loading skeletons: a soft highlight sweeping across (see <Skeleton />) */
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  @keyframes shimmer {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  /* Top route-loading bar: slow creep while a page loads */
+  --animate-route-progress: route-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1)
+    forwards;
+  @keyframes route-progress {
+    0% {
+      transform: scaleX(0);
+    }
+    10% {
+      transform: scaleX(0.3);
+    }
+    100% {
+      transform: scaleX(0.92);
+    }
+  }
+
   @keyframes marquee {
     0% {
       transform: translateX(100%);

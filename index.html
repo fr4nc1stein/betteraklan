@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="/betterklan.png" />
     <link rel="apple-touch-icon" href="/betterklan.png" />
+    <link
+      rel="preload"
+      as="image"
+      href="/betteraklan-logo.webp"
+      type="image/webp"
+    />
     <meta name="theme-color" content="#0b1b3f" />
 
     <!-- Defaults; each page replaces these (pre-rendered at build time and
@@ -69,10 +75,116 @@
         ]
       }
     </script>
+    <!-- First-load splash (shown inside #root until the app starts; pages
+         pre-rendered at build time replace it with real content). -->
+    <style>
+      .ba-splash {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        background: #fff;
+        color: #0f172a;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          sans-serif;
+        animation: ba-fade 0.3s ease-out 0.15s both;
+      }
+      .ba-splash img {
+        width: 101px;
+        height: 60px;
+        margin-bottom: 12px;
+        animation: ba-float 2.4s ease-in-out infinite;
+      }
+      .ba-splash-name {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.4px;
+      }
+      .ba-splash-tag {
+        margin: 0;
+        font-size: 13px;
+        color: #5b6474;
+      }
+      .ba-splash-bar {
+        position: relative;
+        width: 160px;
+        height: 4px;
+        margin-top: 20px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #eef1f6;
+      }
+      .ba-splash-bar span {
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #ffc531, #f59e0b, #0b5cdb);
+        animation: ba-slide 1.2s ease-in-out infinite;
+      }
+      .ba-splash-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      @keyframes ba-slide {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(250%);
+        }
+      }
+      @keyframes ba-float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-4px);
+        }
+      }
+      @keyframes ba-fade {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ba-splash,
+        .ba-splash img,
+        .ba-splash-bar span {
+          animation: none;
+        }
+        .ba-splash-bar span {
+          width: 60%;
+        }
+      }
+    </style>
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="ba-splash" role="status">
+        <img src="/betteraklan-logo.webp" width="202" height="120" alt="" />
+        <p class="ba-splash-name">BetterAklan</p>
+        <p class="ba-splash-tag">Community portal of Aklan</p>
+        <span class="ba-splash-bar" aria-hidden="true"><span></span></span>
+        <span class="ba-splash-sr">Loading BetterAklan…</span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

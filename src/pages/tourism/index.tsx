@@ -36,6 +36,7 @@ import {
   ArrowLink,
   PhotoCredits,
   SectionHeader,
+  Skeleton,
   buttonPrimary,
   buttonSecondary,
 } from '@/components/site';
@@ -588,7 +589,10 @@ function ExploreByTown() {
             <div className='relative z-0 h-[540px] overflow-hidden rounded-2xl border border-ba-line bg-ba-surface'>
               <Suspense
                 fallback={
-                  <p className='p-6 text-sm text-ba-muted'>Loading the map…</p>
+                  <span role='status' aria-busy='true'>
+                    <Skeleton className='absolute inset-0 rounded-none' />
+                    <span className='sr-only'>Loading the map…</span>
+                  </span>
                 }
               >
                 <TownsMap />

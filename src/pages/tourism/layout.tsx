@@ -1,6 +1,8 @@
+import { Suspense } from 'react';
+
 import { Outlet } from 'react-router-dom';
 
-import { TourismTabs } from '@/components/site';
+import { RouteFallback, TourismTabs } from '@/components/site';
 
 /**
  * Every Tourism page (overview, town pages, where to stay, getting here)
@@ -10,7 +12,9 @@ export default function TourismPageLayout() {
   return (
     <main className='grow bg-white'>
       <TourismTabs />
-      <Outlet />
+      <Suspense fallback={<RouteFallback inSection />}>
+        <Outlet />
+      </Suspense>
     </main>
   );
 }

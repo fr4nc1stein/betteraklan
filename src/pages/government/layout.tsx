@@ -1,6 +1,8 @@
+import { Suspense } from 'react';
+
 import { Outlet } from 'react-router-dom';
 
-import { GovernmentTabs } from '@/components/site';
+import { GovernmentTabs, RouteFallback } from '@/components/site';
 
 /**
  * Every Government page shares the section tabs (Elected officials,
@@ -10,7 +12,9 @@ export default function GovernmentRootLayout() {
   return (
     <main className='grow bg-white'>
       <GovernmentTabs />
-      <Outlet />
+      <Suspense fallback={<RouteFallback inSection />}>
+        <Outlet />
+      </Suspense>
     </main>
   );
 }

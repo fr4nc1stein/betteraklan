@@ -6,13 +6,15 @@ import type { WeatherData } from '@/types';
 
 /**
  * Current weather for one city (defaults to the LGU's configured city,
- * Kalibo). Returns null while loading or if the weather API is unavailable,
- * so callers can render a quiet fallback instead of a 0.
+ * Kalibo). Returns `undefined` while loading (show a skeleton) and `null`
+ * if the weather API is unavailable (show a quiet fallback, never a 0).
  */
 export function useWeatherNow(
   city: string = config.location.weather.defaultCity
-): WeatherData | null {
-  const [weather, setWeather] = useState<WeatherData | null>(null);
+): WeatherData | null | undefined {
+  const [weather, setWeather] = useState<WeatherData | null | undefined>(
+    undefined
+  );
 
   useEffect(() => {
     let cancelled = false;

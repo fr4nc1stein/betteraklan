@@ -1,4 +1,8 @@
+import { Suspense } from 'react';
+
 import { Outlet } from 'react-router-dom';
+
+import { RouteFallback } from '@/components/site';
 
 /**
  * Shell for /services and /services/:service. Each page renders its own
@@ -9,7 +13,9 @@ import { Outlet } from 'react-router-dom';
 export default function ServicesLayout() {
   return (
     <main className='grow bg-white'>
-      <Outlet />
+      <Suspense fallback={<RouteFallback inSection />}>
+        <Outlet />
+      </Suspense>
     </main>
   );
 }

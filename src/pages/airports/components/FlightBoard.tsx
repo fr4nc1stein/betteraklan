@@ -2,7 +2,7 @@ import { FC, ReactNode, useState } from 'react';
 
 import { ClockIcon, PlaneIcon, RefreshCwIcon } from 'lucide-react';
 
-import { IconTile, buttonSecondary } from '@/components/site';
+import { IconTile, Skeleton, buttonSecondary } from '@/components/site';
 
 import { formatUpdatedAgo } from '@/lib/flightStatus';
 import { cn } from '@/lib/utils';
@@ -166,9 +166,9 @@ export const FlightBoard: FC<FlightBoardProps> = ({
                 key={i}
                 className='flex items-center gap-6 border-t border-ba-line px-5 py-4'
               >
-                <span className='h-4 w-14 animate-pulse rounded bg-ba-surface' />
-                <span className='h-4 w-20 animate-pulse rounded bg-ba-surface' />
-                <span className='h-4 flex-1 animate-pulse rounded bg-ba-surface' />
+                <Skeleton className='h-4 w-14 rounded' />
+                <Skeleton className='h-4 w-20 rounded' />
+                <Skeleton className='h-4 flex-1 rounded' />
               </div>
             ))}
           </div>

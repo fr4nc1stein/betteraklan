@@ -254,15 +254,25 @@ async function prerender() {
           if (done % 25 === 0) {
             console.log(`[seo] ${done}/${routes.length} pages…`);
           }
-        } catch (err) {
+        } catch {
           failed.push(path);
-          console.warn(
-            `[seo] could not pre-render ${path}: ${(err as Error).message.split('\n')[0]}`
-          );
         }
       }
     })
   );
+
+  // A busy machine can time a page out; give each failure one quiet retry
+  for (const path of failed.splice(0)) {
+    try {
+      results.set(path, await renderRoute(ctx, base, path));
+      console.log(`[seo] ${path} rendered on retry`);
+    } catch (err) {
+      failed.push(path);
+      console.warn(
+        `[seo] could not pre-render ${path}: ${(err as Error).message.split('\n')[0]}`
+      );
+    }
+  }
 
   await ctx.close();
   await browser.close();
