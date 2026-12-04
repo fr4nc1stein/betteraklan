@@ -24,7 +24,7 @@
   --color-ba-text: #1f2937;
   --color-ba-body: #344054;
   --color-ba-muted: #5b6474;
-  --color-ba-faint: #8a93a3;
+  --color-ba-faint: #667085; /* 4.5:1+ on white, ba-surface and ba-blue-weak */
   --color-ba-line: #e3e8ef;
   --color-ba-surface: #f6f8fb;
   --color-ba-blue: #0b5cdb;

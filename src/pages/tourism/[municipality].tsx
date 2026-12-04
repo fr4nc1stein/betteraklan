@@ -133,6 +133,8 @@ function TownHero({ town }: { town: Town }) {
     <section className='relative isolate overflow-hidden bg-ba-navy text-white'>
       <img
         src={town.photo.src}
+        srcSet={town.photo.srcSet}
+        sizes='100vw'
         alt=''
         title={photoCredit(town.photo)}
         className='absolute inset-0 -z-20 size-full object-cover'

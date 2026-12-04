@@ -54,6 +54,11 @@ export interface LGUConfig {
     map: boolean;
     airports: boolean;
     citizensCharterChat: boolean;
+    /**
+     * Show the language picker and offer Filipino. Keep off until the main
+     * pages are translated, or visitors get a half-translated site.
+     */
+    languageSwitcher?: boolean;
   };
 }
 

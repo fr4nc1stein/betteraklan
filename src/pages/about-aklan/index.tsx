@@ -277,6 +277,7 @@ const AboutAklanPage: FC = () => {
             <div className='grid gap-3 sm:grid-cols-3'>
               <PhotoCard
                 photo={photos['boracay-1']}
+                sizes='(min-width: 640px) 33vw, 100vw'
                 title='Boracay'
                 subtitle='Malay'
                 className='h-44'
@@ -285,6 +286,7 @@ const AboutAklanPage: FC = () => {
               />
               <PhotoCard
                 photo={photos['atiatihan-1']}
+                sizes='(min-width: 640px) 33vw, 100vw'
                 title='Ati-Atihan'
                 subtitle='Kalibo, every January'
                 className='h-44'
@@ -293,6 +295,7 @@ const AboutAklanPage: FC = () => {
               />
               <PhotoCard
                 photo={photos['pina-1']}
+                sizes='(min-width: 640px) 33vw, 100vw'
                 title='Piña weaving'
                 subtitle='UNESCO heritage, 2023'
                 className='h-44'

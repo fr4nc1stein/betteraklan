@@ -99,6 +99,8 @@ function VideoCard() {
           >
             <img
               src={thumb.src}
+              srcSet={thumb.srcSet}
+              sizes='320px'
               alt=''
               title={photoCredit(thumb)}
               className='absolute inset-0 size-full object-cover'
@@ -151,6 +153,8 @@ function Hero({
     <section className='relative isolate overflow-hidden bg-ba-navy text-white'>
       <img
         src={hero.src}
+        srcSet={hero.srcSet}
+        sizes='100vw'
         alt=''
         title={photoCredit(hero)}
         className='absolute inset-0 -z-20 size-full object-cover'
