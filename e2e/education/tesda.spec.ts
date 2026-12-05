@@ -1,8 +1,18 @@
 import { readFile } from 'node:fs/promises';
 
+import providers from '../../src/data/tesda/providers.json' with { type: 'json' };
+import snapshot from '../../src/data/tesda/snapshot.json' with { type: 'json' };
 import { expect, test } from '../test-config';
 
 const finder = '/education/tesda';
+const rows = providers.flatMap(({ name, listings }) =>
+  listings.flatMap(({ courses, town, phone }) =>
+    courses.map(course => ({ name, course, town, phone }))
+  )
+);
+const sample = rows.find(
+  r => r.course.startsWith('MTP-') && r.course.endsWith(' NC II')
+)!;
 
 test('combines filters and preserves them across reload and provider navigation', async ({
   page,
@@ -10,27 +20,31 @@ test('combines filters and preserves them across reload and provider navigation'
   await page.goto(finder, { waitUntil: 'domcontentloaded' });
   await page
     .getByRole('searchbox', { name: 'Search programs or providers' })
-    .fill('Adolphus driving');
+    .fill(sample.name + ' ' + sample.course);
   await page
     .getByLabel('Municipality', { exact: true })
-    .selectOption('Numancia');
+    .selectOption(sample.town);
   await page.getByLabel('Qualification', { exact: true }).selectOption('NC II');
   await page.getByLabel('Mobile training only').check();
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(
-    page.getByRole('heading', { name: '1 listing · 1 provider' })
-  ).toBeVisible();
-  await expect(
-    page.getByRole('heading', { name: 'MTP-Driving NC II' })
+    page.getByRole('heading', { name: sample.course, exact: true }).first()
   ).toBeVisible();
   const results = page.url();
-  await page.getByRole('link', { name: /Adolphus International/ }).click();
-  await expect(page.getByText('09338640098/09778408829')).toBeVisible();
+  await page
+    .getByRole('link', { name: sample.name, exact: true })
+    .first()
+    .click();
   await expect(
-    page.getByRole('link', { name: 'Verify with TESDA' })
+    page.getByText(sample.phone, { exact: true }).first()
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Verify with TESDA' }).first()
   ).toHaveAttribute(
     'href',
-    /^https:\/\/tesda.gov.ph\/Tvi\/Result\?.*SearchIns=Adolphus/
+    'https://tesda.gov.ph/Tvi/Result?SearchCourse=&SearchIns=' +
+      encodeURIComponent(sample.name) +
+      '&SearchLoc=Aklan'
   );
   await page.getByRole('link', { name: 'Back to results' }).click();
   await expect(page).toHaveURL(results);
@@ -40,7 +54,7 @@ test('combines filters and preserves them across reload and provider navigation'
 test('chart filters the download and empty searches can be cleared', async ({
   page,
 }) => {
-  await page.goto(finder + '?q=adolphus', { waitUntil: 'domcontentloaded' });
+  await page.goto(finder, { waitUntil: 'domcontentloaded' });
   await page
     .getByRole('button', { name: 'Qualification', exact: true })
     .press('Enter');
@@ -48,9 +62,15 @@ test('chart filters the download and empty searches can be cleared', async ({
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download CSV' }).click();
   const csv = await readFile(await (await download).path(), 'utf8');
-  expect(csv.split('\n')).toHaveLength(3);
-  expect(csv).toContain('MTP-Driving (Passenger Bus/Straight Truck) NC III');
-  expect(csv).not.toContain('Driving NC II');
+  const records = csv.trimEnd().split('\n').slice(1);
+  expect(records).toHaveLength(
+    rows.filter(r => /\bNC III\b/i.test(r.course)).length
+  );
+  expect(
+    records.every(
+      line => line.includes(',NC III,') && line.endsWith(',' + snapshot.checked)
+    )
+  ).toBe(true);
   await page
     .getByRole('searchbox', { name: 'Search programs or providers' })
     .fill('nomatchxyz');
@@ -84,17 +104,19 @@ test('handles missing providers and narrow screens', async ({ page }) => {
 });
 
 test('site search links to a registered provider', async ({ page }) => {
-  await page.goto('/search?q=adolphus+driving&type=training', {
-    waitUntil: 'domcontentloaded',
-  });
-  await page
-    .getByRole('link', { name: /Driving NC II Adolphus/ })
-    .first()
-    .click();
+  await page.goto(
+    '/search?q=' + encodeURIComponent(sample.name) + '&type=training',
+    {
+      waitUntil: 'domcontentloaded',
+    }
+  );
+  await page.getByRole('link', { name: sample.name }).first().click();
   await expect(
-    page.getByRole('heading', { name: /Adolphus International/ })
+    page.getByRole('heading', { name: sample.name, exact: true })
   ).toBeVisible();
-  await expect(page.getByText('Driving NC II', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(sample.course, { exact: false }).first()
+  ).toBeVisible();
 });
 
 test('opens training from Services and filters by a municipality bar', async ({
@@ -110,7 +132,12 @@ test('opens training from Services and filters by a municipality bar', async ({
     .press('Enter');
   await page.getByRole('link', { name: 'TESDA training', exact: true }).click();
   await expect(
-    page.getByRole('heading', { name: '204 listings · 45 providers' })
+    page.getByRole('heading', {
+      name: `${rows.length} listings · ${providers.length} providers`,
+    })
+  ).toBeVisible();
+  await expect(
+    page.locator('time[datetime="' + snapshot.checked + '"]')
   ).toBeVisible();
   const chart = page.getByRole('button', { name: 'View program chart' });
   if (await chart.isVisible()) await chart.click();
@@ -119,6 +146,8 @@ test('opens training from Services and filters by a municipality bar', async ({
     'Kalibo'
   );
   await expect(
-    page.getByRole('heading', { name: /95 listings/ })
+    page.getByRole('heading', {
+      name: `${rows.filter(r => r.town === 'Kalibo').length} listings`,
+    })
   ).toBeVisible();
 });

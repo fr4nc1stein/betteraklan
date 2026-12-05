@@ -1,6 +1,6 @@
 import { downloadCsv } from '@/components/data-display/dataFormat';
 
-import { checked, verifyUrl, type Program } from './training';
+import { snapshot, verifyUrl, type Program } from './training';
 
 /** Export every filtered row, including those beyond the visible page. */
 export function exportListings(rows: Program[]) {
@@ -25,7 +25,7 @@ export function exportListings(rows: Program[]) {
       p.level,
       p.mobile ? 'MTP' : '',
       verifyUrl(p.name),
-      checked,
+      snapshot.checked,
     ]),
   ]);
 }

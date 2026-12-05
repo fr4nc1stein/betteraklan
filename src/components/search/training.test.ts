@@ -1,6 +1,24 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { searchSite } from './siteSearch';
+
+// Exercise overlapping numerals even if the registry changes its offerings.
+vi.mock('@/data/tesda/providers.json', () => ({
+  default: [
+    {
+      name: 'Adolphus',
+      slug: 'adolphus',
+      listings: [
+        {
+          town: 'Numancia',
+          address: 'Numancia, Aklan',
+          phone: '1234567',
+          courses: ['Driving NC II', 'MTP-Driving NC II', 'Driving NC III'],
+        },
+      ],
+    },
+  ],
+}));
 
 describe('site-wide TESDA search', () => {
   it('requires the requested NC level even when Roman numerals overlap', () => {

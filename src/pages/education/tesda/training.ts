@@ -1,9 +1,9 @@
 import providers from '@/data/tesda/providers.json';
 
+export { default as snapshot } from '@/data/tesda/snapshot.json';
 export { providers };
 export const finder = '/education/tesda';
 const registry = 'https://tesda.gov.ph/Tvi/Result?SearchCourse=&SearchIns=';
-export const checked = '2026-12-05';
 
 /** Provider names are the searchable identifiers in the public registry. */
 export const verifyUrl = (name = '') =>

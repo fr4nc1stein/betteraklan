@@ -1,6 +1,6 @@
 import { SourceBox } from '@/components/data-display/DataBlocks';
 
-import { checked, verifyUrl } from './training';
+import { snapshot, verifyUrl } from './training';
 
 /** Registry scope and limitations shared by the finder and individual providers. */
 export function RegistryNote() {
@@ -13,8 +13,8 @@ export function RegistryNote() {
         TESDA registry
       </a>
       {' · '}Checked{' '}
-      <time dateTime={checked}>
-        {new Date(checked).toLocaleDateString('en-GB', {
+      <time dateTime={snapshot.checked}>
+        {new Date(snapshot.checked).toLocaleDateString('en-GB', {
           dateStyle: 'long',
           timeZone: 'UTC',
         })}
