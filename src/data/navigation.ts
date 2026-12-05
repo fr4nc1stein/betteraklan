@@ -18,6 +18,7 @@ export const mainNavigation: NavigationItem[] = [
         label: category.name,
         href: `/services?category=${category.slug}`,
       })),
+      { label: 'Electricity bill estimator', href: '/data/electricity' },
     ],
   },
   {

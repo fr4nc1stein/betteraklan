@@ -1,6 +1,6 @@
 /**
  * Static, in-browser search across the whole site: services, things to do,
- * places to stay, towns, getting here and government offices.
+ * places to stay, towns, getting here, government offices and tools.
  *
  * Works with no server (the Meilisearch instance only indexes procurement /
  * DPWH data, see src/lib/meilisearch.ts). Matching is word-based across all
@@ -11,6 +11,7 @@
 import Fuse from 'fuse.js';
 import {
   BuildingIcon,
+  CalculatorIcon,
   FileTextIcon,
   LucideIcon,
   MapPinIcon,
@@ -38,6 +39,7 @@ import municipalitiesData from '@/data/tourism/municipalities.json';
 /* -------------------------------------------------------------------------- */
 
 export type SearchKind =
+  | 'tools'
   | 'things'
   | 'stays'
   | 'towns'
@@ -79,7 +81,7 @@ export interface ServiceItem extends BaseItem {
 }
 
 export interface PlainItem extends BaseItem {
-  kind: 'getting' | 'offices';
+  kind: 'tools' | 'getting' | 'offices';
 }
 
 export type SearchItem =
@@ -97,6 +99,7 @@ export interface SearchKindInfo {
 
 /** Display order of the type filters (Figma 74:6467). */
 export const SEARCH_KINDS: SearchKindInfo[] = [
+  { kind: 'tools', label: 'Tools', icon: CalculatorIcon },
   { kind: 'things', label: 'Things to do', icon: SparklesIcon },
   { kind: 'stays', label: 'Places to stay', icon: BedIcon },
   { kind: 'towns', label: 'Towns', icon: MapPinIcon },
@@ -180,7 +183,24 @@ const indexed = (item: SearchItem, fields: [string, number][]): Indexed => {
 };
 
 function buildIndex(): Indexed[] {
-  const out: Indexed[] = [];
+  const out: Indexed[] = [
+    indexed(
+      {
+        id: 'tools-electricity',
+        kind: 'tools',
+        title: 'Electricity bill estimator',
+        subtitle: 'Estimate household and appliance costs using AKELCO rates.',
+        href: '/data/electricity',
+      },
+      [
+        ['electricity bill estimator AKELCO kuryente', 4],
+        [
+          'electric calculator power kWh meter reading appliance savings rates',
+          2,
+        ],
+      ]
+    ),
+  ];
 
   const stays = accommodationsData as {
     name: string;
@@ -488,6 +508,7 @@ export interface SiteSearchResult {
 }
 
 const emptyHits = (): Record<SearchKind, SearchHit[]> => ({
+  tools: [],
   things: [],
   stays: [],
   towns: [],

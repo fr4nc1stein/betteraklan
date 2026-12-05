@@ -281,6 +281,12 @@ const SitemapPage: FC = () => {
       icon: <FileCheck className='w-5 h-5' />,
       links: [
         {
+          title: 'Electricity bill estimator',
+          url: '/data/electricity',
+          description:
+            'Estimate household electricity costs and appliance savings using AKELCO rates.',
+        },
+        {
           title: 'Weather',
           url: '/data/weather',
           description: 'Real-time weather information',

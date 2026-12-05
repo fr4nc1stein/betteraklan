@@ -11,6 +11,10 @@
     "title": "Accessibility Statement | {{portal.name}}.org | {{portal.name}}.org",
     "description": "Find important information about Accessibility Statement through {{portal.name}}.org, the Philippines\u2019 civic information portal."
   },
+  "/data/electricity": {
+    "title": "Electricity bill estimator | {{portal.name}}.org",
+    "description": "Estimate your electricity costs in Aklan from monthly kWh or meter readings, compare AKELCO rates and calculate appliance savings."
+  },
   "/data/forex": {
     "title": "Forex: Currency Converter - {{portal.name}}.org",
     "description": "Find important information about Forex: Currency Converter through {{portal.name}}.org, the Philippines\u2019 civic information portal."

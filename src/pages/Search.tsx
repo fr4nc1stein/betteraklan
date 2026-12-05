@@ -65,6 +65,7 @@ const POPULAR = [
 
 /** How many results each group shows in "All results" */
 const PREVIEW: Record<SearchKind, number> = {
+  tools: 1,
   things: 4,
   stays: 3,
   towns: 4,
@@ -76,6 +77,7 @@ const PAGE_SIZE = 20;
 
 /** Where each type lives when browsing instead of searching */
 const BROWSE: Record<SearchKind, { href: string; text: string }> = {
+  tools: { href: '/data/electricity', text: 'Electricity bill estimator' },
   services: { href: '/services', text: 'Permits, certificates and assistance' },
   things: { href: '/tourism', text: 'Beaches, falls, churches and festivals' },
   stays: {
