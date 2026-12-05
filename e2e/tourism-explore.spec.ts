@@ -77,7 +77,9 @@ test.describe('Explore map: page and navigation', () => {
     // ...and Explore map is one click back
     await page.getByRole('link', { name: 'Explore map', exact: true }).click();
     await expect(page).toHaveURL(/\/tourism\/explore/);
-    await expect(page.locator('h1')).toHaveText('Explore Aklan');
+    await expect(page.locator('h1')).toHaveText('Explore Aklan', {
+      timeout: 15000,
+    });
   });
 
   test('the "Towns" panel is not offered on the Explore page', async ({

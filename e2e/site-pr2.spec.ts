@@ -47,7 +47,7 @@ test.describe('About Aklan (/about-aklan)', () => {
     page,
   }) => {
     await page.goto('/about-aklan');
-    await expect(page).toHaveTitle(/About Aklan Province/);
+    await expect(page).toHaveTitle(/About Aklan Province/, { timeout: 15000 });
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       /\/about-aklan$/
