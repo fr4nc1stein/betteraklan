@@ -1,6 +1,12 @@
 import { lazy, Suspense } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { DownloadIcon, SearchIcon } from 'lucide-react';
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
+import { ArrowLeftIcon, DownloadIcon, SearchIcon } from 'lucide-react';
 import {
   Panel,
   RankedBars,
@@ -78,6 +84,8 @@ function Download({ rows }: { rows: Barangay[] }) {
 
 /** @param props.place - Census record matched to the exact PSGC in the URL. */
 function Profile({ place: b }: { place: Barangay }) {
+  const { state } = useLocation();
+  const navigate = useNavigate();
   const title = b.name + ', ' + b.municipality;
   const description = `${b.classification} barangay in Aklan · PSGC ${b.code}`;
   return (
@@ -87,7 +95,23 @@ function Profile({ place: b }: { place: Barangay }) {
         crumb='Barangay profile'
         title={title}
         description={description}
-        actions={<Download rows={[b]} />}
+        actions={
+          <>
+            <button
+              type='button'
+              className={buttonSecondary}
+              aria-label='Back to barangays'
+              onClick={() => {
+                if (state?.fromBarangays) navigate(-1);
+                else navigate(basePath, { replace: true });
+              }}
+            >
+              <ArrowLeftIcon className='size-4' aria-hidden />
+              Back
+            </button>
+            <Download rows={[b]} />
+          </>
+        }
       />
       <div className='ba-container flex flex-col gap-5'>
         <section
@@ -291,6 +315,7 @@ function Directory() {
                     <Link
                       className='flex items-center justify-between gap-2 rounded-xl px-2 py-3 text-sm hover:bg-ba-blue-weak focus-visible:outline-offset-[-2px]'
                       to={basePath + '/' + b.code}
+                      state={{ fromBarangays: true }}
                     >
                       <span className='flex min-w-0 flex-col gap-1'>
                         <strong className='text-base text-ba-blue'>

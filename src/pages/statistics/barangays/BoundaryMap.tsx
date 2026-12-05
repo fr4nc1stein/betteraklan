@@ -44,7 +44,12 @@ function Boundaries({ codes }: { codes: Set<string> }) {
           ' · ' +
           b.population[2024].toLocaleString('en-PH');
         layer.bindTooltip(label, { sticky: true });
-        if (!code) layer.on('click', () => navigate(basePath + '/' + b.code));
+        if (!code)
+          layer.on('click', () =>
+            navigate(basePath + '/' + b.code, {
+              state: { fromBarangays: true },
+            })
+          );
       },
     }).addTo(map);
     const fit = () => {

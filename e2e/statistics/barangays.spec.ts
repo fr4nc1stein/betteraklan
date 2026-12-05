@@ -119,4 +119,30 @@ test('opens the single matching barangay from the map', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Manoc-Manoc, Malay' })
   ).toBeVisible();
+  await page.getByRole('button', { name: 'Back to barangays' }).click();
+  await expect(page).toHaveURL(base + '?q=0600412010');
+});
+
+test('Back restores the filtered directory after opening and reloading a profile', async ({
+  page,
+}) => {
+  const filtered = base + '?town=kalibo&type=Urban&sort=name&q=poblacion';
+  await page.goto(filtered, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('link', { name: /Poblacion Kalibo/ }).click();
+  await expect(page).toHaveURL(/barangays\/0600407013$/);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Back to barangays' }).click();
+  await expect(page).toHaveURL(filtered);
+  await expect(
+    page.getByRole('list', { name: 'Barangay results' }).getByRole('link')
+  ).toHaveCount(1);
+});
+
+test('Back on a shared profile opens all barangays', async ({ page }) => {
+  await page.goto(base + '/0600407013', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Back to barangays' }).click();
+  await expect(page).toHaveURL(base);
+  await expect(
+    page.getByRole('list', { name: 'Barangay results' }).getByRole('link')
+  ).toHaveCount(327);
 });
