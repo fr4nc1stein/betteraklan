@@ -143,7 +143,8 @@ export const TourismTabs: FC = () => (
       const isTownPage =
         /^\/tourism\/[^/]+$/.test(path) &&
         !path.startsWith('/tourism/accommodations') &&
-        !path.startsWith('/tourism/getting-here');
+        !path.startsWith('/tourism/getting-here') &&
+        path !== '/tourism/explore';
       if (tab.href === '/tourism') return path === '/tourism' && !hash;
       if (tab.href === '/tourism#towns' && isTownPage) return true;
       return defaultIsActive(tab, pathname, hash);
