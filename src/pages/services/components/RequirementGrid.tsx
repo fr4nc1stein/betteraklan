@@ -7,9 +7,13 @@ import { RequirementCard } from './RequirementCard';
 
 interface RequirementGridProps {
   requirements: Requirement[];
+  showCount?: boolean;
 }
 
-export function RequirementGrid({ requirements }: RequirementGridProps) {
+export function RequirementGrid({
+  requirements,
+  showCount = true,
+}: RequirementGridProps) {
   if (!requirements || requirements.length === 0) {
     return null;
   }
@@ -19,10 +23,12 @@ export function RequirementGrid({ requirements }: RequirementGridProps) {
       title='What you need'
       icon={FileTextIcon}
       action={
-        <span className='text-[13px] font-semibold text-ba-faint'>
-          {requirements.length}{' '}
-          {requirements.length === 1 ? 'document' : 'documents'}
-        </span>
+        showCount && (
+          <span className='text-[13px] font-semibold text-ba-faint'>
+            {requirements.length}{' '}
+            {requirements.length === 1 ? 'document' : 'documents'}
+          </span>
+        )
       }
     >
       <ul className='grid grid-cols-1 gap-3 md:grid-cols-2'>

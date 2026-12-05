@@ -234,6 +234,8 @@ export function getRelatedServices(service: Service, limit = 4): Service[] {
   const related = getMergedServices().filter(
     s =>
       s.slug !== service.slug &&
+      (service.charter?.audience === 'internal' ||
+        s.charter?.audience !== 'internal') &&
       (s.category.slug === service.category.slug ||
         s.officeDivision === service.officeDivision)
   );

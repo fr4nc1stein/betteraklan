@@ -116,7 +116,14 @@ export interface Service {
   // NEW: Citizens Charter fields (optional - only for CC services)
   serviceNumber?: string; // e.g., "1.1", "9.2"
   officeDivision?: string; // Full office name from CC
-  classification?: 'Simple' | 'Complex';
+  classification?: string;
+  charter?: {
+    audience: 'external' | 'internal' | 'mixed';
+    division?: string;
+    feeLines?: string[];
+    stepTimes?: string[];
+    notes?: string[];
+  };
   typeOfTransaction?: string; // G2C, G2B, G2G
   whoMayAvail?: string;
 
@@ -133,9 +140,6 @@ export interface Service {
 
   // NEW: Plain language name (user-friendly version)
   plainLanguageName?: string; // Simplified name following UK GOV.UK plain language principles
-
-  // NEW: Fee schedule for services that are lists of fees
-  feeSchedule?: FeeItem[];
 
   // NEW: Data quality flags
   dataComplete?: boolean; // false if has "See document" placeholders

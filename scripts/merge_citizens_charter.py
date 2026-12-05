@@ -25,6 +25,8 @@ CITIZENS_CHARTER_PATH = PROJECT_ROOT / "src" / "data" / "citizens-charter" / "ci
 CATEGORY_MAPPING_PATH = PROJECT_ROOT / "src" / "data" / "citizens-charter" / "category-mapping.json"
 SERVICES_JSON_PATH = PROJECT_ROOT / "src" / "data" / "services" / "services.json"
 OUTPUT_DIR = PROJECT_ROOT / "src" / "data" / "citizens-charter"
+AKLAN_CHARTER_PATH = OUTPUT_DIR / "aklan-2026.json"
+CATEGORIES_PATH = OUTPUT_DIR.parent / "service_categories.json"
 OUTPUT_PATH = OUTPUT_DIR / "merged-services.json"
 VERIFICATION_QUEUE_PATH = OUTPUT_DIR / "verification-queue.json"
 
@@ -250,6 +252,64 @@ def convert_cc_service_to_service(cc_service: dict, category: dict, slug: str, m
     return service
 
 
+def provincial_services(used_slugs: set[str]) -> list[dict]:
+    """Validate the fixed 2026 edition before writing either generated file."""
+    edition = load_json(AKLAN_CHARTER_PATH)
+    categories = {category["slug"]: {"slug": category["slug"], "name": category["name"]}
+                  for category in load_json(CATEGORIES_PATH)["categories"]}
+    services = []
+    offices = edition["offices"]
+    if len({o['name'] for o in offices}) != 37 or sum(len(o["services"]) for o in offices) != 409:
+        raise ValueError("Incomplete 2026 Aklan Charter (expected 409 entries across 37 offices)")
+    directory = {d["slug"] for d in load_json(OUTPUT_DIR.parent / "directory" / "departments.json")}
+    identities = set()
+    for office in offices:
+        if not office["name"].strip() or not office["services"]:
+            raise ValueError("A Charter office must have a name and at least one service")
+        if office.get("directorySlug") and office["directorySlug"] not in directory:
+            raise ValueError(f"Unknown department for {office['name']}")
+        for entry in office["services"]:
+            slug = entry["slug"]
+            if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+                raise ValueError(f"Invalid provincial service slug: {slug}")
+            if not entry["title"].strip() or entry["audience"] not in {"internal", "external", "mixed"}:
+                raise ValueError(f"Invalid provincial service: {slug}")
+            if slug in used_slugs:
+                raise ValueError(f"Duplicate service slug: {slug}")
+            used_slugs.add(slug)
+            title = entry.get("plainLanguageName") or entry["title"]
+            identity = (office["name"], title.strip().casefold(), entry["audience"])
+            if identity in identities:
+                raise ValueError(f"Duplicate provincial service: {identity}")
+            identities.add(identity)
+            for row in entry.get("detailedRequirements", []):
+                if not row["requirement"].strip() or not isinstance(row["where_to_secure"], str):
+                    raise ValueError(f"Invalid checklist row for {slug}")
+            start, end = entry["pages"]
+            # The Governor's educational assistance is listed only in the contents.
+            index_only = slug == "aklan-2026-p759-educational-assistance" and entry.get("notes")
+            if not (start == end == 16 if index_only else 19 <= start <= end <= 788):
+                raise ValueError(f"Invalid Charter pages for {slug}: {start}–{end}")
+            pages = f"p. {start}" if start == end else f"pp. {start}–{end}"
+            service = {
+                "service": entry["title"],
+                "slug": slug,
+                "source": "citizens-charter",
+                "type": "transaction",
+                "officeDivision": office["name"],
+                "officeSlug": office.get("directorySlug", ""),
+                "category": categories[entry.get("category", office["category"])],
+                "sources": [{"name": f'{edition["name"]}, {pages}', "url": edition["url"]}],
+                "charter": {key: entry[key] for key in ("audience", "division", "feeLines", "stepTimes", "notes") if key in entry},
+            }
+            for key in ("classification", "typeOfTransaction", "whoMayAvail", "processingTime",
+                        "detailedRequirements", "plainLanguageName", "description", "clientSteps", "fees", "serviceNumber"):
+                if key in entry:
+                    service[key] = entry[key]
+            services.append(service)
+    return services
+
+
 def main():
     """Main merge function"""
     print("Starting Citizens Charter merge...")
@@ -324,6 +384,7 @@ def main():
         service["source"] = "community"
 
     # Merge services - CC services first, then community services
+    cc_services.extend(provincial_services(used_slugs))
     merged_services = cc_services + existing_services
 
     # Sort by service name for better UX

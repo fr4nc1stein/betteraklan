@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { Link } from 'react-router-dom';
+
 import {
   parseAsArrayOf,
   parseAsString,
@@ -80,12 +82,24 @@ export default function ServicesPage() {
       parseAsStringLiteral(['walk-in', 'online'] as const)
     ).withDefault([])
   );
-  const [sources, setSources] = useQueryState(
+  const [sourceParam, setSources] = useQueryState(
     'source',
     parseAsArrayOf(
-      parseAsStringLiteral(['official', 'community'] as const)
+      parseAsStringLiteral(['official', 'community', 'aklan-2026'] as const)
     ).withDefault([])
   );
+  const charterOnly = sourceParam.includes('aklan-2026');
+  const sources = useMemo(
+    () => sourceParam.filter((s): s is SourceFilter => s !== 'aklan-2026'),
+    [sourceParam]
+  );
+  const [audience, setAudience] = useQueryState(
+    'audience',
+    parseAsStringLiteral(['public', 'internal', 'all'] as const).withDefault(
+      'all'
+    )
+  );
+  const [office, setOffice] = useQueryState('office');
   const [sortParam, setSortParam] = useQueryState(
     'sort',
     parseAsStringLiteral(SORTS)
@@ -95,17 +109,49 @@ export default function ServicesPage() {
   const query = search.trim();
   const sort: Sort = sortParam ?? (query ? 'relevance' : 'az');
 
-  const allEntries = getServiceEntries();
+  const allEntries = useMemo(
+    () =>
+      charterOnly
+        ? getServiceEntries('all').filter(e => e.audience)
+        : getServiceEntries(),
+    [charterOnly]
+  );
+  const offices = useMemo(
+    () =>
+      !charterOnly
+        ? []
+        : Array.from(
+            new Set(
+              allEntries.map(e => e.office).filter((o): o is string => !!o)
+            )
+          ).sort(),
+    [allEntries, charterOnly]
+  );
+
+  const selectedOffice = office && offices.includes(office) ? office : null;
 
   /* Search first, then mode/source; categories are counted on what is left */
   const searched = useMemo(
-    () => (query ? searchServiceEntries(query) : allEntries),
-    [query, allEntries]
+    () =>
+      query
+        ? searchServiceEntries(query, charterOnly ? 'charter' : 'public')
+        : allEntries,
+    [query, allEntries, charterOnly]
   );
   const narrowed = useMemo(
     () =>
-      searched.filter(e => matchesMode(e, modes) && matchesSource(e, sources)),
-    [searched, modes, sources]
+      searched.filter(e => {
+        if (!charterOnly)
+          return matchesMode(e, modes) && matchesSource(e, sources);
+        const scope = e.audience;
+        return (
+          (!selectedOffice || e.office === selectedOffice) &&
+          (audience === 'all' ||
+            scope === 'mixed' ||
+            scope === (audience === 'public' ? 'external' : 'internal'))
+        );
+      }),
+    [searched, modes, sources, charterOnly, selectedOffice, audience]
   );
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: narrowed.length };
@@ -132,9 +178,15 @@ export default function ServicesPage() {
 
   /* Load more instead of pages */
   const [visible, setVisible] = useState(PAGE_SIZE);
-  const filterKey = [query, category, modes.join(), sources.join(), sort].join(
-    '|'
-  );
+  const filterKey = [
+    query,
+    category,
+    modes.join(),
+    sourceParam.join(),
+    sort,
+    audience,
+    office,
+  ].join('|');
   useEffect(() => setVisible(PAGE_SIZE), [filterKey]);
   const shown = results.slice(0, visible);
 
@@ -151,7 +203,9 @@ export default function ServicesPage() {
   const clearFilters = () => {
     setCategoryParam(null);
     setModes(null);
-    setSources(null);
+    if (!charterOnly) setSources(null);
+    setAudience(null);
+    setOffice(null);
   };
   const clearAll = () => {
     clearFilters();
@@ -159,6 +213,7 @@ export default function ServicesPage() {
   };
 
   const filterProps = {
+    charterOnly,
     category,
     modes,
     sources,
@@ -171,15 +226,27 @@ export default function ServicesPage() {
   };
 
   const categoryInfo = findCategory(category);
-  const heading = categoryInfo ? categoryInfo.label : 'Government services';
-  const description = categoryInfo
-    ? `${allEntries.filter(e => e.category.slug === category).length} services about ${categoryInfo.label.toLowerCase()} from the Province and the municipalities of Aklan: what you need, where to go and how long it takes.`
-    : `${allEntries.length} services from the Province and the municipalities of Aklan: what you need, where to go and how long it takes.`;
+  const heading = charterOnly
+    ? '2026 Aklan Citizen’s Charter'
+    : categoryInfo
+      ? categoryInfo.label
+      : 'Government services';
+  const description = charterOnly
+    ? 'Fourth edition · Provincial Government of Aklan'
+    : categoryInfo
+      ? `${allEntries.filter(e => e.category.slug === category).length} services about ${categoryInfo.label.toLowerCase()} from the Province and the municipalities of Aklan: what you need, where to go and how long it takes.`
+      : `${allEntries.length} services from the Province and the municipalities of Aklan: what you need, where to go and how long it takes.`;
 
   return (
     <>
       <SEO
-        title={categoryInfo ? `${categoryInfo.label} services` : 'Services'}
+        title={
+          charterOnly
+            ? heading
+            : categoryInfo
+              ? `${categoryInfo.label} services`
+              : 'Services'
+        }
         description={`${allEntries.length} government services in Aklan: what you need, where to go and how long it takes.`}
         keywords={[
           'Aklan services',
@@ -211,14 +278,54 @@ export default function ServicesPage() {
               label='Search services'
               placeholder='Search services, e.g. “birth certificate” or “business permit”'
             />
-            <PopularSearches
-              items={POPULAR}
-              current={query}
-              onPick={term => {
-                setSearch(term);
-                scrollToResults();
-              }}
-            />
+            {charterOnly ? (
+              <div className='grid gap-3 sm:grid-cols-2'>
+                <label className='flex min-w-0 flex-col gap-1 text-sm font-semibold text-ba-ink'>
+                  Office or facility
+                  <select
+                    className='w-full truncate rounded-[10px] border border-ba-line bg-white p-3'
+                    value={selectedOffice ?? ''}
+                    onChange={e => setOffice(e.target.value || null)}
+                  >
+                    <option value=''>All offices and facilities</option>
+                    {offices.map(name => (
+                      <option key={name}>{name}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className='flex min-w-0 flex-col gap-1 text-sm font-semibold text-ba-ink'>
+                  Audience
+                  <select
+                    className='rounded-[10px] border border-ba-line bg-white p-3'
+                    value={audience}
+                    onChange={e =>
+                      setAudience(e.target.value as typeof audience)
+                    }
+                  >
+                    <option value='all'>All audiences</option>
+                    <option value='public'>Public services</option>
+                    <option value='internal'>Internal services</option>
+                  </select>
+                </label>
+              </div>
+            ) : (
+              <PopularSearches
+                items={POPULAR}
+                current={query}
+                onPick={term => {
+                  setSearch(term);
+                  scrollToResults();
+                }}
+              />
+            )}
+            <Link
+              className='w-fit text-sm font-semibold text-ba-blue hover:underline'
+              to={charterOnly ? '/services' : '/services?source=aklan-2026'}
+            >
+              {charterOnly
+                ? 'Back to public services'
+                : 'Browse the 2026 Aklan Citizen’s Charter'}
+            </Link>
           </div>
         </PageHead>
       </div>
@@ -234,12 +341,12 @@ export default function ServicesPage() {
         <section
           ref={resultsRef}
           aria-labelledby='services-results-heading'
-          className='flex scroll-mt-24 flex-col gap-3.5'
+          className='flex min-w-0 scroll-mt-24 flex-col gap-3.5'
         >
-          <div className='flex items-center justify-between gap-4'>
+          <div className='flex flex-wrap items-center justify-between gap-4'>
             <h2
               id='services-results-heading'
-              className='text-[18px] font-bold text-ba-ink'
+              className='text-[18px] font-bold text-ba-ink [overflow-wrap:anywhere]'
               aria-live='polite'
             >
               {results.length} {results.length === 1 ? 'service' : 'services'}

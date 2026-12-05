@@ -8,6 +8,8 @@
  */
 import {
   BanknoteIcon,
+  Building2Icon,
+  MapPinIcon,
   BriefcaseIcon,
   FileTextIcon,
   GraduationCapIcon,
@@ -89,6 +91,17 @@ export const SERVICE_CATEGORIES: ServiceCategoryInfo[] = [
     icon: TreesIcon,
     aliases: ['environment-waste'],
   },
+  {
+    slug: 'employment-livelihood',
+    label: 'Employment & livelihood',
+    icon: BriefcaseIcon,
+  },
+  {
+    slug: 'government-operations',
+    label: 'Government operations',
+    icon: Building2Icon,
+  },
+  { slug: 'tourism', label: 'Tourism', icon: MapPinIcon },
 ];
 
 const OTHER_CATEGORY: ServiceCategoryInfo = {
@@ -160,10 +173,11 @@ export interface ServiceEntry {
   title: string;
   office: string | null;
   category: ServiceCategoryInfo;
-  mode: ServiceMode;
+  mode: ServiceMode | null;
+  audience?: NonNullable<Service['charter']>['audience'];
   official: boolean;
   /** Ease of Doing Business classification, if known */
-  classification: 'Simple' | 'Complex' | 'Mixed' | null;
+  classification: string | null;
   description?: string;
   /** All listings merged into this entry (one or more) */
   listings: Service[];
@@ -174,6 +188,7 @@ const departmentNames = new Map(
 );
 
 export function officeName(service: Service): string | null {
+  if (service.charter && service.officeDivision) return service.officeDivision;
   if (service.officeDivision) return titleCase(service.officeDivision);
   const slugs = Array.isArray(service.officeSlug)
     ? service.officeSlug
@@ -188,25 +203,29 @@ export function officeName(service: Service): string | null {
 export const serviceTitle = (service: Service) =>
   cleanText(service.plainLanguageName || service.service);
 
-export const listingMode = (s: Service): ServiceMode =>
-  s.website || s.url
-    ? 'online'
-    : s.type === 'information'
-      ? 'information'
-      : 'walk-in';
+export function listingMode(service: Service): ServiceMode | null {
+  if (service.website || service.url) return 'online';
+  if (service.type === 'information') return 'information';
+  // The provincial edition does not consistently specify how to apply.
+  return service.charter ? null : 'walk-in';
+}
 
-function combineModes(modes: ServiceMode[]): ServiceMode {
+function combineModes(modes: ServiceEntry['mode'][]): ServiceEntry['mode'] {
   const set = new Set(modes);
   if (set.has('online') && set.has('walk-in')) return 'both';
   if (set.has('online')) return 'online';
   if (set.has('walk-in')) return 'walk-in';
-  return 'information';
+  return set.has('information') ? 'information' : null;
 }
 
 function buildEntries(): ServiceEntry[] {
   const groups = new Map<string, Service[]>();
   for (const service of getMergedServices()) {
-    const key = `${serviceTitle(service).toLowerCase()}|${officeName(service) ?? ''}`;
+    const key = [
+      serviceTitle(service).toLowerCase(),
+      officeName(service),
+      service.charter?.audience,
+    ].join('|');
     const list = groups.get(key);
     if (list) list.push(service);
     else groups.set(key, [service]);
@@ -219,12 +238,13 @@ function buildEntries(): ServiceEntry[] {
       ? null
       : classes.size > 1
         ? 'Mixed'
-        : (first.classification as 'Simple' | 'Complex');
+        : (first.classification ?? null);
     return {
       slug: first.slug,
       title: serviceTitle(first),
       office: officeName(first),
       category: findCategory(first.category.slug) ?? OTHER_CATEGORY,
+      audience: first.charter?.audience,
       mode: combineModes(listings.map(listingMode)),
       official: first.source !== 'community',
       classification,
@@ -235,18 +255,24 @@ function buildEntries(): ServiceEntry[] {
 }
 
 let cache: ServiceEntry[] | null = null;
+let publicEntries: ServiceEntry[] | null = null;
 
 /** Every service, duplicates merged, A–Z. */
-export function getServiceEntries(): ServiceEntry[] {
+export function getServiceEntries(
+  scope: 'public' | 'all' = 'public'
+): ServiceEntry[] {
   if (!cache) {
     cache = buildEntries().sort((a, b) => a.title.localeCompare(b.title));
   }
-  return cache;
+  if (scope === 'all') return cache;
+  return (publicEntries ??= cache.filter(e => e.audience !== 'internal'));
 }
 
 /** The entry that contains a listing slug (detail pages). */
 export function getServiceEntry(slug: string): ServiceEntry | undefined {
-  return getServiceEntries().find(e => e.listings.some(l => l.slug === slug));
+  return getServiceEntries('all').find(e =>
+    e.listings.some(l => l.slug === slug)
+  );
 }
 
 /* -------------------------------------------------------------------------- */
