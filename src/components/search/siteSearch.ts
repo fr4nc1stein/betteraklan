@@ -19,6 +19,12 @@ import {
   BedIcon,
 } from 'lucide-react';
 
+import { config } from '@/lib/lguConfig';
+import {
+  facilities,
+  facilityKeywords,
+  facilityType,
+} from '@/pages/map/facilities';
 import {
   cleanText,
   getServiceEntries,
@@ -102,7 +108,7 @@ export const SEARCH_KINDS: SearchKindInfo[] = [
   { kind: 'towns', label: 'Towns', icon: MapPinIcon },
   { kind: 'getting', label: 'Getting here', icon: PlaneIcon },
   { kind: 'services', label: 'Services', icon: FileTextIcon },
-  { kind: 'offices', label: 'Offices', icon: BuildingIcon },
+  { kind: 'offices', label: 'Offices & health facilities', icon: BuildingIcon },
 ];
 
 /* -------------------------------------------------------------------------- */
@@ -378,6 +384,28 @@ function buildIndex(): Indexed[] {
         ]
       )
     );
+  }
+
+  // Town halls already have directory results below.
+  if (config.features.map) {
+    for (const f of facilities) {
+      if (!f.record) continue;
+      out.push(
+        indexed(
+          {
+            id: 'facility-' + f.id,
+            kind: 'offices',
+            title: f.name,
+            subtitle: facilityType(f) + ' · ' + f.address,
+            href: '/map?facility=' + f.id,
+          },
+          [
+            [f.name, 4],
+            [facilityKeywords(f), 2],
+          ]
+        )
+      );
+    }
   }
 
   // Offices: provincial departments and municipal halls

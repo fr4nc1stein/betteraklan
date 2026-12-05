@@ -15,6 +15,13 @@ import accommodationsData from '@/data/tourism/accommodations.json';
 import featuredSpots from '@/data/tourism/resorts.json';
 import type { Accommodation, FeaturedAttraction } from '@/types/tourism';
 
+import {
+  facilities,
+  facilityKeywords,
+  facilityType,
+  type Facility,
+} from './facilities';
+
 export const boundaries = municipalitiesBoundaries as FeatureCollection;
 
 /* -------------------------------------------------------------------------- */
@@ -183,6 +190,7 @@ export const stayGroupOf = (stay: MappableStay) =>
 /* -------------------------------------------------------------------------- */
 
 export type Selection =
+  | { kind: 'facility'; place: Facility }
   | { kind: 'town'; slug: string }
   | { kind: 'spot'; id: number }
   | { kind: 'airport'; slug: string }
@@ -203,6 +211,15 @@ const searchIndex: (SearchHit & { haystack: string })[] = [
     meta: 'Town',
     selection: { kind: 'town', slug: t.slug } as Selection,
     haystack: `${t.name} town municipality`.toLowerCase(),
+  })),
+  ...facilities.map(place => ({
+    id: 'facility-' + place.id,
+    label: place.name,
+    meta: [facilityType(place), place.town.name, !place.pin && 'No pin']
+      .filter(Boolean)
+      .join(' · '),
+    selection: { kind: 'facility', place } as Selection,
+    haystack: facilityKeywords(place).toLowerCase(),
   })),
   ...spots.map(s => ({
     id: `spot-${s.id}`,
@@ -228,7 +245,7 @@ const searchIndex: (SearchHit & { haystack: string })[] = [
   })),
 ];
 
-/** Towns first, then spots, airports and places to stay. */
+/** Towns first, then facilities, spots, airports and places to stay. */
 export const searchPlaces = (query: string, limit = 8): SearchHit[] => {
   const q = query.trim().toLowerCase();
   if (q.length < 2) return [];
@@ -248,6 +265,8 @@ export const searchPlaces = (query: string, limit = 8): SearchHit[] => {
 export const selectionKey = (s: Selection | null) => {
   if (!s) return '';
   switch (s.kind) {
+    case 'facility':
+      return 'facility-' + s.place.id;
     case 'town':
       return `town-${s.slug}`;
     case 'spot':

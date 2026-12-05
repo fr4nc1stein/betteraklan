@@ -1,0 +1,296 @@
+[
+  {
+    "id": "acmh",
+    "town": "kalibo",
+    "name": "Aklan Cooperative Mission Hospital",
+    "address": "Roxas Avenue Extension, Andagao",
+    "phone": "(036) 268-3855",
+    "hospital": 1123,
+    "private": true
+  },
+  {
+    "id": "apmc",
+    "town": "kalibo",
+    "name": "Asia Pacific Medical Center (APMC) – Aklan Inc.",
+    "address": "Judge Martelino Ave., Andagao",
+    "phone": "(036) 268-2320",
+    "hospital": 1124,
+    "private": true
+  },
+  {
+    "id": "buruanga-hospital",
+    "town": "buruanga",
+    "name": "Buruanga Municipal Hospital",
+    "address": "Poblacion",
+    "phone": "09664923602",
+    "hospital": 1125,
+    "private": false
+  },
+  {
+    "id": "tirol",
+    "town": "malay",
+    "name": "Ciriaco S. Tirol Hospital",
+    "address": "",
+    "phone": "(036) 288-3041",
+    "hospital": 1126,
+    "private": false,
+    "charges": "csth"
+  },
+  {
+    "id": "diapo",
+    "town": "madalag",
+    "name": "Don Leovigildo N. Diapo, Sr. Municipal Hospital",
+    "address": "Poblacion",
+    "phone": "(036) 515-4188",
+    "hospital": 1127,
+    "private": false
+  },
+  {
+    "id": "drstmh",
+    "town": "kalibo",
+    "name": "Dr. Rafael S. Tumbokon Memorial Hospital",
+    "address": "Mabini St.",
+    "phone": "(036) 268-7062 local 132",
+    "hospital": 1128,
+    "private": false,
+    "yakap": 2362,
+    "charges": "drstmh"
+  },
+  {
+    "id": "ramos",
+    "town": "altavas",
+    "name": "Godofredo P. Ramos Hospital",
+    "address": "Poblacion",
+    "phone": "(036) 269-1069",
+    "hospital": 1129,
+    "private": false,
+    "yakap": 2363
+  },
+  {
+    "id": "ibajay-hospital",
+    "town": "ibajay",
+    "name": "Ibajay District Hospital",
+    "address": "Agbago",
+    "phone": "(036) 289-2276",
+    "hospital": 1130,
+    "private": false,
+    "yakap": 2364
+  },
+  {
+    "id": "libacao-infirmary",
+    "town": "libacao",
+    "name": "Libacao Municipal Infirmary",
+    "address": "9 de Mayo St., Poblacion",
+    "phone": "(036) 273-2108",
+    "hospital": 1131,
+    "private": false
+  },
+  {
+    "id": "malay-hospital",
+    "town": "malay",
+    "name": "Malay Municipal Hospital",
+    "address": "Motag",
+    "phone": "(036) 288-8729",
+    "hospital": 1132,
+    "private": false,
+    "yakap": 2373,
+    "charges": "mmh"
+  },
+  {
+    "id": "panay-health",
+    "town": "kalibo",
+    "name": "Panay Health Care Multi-Purpose Cooperative",
+    "address": "Osmeña Avenue, Estancia",
+    "phone": "(036) 268-1098",
+    "hospital": 1133,
+    "private": true
+  },
+  {
+    "id": "saint-gabriel-boracay",
+    "town": "malay",
+    "name": "Saint Gabriel Medical Center, Inc.",
+    "address": "Manoc-Manoc, Boracay Island",
+    "phone": "(036) 288-9911",
+    "hospital": 1134,
+    "private": true
+  },
+  {
+    "id": "saint-gabriel-kalibo",
+    "town": "kalibo",
+    "name": "Saint Gabriel Medical Center, Inc.",
+    "address": "Arch. G. M. Reyes St., Poblacion",
+    "phone": "(036) 268-3710",
+    "hospital": 1135,
+    "private": true,
+    "yakap": 2380
+  },
+  {
+    "id": "saint-jude",
+    "town": "kalibo",
+    "name": "Saint Jude’s Hospital, Inc.",
+    "address": "F. Quimpo St.",
+    "phone": "(036) 262-3290",
+    "hospital": 1136,
+    "private": true
+  },
+  {
+    "id": "altavas-rhu",
+    "town": "altavas",
+    "name": "Altavas Rural Health Unit and Birthing Center",
+    "address": "Mabini St., Poblacion",
+    "phone": "(036) 269-1307",
+    "yakap": 2357
+  },
+  {
+    "id": "banga-rhu",
+    "town": "banga",
+    "name": "Banga Rural Health Unit",
+    "address": "Sampaguita Street, Poblacion",
+    "phone": "(036) 267-6583",
+    "yakap": 2358
+  },
+  {
+    "id": "batan-health",
+    "town": "batan",
+    "name": "Batan Health Center and Birthing Facility",
+    "address": "Poblacion",
+    "phone": "(036) 272-3427",
+    "yakap": 2359
+  },
+  {
+    "id": "buruanga-pcf",
+    "town": "buruanga",
+    "name": "Buruanga Primary Care Facility",
+    "address": "Poblacion",
+    "phone": "(036) 500-4487",
+    "yakap": 2360
+  },
+  {
+    "id": "makato-rhu",
+    "town": "makato",
+    "name": "Dr. Jose B. Legaspi Memorial Health Center / Makato Rural Health Unit",
+    "address": "Poblacion",
+    "phone": "09285505009",
+    "yakap": 2361
+  },
+  {
+    "id": "ibajay-pcf-1",
+    "town": "ibajay",
+    "name": "Ibajay Primary Care Facility 1",
+    "address": "Poblacion",
+    "phone": "09052728751",
+    "yakap": 2365
+  },
+  {
+    "id": "ibajay-rhu-2",
+    "town": "ibajay",
+    "name": "Ibajay Rural Health Unit II",
+    "address": "Braulio Manikan Street, Poblacion",
+    "phone": "(036) 289-2073",
+    "yakap": 2366
+  },
+  {
+    "id": "kalibo-birthing",
+    "town": "kalibo",
+    "name": "Kalibo Health and Birthing Center",
+    "address": "N. Roldan Street, Poblacion",
+    "phone": "(036) 262-1741",
+    "yakap": 2367
+  },
+  {
+    "id": "kalibo-rhu-1",
+    "town": "kalibo",
+    "name": "Kalibo Rural Health Unit 1",
+    "address": "Veterans Avenue corner Regalado Street",
+    "phone": "(036) 262-1741",
+    "yakap": 2368
+  },
+  {
+    "id": "lezo-rhu",
+    "town": "lezo",
+    "name": "Lezo Rural Health Unit and Birthing Facility",
+    "address": "Saturnino Fernandez St., Poblacion",
+    "phone": "09305989052",
+    "yakap": 2369
+  },
+  {
+    "id": "libacao-health",
+    "town": "libacao",
+    "name": "Libacao Health Center Birthing Facility",
+    "address": "Poblacion",
+    "phone": "(036) 273-2971",
+    "yakap": 2370
+  },
+  {
+    "id": "madalag-pcf",
+    "town": "madalag",
+    "name": "Madalag Primary Care Facility",
+    "address": "Poblacion",
+    "phone": "(036) 272-3625",
+    "yakap": 2371
+  },
+  {
+    "id": "malay-tabon",
+    "town": "malay",
+    "name": "Malay (Tabon, Caticlan) Primary Care Facility",
+    "address": "Sitio Tabon Bukid, Caticlan",
+    "phone": "(036) 286-2469",
+    "yakap": 2372
+  },
+  {
+    "id": "malinao-pcf",
+    "town": "malinao",
+    "name": "Malinao Primary Care Facility",
+    "address": "Sto. Rosario St., Poblacion",
+    "phone": "(036) 272-4308",
+    "yakap": 2374
+  },
+  {
+    "id": "nabas-pcf",
+    "town": "nabas",
+    "name": "Nabas Primary Health Care Facility",
+    "address": "Poblacion",
+    "phone": "(036) 289-1443",
+    "yakap": 2375
+  },
+  {
+    "id": "new-washington-3",
+    "town": "new-washington",
+    "name": "New Washington Health & Wellness Primary Care Facility III",
+    "address": "Cawayan",
+    "phone": "09178093222",
+    "yakap": 2376
+  },
+  {
+    "id": "new-washington-pcf",
+    "town": "new-washington",
+    "name": "New Washington Primary Care Facility",
+    "address": "Mataphao",
+    "phone": "09178093222",
+    "yakap": 2377
+  },
+  {
+    "id": "numancia-pcf",
+    "town": "numancia",
+    "name": "Numancia Primary Care Facility (Numancia PCF)",
+    "address": "Poblacion",
+    "phone": "(036) 265-6821",
+    "yakap": 2378
+  },
+  {
+    "id": "balete-health",
+    "town": "balete",
+    "name": "Pacita Calizo-Cortes Health Center",
+    "address": "Juan C. Oquendo St.",
+    "phone": "(036) 272-3838",
+    "yakap": 2379
+  },
+  {
+    "id": "tangalan-rhu",
+    "town": "tangalan",
+    "name": "Tangalan Rural Health Unit",
+    "address": "54 San Juan St., Poblacion",
+    "phone": "(036) 272-2090",
+    "yakap": 2381
+  }
+]

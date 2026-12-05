@@ -219,6 +219,11 @@ export default function MunicipalityDetail() {
                   Open on our map
                 </ArrowLink>
               )}
+              {config.features.map && (
+                <ArrowLink to={`/map?facility=hall-${town.slug}`}>
+                  Find the town hall
+                </ArrowLink>
+              )}
               {config.features.tourism && (
                 <ArrowLink to={`/tourism/${town.slug}`}>
                   Things to do in {town.name}

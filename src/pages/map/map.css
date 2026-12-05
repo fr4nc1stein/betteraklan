@@ -145,3 +145,11 @@
 .ba-map .leaflet-control-attribution a {
   color: #5b6474;
 }
+
+.ba-pin--hall {
+  background: var(--color-ba-navy);
+}
+
+.ba-pin--health {
+  background: var(--color-ba-red);
+}

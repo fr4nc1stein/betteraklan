@@ -307,6 +307,7 @@ BetterAklan aggregates data from multiple sources:
 | **Philippine Government Procurement Portal (PhilGEPS)** | Procurement bids and awards | Republic of the Philippines |
 | **Department of Budget and Management (DBM)** | Financial releases | Republic of the Philippines |
 | **Department of Public Works and Highways (DPWH)** | Infrastructure projects | Republic of the Philippines |
+| **[Facility map sources](src/data/geo/FACILITIES.md)** | Hospitals, health centres and municipal halls | PhilHealth, UP WebGIS via BetterGov and © OpenStreetMap contributors (ODbL) |
 | **Official Gazette of the Philippines** | Legislative documents reference | Republic of the Philippines |
 
 **Note**: Data is presented as-is and may not reflect the most current information. Always verify with official LGU sources.

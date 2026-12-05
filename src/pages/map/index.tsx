@@ -59,9 +59,13 @@ import {
 import { photoCredit } from '@/data/photos';
 import { sentenceCase } from '@/hooks/useWeatherNow';
 
+import { FacilityDetails, FacilityDirectory } from './FacilityDirectory';
+import { facilities, facilityById, facilityType } from './facilities';
 import './map.css';
 import {
   airportIcon,
+  hallIcon,
+  healthIcon,
   clusterIcon,
   selectedIcon,
   spotIcon,
@@ -107,6 +111,10 @@ const fitPadding = (): L.FitBoundsOptions =>
 
 const positionOf = (s: Selection): [number, number] | null => {
   switch (s.kind) {
+    case 'facility': {
+      const pin = s.place.pin;
+      return pin ? [pin.lat, pin.lon] : null;
+    }
     case 'town': {
       const t = townBySlug(s.slug);
       return t ? [t.lat, t.lon] : null;
@@ -130,11 +138,14 @@ const positionOf = (s: Selection): [number, number] | null => {
 
 /**
  * Read the focus from the address bar:
+ * - ?facility=<id> opens a directory listing with or without a map pin;
  * - ?town=<slug> or ?municipality=<slug> (e.g. kalibo, new-washington; also
  *   accepts "municipality-of-kalibo") zooms to and highlights that town;
  * - ?lat=<lat>&lon=<lon>&label=<text> drops a pin at a point.
  */
 const selectionFromParams = (params: URLSearchParams): Selection | null => {
+  const place = facilityById(params.get('facility'));
+  if (place) return { kind: 'facility', place };
   const town = params.get('town') ?? params.get('municipality');
   if (town) {
     const slug = normaliseTownSlug(town);
@@ -156,11 +167,18 @@ const selectionFromParams = (params: URLSearchParams): Selection | null => {
 /* Layers                                                                     */
 /* -------------------------------------------------------------------------- */
 
-type LayerId = 'spots' | 'stays' | 'airports' | 'outlines' | 'weather';
+type LayerId =
+  | 'spots'
+  | 'stays'
+  | 'airports'
+  | 'outlines'
+  | 'weather'
+  | 'townHalls'
+  | 'health';
 type WeatherState = 'idle' | 'loading' | 'ready' | 'error';
 
 interface LayerRow {
-  id: LayerId | 'townHalls' | 'health';
+  id: LayerId;
   label: string;
   icon: LucideIcon;
   color: string;
@@ -201,13 +219,15 @@ const LAYER_ROWS: LayerRow[] = [
     id: 'townHalls',
     label: 'Town halls',
     icon: LandmarkIcon,
-    color: '#c4320a',
+    color: 'var(--color-ba-navy)',
+    count: facilities.filter(f => f.layer === 'townHalls' && f.pin).length,
   },
   {
     id: 'health',
     label: 'Hospitals & health centres',
     icon: HeartPulseIcon,
-    color: '#b42318',
+    color: 'var(--color-ba-red)',
+    count: facilities.filter(f => f.layer === 'health' && f.pin).length,
   },
 ];
 
@@ -271,8 +291,14 @@ function MapEffects({
   useEffect(() => {
     if (!focus) return;
     const s = focus.sel;
-    if (s.kind === 'town' && townBounds[s.slug]) {
-      map.flyToBounds(townBounds[s.slug], {
+    const town =
+      s.kind === 'town'
+        ? s.slug
+        : s.kind === 'facility' && !s.place.pin
+          ? s.place.town.slug
+          : null;
+    if (town && townBounds[town]) {
+      map.flyToBounds(townBounds[town], {
         ...fitPadding(),
         maxZoom: 12,
         duration: 0.8,
@@ -281,9 +307,10 @@ function MapEffects({
     }
     const p = positionOf(s);
     if (!p) return;
-    map.flyToBounds(L.latLng(p).toBounds(s.kind === 'stay' ? 400 : 3000), {
+    const closeUp = s.kind === 'stay' || s.kind === 'facility';
+    map.flyToBounds(L.latLng(p).toBounds(closeUp ? 400 : 3000), {
       ...fitPadding(),
-      maxZoom: s.kind === 'stay' ? 17 : 14,
+      maxZoom: closeUp ? 17 : 14,
       duration: 0.8,
     });
   }, [focus, map]);
@@ -349,6 +376,7 @@ interface CardContent {
   title: string;
   meta: string;
   description?: ReactNode;
+  zoomLabel?: string;
   photo?: { src: string; title: string; credit: string };
   link?: { to: string; label: string };
   extra?: ReactNode;
@@ -359,6 +387,20 @@ const describe = (
   weather: Record<string, MunicipalityWeather> | null
 ): CardContent | null => {
   switch (s.kind) {
+    case 'facility': {
+      const f = s.place;
+      return {
+        title: f.name,
+        meta: facilityType(f) + ' · ' + f.town.name,
+        description: f.address,
+        extra: <FacilityDetails place={f} />,
+        zoomLabel: f.pin ? 'Zoom to place' : 'Zoom to town',
+        link: {
+          to: '/government/municipalities/' + f.town.slug,
+          label: 'Town directory',
+        },
+      };
+    }
     case 'town': {
       const t = townBySlug(s.slug);
       if (!t) return null;
@@ -512,7 +554,7 @@ const SelectedCard: FC<{
           className={cn(buttonPrimary, 'px-3 py-2.5 text-[14px]')}
         >
           <NavigationIcon className='size-4' aria-hidden='true' />
-          Zoom to place
+          {content.zoomLabel ?? 'Zoom to place'}
         </button>
         {content.link ? (
           <Link
@@ -549,33 +591,37 @@ export default function MapPage() {
     () => (selection ? { sel: selection, n: 0 } : null)
   );
 
-  // Follow ?town= / ?municipality= when it changes while the map is open
-  // (e.g. a link to another town); our own updates are already in sync.
-  const selectionRef = useRef(selection);
-  selectionRef.current = selection;
-  const paramTown =
-    searchParams.get('town') ?? searchParams.get('municipality');
-  useEffect(() => {
-    if (!paramTown) return;
-    const slug = normaliseTownSlug(paramTown);
-    const current = selectionRef.current;
-    if (
-      !townBySlug(slug) ||
-      (current?.kind === 'town' && current.slug === slug)
-    )
-      return;
-    const sel: Selection = { kind: 'town', slug };
-    setSelection(sel);
-    setFocus(f => ({ sel, n: (f?.n ?? 0) + 1 }));
-  }, [paramTown]);
-
   const [layers, setLayers] = useState<Record<LayerId, boolean>>({
     spots: true,
     stays: true,
     airports: true,
     outlines: true,
     weather: false,
+    townHalls:
+      selection?.kind === 'facility' && selection.place.layer === 'townHalls',
+    health:
+      selection?.kind === 'facility' && selection.place.layer === 'health',
   });
+
+  // A link can change while this page is already mounted.
+  const selectionRef = useRef(selection);
+  selectionRef.current = selection;
+  useEffect(() => {
+    const sel = selectionFromParams(searchParams);
+    const current = selectionRef.current;
+    if (selectionKey(sel) === selectionKey(current)) return;
+    if (
+      !sel &&
+      (current?.kind === 'spot' ||
+        current?.kind === 'airport' ||
+        current?.kind === 'stay')
+    )
+      return;
+    setSelection(sel);
+    if (sel?.kind === 'facility')
+      setLayers(l => ({ ...l, [sel.place.layer]: true }));
+    if (sel) setFocus(f => ({ sel, n: (f?.n ?? 0) + 1 }));
+  }, [searchParams]);
   const [weather, setWeather] = useState<Record<
     string,
     MunicipalityWeather
@@ -606,13 +652,15 @@ export default function MapPage() {
     (sel: Selection | null, opts: { focus?: boolean } = {}) => {
       setSelection(sel);
       if (sel && opts.focus) setFocus(f => ({ sel, n: (f?.n ?? 0) + 1 }));
-      // Keep ?town= in the address bar so a town view can be shared.
+      if (sel?.kind === 'facility')
+        setLayers(l => ({ ...l, [sel.place.layer]: true }));
       setSearchParams(
         prev => {
           const next = new URLSearchParams(prev);
-          ['town', 'municipality', 'lat', 'lon', 'label'].forEach(k =>
-            next.delete(k)
+          ['town', 'municipality', 'lat', 'lon', 'label', 'facility'].forEach(
+            k => next.delete(k)
           );
+          if (sel?.kind === 'facility') next.set('facility', sel.place.id);
           if (sel?.kind === 'town') next.set('town', sel.slug);
           if (sel?.kind === 'point') {
             next.set('lat', String(sel.lat));
@@ -792,6 +840,33 @@ export default function MapPage() {
                 }}
               />
             ))}
+          {facilities.map(
+            place =>
+              place.pin &&
+              layers[place.layer] && (
+                <Marker
+                  key={place.id}
+                  position={[place.pin.lat, place.pin.lon]}
+                  title={place.name}
+                  alt={place.name}
+                  icon={place.layer === 'townHalls' ? hallIcon : healthIcon}
+                  zIndexOffset={400}
+                  eventHandlers={{
+                    click: () =>
+                      select({ kind: 'facility', place }, { focus: true }),
+                    keydown: e => {
+                      if (
+                        e.originalEvent.key === 'Enter' ||
+                        e.originalEvent.key === ' '
+                      ) {
+                        e.originalEvent.preventDefault();
+                        select({ kind: 'facility', place }, { focus: true });
+                      }
+                    },
+                  }}
+                />
+              )
+          )}
           {pinPosition && card && (
             <Marker
               key={selectionKey(selection)}
@@ -876,8 +951,7 @@ export default function MapPage() {
               Map of Aklan
             </h1>
             <p className='mt-1 text-[14px] leading-5 text-ba-muted'>
-              Towns, sights, places to stay and airports, from this site’s own
-              data.
+              Find town halls, health facilities, sights, stays and airports.
             </p>
           </div>
           <div className='relative'>
@@ -890,7 +964,10 @@ export default function MapPage() {
               <input
                 type='search'
                 role='combobox'
-                aria-expanded={searchOpen && query.length >= 2}
+                aria-expanded={searchOpen && query.trim().length >= 2}
+                aria-activedescendant={
+                  searchOpen && hits[activeHit] ? hits[activeHit].id : undefined
+                }
                 aria-controls='map-search-results'
                 aria-autocomplete='list'
                 value={query}
@@ -935,6 +1012,7 @@ export default function MapPage() {
                   hits.map((hit, i) => (
                     <li
                       key={hit.id}
+                      id={hit.id}
                       role='option'
                       aria-selected={i === activeHit}
                     >
@@ -977,8 +1055,7 @@ export default function MapPage() {
           <ul className='mt-1.5 flex flex-col'>
             {LAYER_ROWS.map(row => {
               const Icon = row.icon;
-              const available = row.id !== 'townHalls' && row.id !== 'health';
-              const status = available ? layerStatus(row.id) : null;
+              const status = layerStatus(row.id);
               return (
                 <li
                   key={row.id}
@@ -991,53 +1068,49 @@ export default function MapPage() {
                   >
                     <Icon className='size-[15px]' />
                   </span>
-                  <span
-                    className={cn(
-                      'min-w-0 flex-1 text-[15px] font-medium',
-                      available ? 'text-ba-ink' : 'text-ba-muted'
-                    )}
-                  >
+                  <span className='min-w-0 flex-1 text-[15px] font-medium text-ba-ink'>
                     {row.label}
                   </span>
-                  {!available && (
-                    <NotListed
-                      className='shrink-0 text-right text-[12px]'
-                      issueTitle={`Add ${row.label.toLowerCase()} to the map`}
-                    />
-                  )}
-                  {available && (
-                    <>
-                      {status !== null && status !== undefined && (
-                        <span
-                          className={cn(
-                            'text-right text-[13px] font-semibold text-ba-muted tabular-nums',
-                            typeof status === 'string' &&
-                              isNaN(Number(status)) &&
-                              'max-w-[110px] text-[12px] leading-4 font-medium'
-                          )}
-                        >
-                          {status}
-                        </span>
+                  {status !== null && status !== undefined && (
+                    <span
+                      className={cn(
+                        'text-right text-[13px] font-semibold text-ba-muted tabular-nums',
+                        typeof status === 'string' &&
+                          isNaN(Number(status)) &&
+                          'max-w-[110px] text-[12px] leading-4 font-medium'
                       )}
-                      <Switch
-                        label={`Show ${row.label.toLowerCase()}`}
-                        checked={layers[row.id as LayerId]}
-                        onChange={() => {
-                          // Switching weather on again retries a failed load.
-                          if (row.id === 'weather' && weatherState === 'error')
-                            setWeatherState('idle');
-                          setLayers(l => ({
-                            ...l,
-                            [row.id]: !l[row.id as LayerId],
-                          }));
-                        }}
-                      />
-                    </>
+                    >
+                      {status}
+                    </span>
                   )}
+                  <Switch
+                    label={`Show ${row.label.toLowerCase()}`}
+                    checked={layers[row.id]}
+                    onChange={() => {
+                      if (
+                        selection?.kind === 'facility' &&
+                        selection.place.layer === row.id &&
+                        layers[row.id]
+                      )
+                        select(null);
+                      // Switching weather on again retries a failed load.
+                      if (row.id === 'weather' && weatherState === 'error')
+                        setWeatherState('idle');
+                      setLayers(l => ({
+                        ...l,
+                        [row.id]: !l[row.id],
+                      }));
+                    }}
+                  />
                 </li>
               );
             })}
           </ul>
+          <FacilityDirectory
+            onPick={place =>
+              select({ kind: 'facility', place }, { focus: true })
+            }
+          />
         </section>
 
         {/* On phones the card sits right under the map, before the layers */}

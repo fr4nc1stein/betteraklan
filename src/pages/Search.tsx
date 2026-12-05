@@ -89,7 +89,7 @@ const BROWSE: Record<SearchKind, { href: string; text: string }> = {
   },
   offices: {
     href: '/government/departments',
-    text: 'Provincial offices and town halls',
+    text: 'Provincial offices, town halls and health facilities',
   },
 };
 
