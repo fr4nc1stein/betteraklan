@@ -515,7 +515,7 @@ export default function AklanMap3D({
           type: 'fill',
           source: { type: 'geojson', data: outline as GeoJSON.Feature },
           paint: {
-            'fill-color': '#1D4FB0',
+            'fill-color': '#0b5cdb',
             'fill-opacity': 0.9,
             'fill-opacity-transition': { duration: INTRO_MS, delay: 0 },
           },
@@ -527,7 +527,7 @@ export default function AklanMap3D({
           type: 'line',
           source: 'towns',
           paint: {
-            'line-color': ['case', ['get', 'selected'], '#1D4FB0', '#8a9bb5'],
+            'line-color': ['case', ['get', 'selected'], '#0b5cdb', '#8a9bb5'],
             'line-width': ['case', ['get', 'selected'], 2.5, 0.8],
           },
         },
@@ -564,7 +564,7 @@ export default function AklanMap3D({
         filter: isCluster,
         paint: {
           'circle-radius': ['+', bubble, 3],
-          'circle-color': '#0f234b',
+          'circle-color': '#0b1b3f',
           'circle-opacity': 0.22,
           'circle-blur': 0.7,
           'circle-translate': [0, 2],
@@ -577,7 +577,7 @@ export default function AklanMap3D({
         filter: isCluster,
         paint: {
           'circle-radius': bubble,
-          'circle-color': '#1D4FB0',
+          'circle-color': '#0b5cdb',
           'circle-stroke-color': '#ffffff',
           'circle-stroke-width': 3,
         },
@@ -610,7 +610,7 @@ export default function AklanMap3D({
           // Wider than the largest cluster bubble, so it reads as a ring around it.
           'circle-radius': 26,
           'circle-color': 'rgba(29,79,176,0.12)',
-          'circle-stroke-color': '#1D4FB0',
+          'circle-stroke-color': '#0b5cdb',
           'circle-stroke-width': 2.5,
           'circle-stroke-opacity': 0.8,
         },
@@ -654,7 +654,7 @@ export default function AklanMap3D({
         paint: {
           'circle-radius': 19,
           'circle-color': 'rgba(29,79,176,0.12)',
-          'circle-stroke-color': '#1D4FB0',
+          'circle-stroke-color': '#0b5cdb',
           'circle-stroke-width': 3,
         },
       });
@@ -813,7 +813,7 @@ export default function AklanMap3D({
             'case',
             ['==', ['%', ['get', 'day'], 2], 0],
             '#b45309',
-            '#1D4FB0',
+            '#0b5cdb',
           ],
           'line-width': 3.5,
           'line-dasharray': DASHES[0],
@@ -829,7 +829,7 @@ export default function AklanMap3D({
         paint: {
           'circle-radius': 12,
           'circle-color': '#ffffff',
-          'circle-stroke-color': '#0f234b',
+          'circle-stroke-color': '#0b1b3f',
           'circle-stroke-width': 3,
         },
       });
@@ -845,7 +845,7 @@ export default function AklanMap3D({
           'text-allow-overlap': true,
           'text-ignore-placement': true,
         },
-        paint: { 'text-color': '#0f234b' },
+        paint: { 'text-color': '#0b1b3f' },
       });
 
       setReady(true);
@@ -1447,7 +1447,7 @@ export default function AklanMap3D({
         ref={el}
         role='region'
         aria-label='Map of Aklan. Use the list below to select records with a keyboard.'
-        className='h-full w-full bg-[#D3EAF8] [&_.maplibregl-canvas:focus]:outline-3 [&_.maplibregl-canvas:focus]:-outline-offset-4 [&_.maplibregl-canvas:focus]:outline-[#1D4FB0]'
+        className='h-full w-full bg-[#D3EAF8] [&_.maplibregl-canvas:focus]:outline-3 [&_.maplibregl-canvas:focus]:-outline-offset-4 [&_.maplibregl-canvas:focus]:outline-[#0b5cdb]'
       />
       {/* Atmosphere: decorative only, never intercepts taps. */}
       <div
@@ -1502,7 +1502,7 @@ export default function AklanMap3D({
             textAnchor='middle'
             fontSize='6'
             fontWeight='700'
-            fill='#0f234b'
+            fill='#0b1b3f'
           >
             N
           </text>

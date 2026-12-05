@@ -167,7 +167,7 @@ const rise = (i: number) => ({
 
 // Focus rings, pressed scale and balanced headings for the whole page.
 const FOCUS_FX =
-  'motion-safe:[&_button:not(:disabled):active]:scale-[.97] [&_:is(h1,h2,h3)]:text-balance [&_:is(a,button,input,select):focus-visible]:outline-2 [&_:is(a,button,input,select):focus-visible]:outline-offset-2 [&_:is(a,button,input,select):focus-visible]:outline-[#1D4FB0]';
+  'motion-safe:[&_button:not(:disabled):active]:scale-[.97] [&_:is(h1,h2,h3)]:text-balance [&_:is(a,button,input,select):focus-visible]:outline-2 [&_:is(a,button,input,select):focus-visible]:outline-offset-2 [&_:is(a,button,input,select):focus-visible]:outline-[#0b5cdb]';
 // Phone layout (below Tailwind md) and its sheet at the bottom of the screen.
 const PHONE_QUERY = '(max-width: 767px)';
 const PHONE_PEEK_PX = 92;
@@ -935,7 +935,7 @@ export default function TourismExplore() {
                 cy='24'
                 r='21'
                 fill='none'
-                stroke='#1D4FB0'
+                stroke='#0b5cdb'
                 strokeWidth='3'
                 strokeLinecap='round'
                 strokeDasharray={RING_LEN}
@@ -1069,7 +1069,7 @@ export default function TourismExplore() {
                 key={c}
                 title={`${tierRange(t)} records`}
                 aria-hidden='true'
-                className={`h-2.5 w-5 origin-bottom rounded-[2px] transition-transform duration-(--dur-fast) ease-out-expo ${on ? 'scale-y-[1.8] ring-2 ring-[#0f234b] ring-offset-1' : ''}`}
+                className={`h-2.5 w-5 origin-bottom rounded-[2px] transition-transform duration-(--dur-fast) ease-out-expo ${on ? 'scale-y-[1.8] ring-2 ring-[#0b1b3f] ring-offset-1' : ''}`}
                 style={{ background: c }}
               />
             );
@@ -1124,7 +1124,7 @@ export default function TourismExplore() {
       <span className='flex items-center gap-1.5'>
         <span
           aria-hidden='true'
-          className='flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#1D4FB0] px-1 text-xs font-bold text-white shadow-elev-1'
+          className='flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#0b5cdb] px-1 text-xs font-bold text-white shadow-elev-1'
         >
           12
         </span>
@@ -1133,7 +1133,7 @@ export default function TourismExplore() {
       <span className='flex items-center gap-1.5'>
         <span
           aria-hidden='true'
-          className='h-3 w-5 rounded-sm border-2 border-[#1D4FB0] bg-[#D6E4FA]'
+          className='h-3 w-5 rounded-sm border-2 border-[#0b5cdb] bg-[#D6E4FA]'
         />
         Selected municipality
       </span>
@@ -1636,7 +1636,7 @@ export default function TourismExplore() {
 
   if (phone)
     return (
-      <div className={`${FOCUS_FX} relative`}>
+      <div className={`${FOCUS_FX} ba-explore relative`}>
         {/* Slim header: search with Near me, Filters, and a menu for Copy link and Share. */}
         <h1 className='sr-only'>Explore Aklan</h1>
         <div className='relative z-[20] flex items-center gap-2 px-3 py-2'>
@@ -1826,7 +1826,7 @@ export default function TourismExplore() {
           {hint && (
             <p
               role='status'
-              className='type-body pointer-events-none absolute top-1/2 left-1/2 z-[520] w-max max-w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0f234b]/90 px-4 py-2.5 text-center font-semibold text-white shadow-elev-3 motion-safe:animate-[list-fade-in_var(--dur-base)_linear_both]'
+              className='type-body pointer-events-none absolute top-1/2 left-1/2 z-[520] w-max max-w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0b1b3f]/90 px-4 py-2.5 text-center font-semibold text-white shadow-elev-3 motion-safe:animate-[list-fade-in_var(--dur-base)_linear_both]'
             >
               Use two fingers to move the map
             </p>
@@ -1888,7 +1888,7 @@ export default function TourismExplore() {
           onClick={e => {
             if (e.target === e.currentTarget) setLegendOpen(false);
           }}
-          className='bg-kapwa-bg-surface text-kapwa-text-strong m-0 mt-auto max-h-[85vh] w-full max-w-none rounded-t-card p-0 shadow-elev-3 backdrop:bg-[#0f234b]/40'
+          className='bg-kapwa-bg-surface text-kapwa-text-strong m-0 mt-auto max-h-[85vh] w-full max-w-none rounded-t-card p-0 shadow-elev-3 backdrop:bg-[#0b1b3f]/40'
         >
           <div className='space-y-2 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]'>
             <div className='flex items-center justify-between'>
@@ -1925,7 +1925,7 @@ export default function TourismExplore() {
             key={toast.n}
             aria-hidden='true'
             style={{ bottom: ps.visible + BOTTOM_BAR_PX + 16 }}
-            className='type-meta fixed left-1/2 z-50 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#0f234b] px-4 py-2.5 font-semibold text-white shadow-elev-3 motion-safe:animate-[toast-in_var(--dur-base)_var(--ease-out-expo)_both]'
+            className='type-meta fixed left-1/2 z-50 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#0b1b3f] px-4 py-2.5 font-semibold text-white shadow-elev-3 motion-safe:animate-[toast-in_var(--dur-base)_var(--ease-out-expo)_both]'
           >
             <Share2Icon className='h-4 w-4' />
             {toast.text}
@@ -1936,7 +1936,7 @@ export default function TourismExplore() {
 
   return (
     <div
-      className={`${FOCUS_FX} ba-container space-y-6 py-6 md:py-8 ${intro ? '' : 'animate-in fade-in duration-(--dur-slow) ease-out-expo motion-reduce:animate-none'} ${bs.active ? '' : 'pb-8'}`}
+      className={`${FOCUS_FX} ba-explore ba-container space-y-6 py-6 md:py-8 ${intro ? '' : 'animate-in fade-in duration-(--dur-slow) ease-out-expo motion-reduce:animate-none'} ${bs.active ? '' : 'pb-8'}`}
       style={bs.active ? { paddingBottom: bs.visible + 16 } : undefined}
     >
       <header
@@ -2040,7 +2040,7 @@ export default function TourismExplore() {
           {activeFilters > 0 && (
             <span
               aria-hidden='true'
-              className='flex h-5 min-w-5 items-center justify-center rounded-full bg-[#1D4FB0] px-1.5 text-xs text-white'
+              className='flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0b5cdb] px-1.5 text-xs text-white'
             >
               {activeFilters}
             </span>
@@ -2067,7 +2067,7 @@ export default function TourismExplore() {
           {tripIds.length > 0 && (
             <span
               aria-hidden='true'
-              className='flex h-5 min-w-5 items-center justify-center rounded-full bg-[#1D4FB0] px-1.5 text-xs text-white'
+              className='flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0b5cdb] px-1.5 text-xs text-white'
             >
               {tripIds.length}
             </span>
@@ -2107,7 +2107,7 @@ export default function TourismExplore() {
                       aria-expanded={false}
                       aria-controls='map-layers'
                       onClick={() => setLayersMinimized(false)}
-                      className='inline-flex min-h-11 origin-top-left items-center gap-2 rounded-full border border-white/10 bg-[#0f234b]/90 px-4 text-sm font-semibold text-white shadow-elev-3 backdrop-blur-md motion-safe:animate-[panel-pop_var(--dur-fast)_var(--ease-out-expo)_both]'
+                      className='inline-flex min-h-11 origin-top-left items-center gap-2 rounded-full border border-white/10 bg-[#0b1b3f]/90 px-4 text-sm font-semibold text-white shadow-elev-3 backdrop-blur-md motion-safe:animate-[panel-pop_var(--dur-fast)_var(--ease-out-expo)_both]'
                     >
                       <LayersIcon aria-hidden='true' className='h-4 w-4' />
                       Layers
@@ -2120,7 +2120,7 @@ export default function TourismExplore() {
                       id='map-layers'
                       role='group'
                       aria-label='Map layers'
-                      className='flex w-56 origin-top-left flex-col gap-1 rounded-panel border border-white/10 bg-[#0f234b]/90 p-2 text-white shadow-elev-3 backdrop-blur-md motion-safe:animate-[panel-pop_var(--dur-fast)_var(--ease-out-expo)_both]'
+                      className='flex w-56 origin-top-left flex-col gap-1 rounded-panel border border-white/10 bg-[#0b1b3f]/90 p-2 text-white shadow-elev-3 backdrop-blur-md motion-safe:animate-[panel-pop_var(--dur-fast)_var(--ease-out-expo)_both]'
                     >
                       <div className='flex items-center justify-between pl-2'>
                         <span className='type-meta font-bold tracking-wider text-white/70 uppercase'>
@@ -2298,7 +2298,7 @@ export default function TourismExplore() {
           key={toast.n}
           aria-hidden='true'
           style={{ bottom: (bs.active ? bs.visible : 0) + 24 }}
-          className='type-meta fixed left-1/2 z-50 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#0f234b] px-4 py-2.5 font-semibold text-white shadow-elev-3 motion-safe:animate-[toast-in_var(--dur-base)_var(--ease-out-expo)_both]'
+          className='type-meta fixed left-1/2 z-50 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#0b1b3f] px-4 py-2.5 font-semibold text-white shadow-elev-3 motion-safe:animate-[toast-in_var(--dur-base)_var(--ease-out-expo)_both]'
         >
           <Share2Icon className='h-4 w-4' />
           {toast.text}

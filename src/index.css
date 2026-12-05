@@ -463,3 +463,27 @@ html {
     padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* Explore map in the site's ba-* palette: re-points the kapwa tokens its
+   components use, only inside the Explore page. */
+.ba-explore {
+  --color-kapwa-text-strong: var(--color-ba-ink);
+  --color-kapwa-text-support: var(--color-ba-body);
+  --color-kapwa-text-muted: var(--color-ba-muted);
+  --color-kapwa-text-brand: var(--color-ba-blue);
+  --color-kapwa-text-inverse: #ffffff;
+  --color-kapwa-text-accent-orange: var(--color-ba-rust);
+  --color-kapwa-border-weak: var(--color-ba-line);
+  --color-kapwa-border-strong: var(--color-ba-faint);
+  --color-kapwa-border-brand: var(--color-ba-blue);
+  --color-kapwa-bg-surface: #ffffff;
+  --color-kapwa-bg-surface-raised: var(--color-ba-surface);
+  --color-kapwa-bg-hover: var(--color-ba-blue-weak);
+  --color-kapwa-bg-brand-default: var(--color-ba-blue);
+  --color-kapwa-bg-brand-weak: var(--color-ba-blue-weak);
+  --color-kapwa-bg-warning-weak: var(--color-ba-warm);
+  --color-kapwa-brand-600: var(--color-ba-blue);
+  --color-kapwa-brand-700: var(--color-ba-blue-hover);
+  --color-kapwa-brand-950: var(--color-ba-navy);
+  --color-kapwa-orange-700: var(--color-ba-rust);
+}
