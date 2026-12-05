@@ -15,6 +15,7 @@ import {
   NotListed,
   PageHead,
   PhotoCredits,
+  Skeleton,
   buttonSecondary,
   chipClass,
 } from '@/components/site';
@@ -220,7 +221,7 @@ export default function MunicipalitiesIndex() {
           <div className='flex flex-col gap-4'>
             <Suspense
               fallback={
-                <div className='h-[420px] animate-pulse rounded-[18px] bg-ba-surface md:h-[560px]' />
+                <Skeleton className='h-[420px] rounded-[18px] md:h-[560px]' />
               }
             >
               <TownsMap

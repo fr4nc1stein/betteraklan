@@ -16,6 +16,11 @@ export default defineConfig({
             'react-dom',
             'react-router-dom',
             '@remix-run/router',
+            // Small helpers the whole app uses. Listed here so Rollup doesn't
+            // pull them into vendor-recharts (a recharts dependency too),
+            // which made every page download the chart library.
+            'clsx',
+            'tailwind-merge',
           ],
           // Maps — only needed on map pages
           'vendor-leaflet': ['leaflet', 'react-leaflet'],

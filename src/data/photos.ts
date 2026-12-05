@@ -9,8 +9,10 @@
  */
 
 export interface Photo {
-  /** Path under /public */
+  /** Default image (800px WebP) under /public */
   src: string;
+  /** 480/800/1280px WebP versions; pair with a `sizes` hint on the <img> */
+  srcSet: string;
   /** What the photo shows (also used as alt text) */
   title: string;
   /** Photographer / author as credited on Wikimedia Commons */
@@ -24,7 +26,13 @@ const photo = (
   title: string,
   author: string,
   license: string
-): Photo => ({ src: `/photos/${id}.jpg`, title, author, license });
+): Photo => ({
+  src: `/photos/${id}-800.webp`,
+  srcSet: [480, 800, 1280].map(w => `/photos/${id}-${w}.webp ${w}w`).join(', '),
+  title,
+  author,
+  license,
+});
 
 export const photos = {
   'hero-2': photo(

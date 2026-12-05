@@ -16,11 +16,13 @@ import { Footer } from '@/components/layout/Footer';
 // --- Layouts ---
 import { Navbar } from '@/components/layout/Navbar';
 import { SEO } from '@/components/layout/SEO';
+import { RouteFallback, RouteProgressBar } from '@/components/site';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
 
 // --- Lazy-loaded Pages ---
 const Home = lazy(() => import('@/pages/Home'));
 const AboutPage = lazy(() => import('@/pages/about'));
+const AboutAklanPage = lazy(() => import('@/pages/about-aklan'));
 const ContactUs = lazy(() => import('@/pages/ContactUs'));
 const AccessibilityPage = lazy(() => import('@/pages/accessibility'));
 const SearchPage = lazy(() => import('@/pages/Search'));
@@ -156,15 +158,6 @@ function LegacyAirportRedirect() {
   return <Navigate to={`/tourism/getting-here/${airport ?? ''}`} replace />;
 }
 
-/** Minimal loading fallback for route transitions */
-function PageLoader() {
-  return (
-    <div className='flex min-h-[40vh] items-center justify-center'>
-      <div className='text-kapwa-text-muted text-sm'>Loading…</div>
-    </div>
-  );
-}
-
 function App() {
   return (
     <Router>
@@ -183,14 +176,20 @@ function AppContent() {
   return (
     <div className='flex flex-col min-h-screen'>
       <SEO />
+      <RouteProgressBar />
       {!isAdminRoute && <Navbar />}
       <ScrollToTop />
 
-      <Suspense fallback={<PageLoader />}>
+      <Suspense fallback={<RouteFallback />}>
         <Routes>
           {/* Standard Global Pages */}
           <Route path='/' element={<Home />} />
           <Route path='/about' element={<AboutPage />} />
+          <Route path='/about-aklan' element={<AboutAklanPage />} />
+          <Route
+            path='/profile'
+            element={<Navigate to='/about-aklan' replace />}
+          />
           <Route path='/contact' element={<ContactUs />} />
           <Route path='/accessibility' element={<AccessibilityPage />} />
           <Route path='/search' element={<SearchPage />} />

@@ -12,7 +12,7 @@ import {
   YAxis,
 } from 'recharts';
 
-import { PageHead } from '@/components/site';
+import { PageHead, Skeleton } from '@/components/site';
 
 import { fetchForexData, getCurrencyIconName } from '../../lib/forex';
 import { ForexRate } from '../../types';
@@ -151,8 +151,39 @@ const ForexPage: FC = () => {
       />
       <div className='ba-container pb-16'>
         {isLoading ? (
-          <div className='flex h-64 items-center justify-center'>
-            <div className='h-12 w-12 animate-spin rounded-full border-t-2 border-b-2 border-ba-blue'></div>
+          <div
+            className='grid grid-cols-1 gap-8 lg:grid-cols-4'
+            aria-busy='true'
+          >
+            <span className='sr-only' role='status'>
+              Loading exchange rates…
+            </span>
+            <div className='flex flex-col gap-3 rounded-2xl border border-ba-line p-6'>
+              <Skeleton className='mb-2 h-6 w-28' />
+              {Array.from({ length: 7 }, (_, i) => (
+                <span key={i} className='flex items-center gap-3 py-1.5'>
+                  <Skeleton className='size-7 rounded-full' />
+                  <Skeleton className='h-4 flex-1' />
+                  <Skeleton className='h-4 w-14' />
+                </span>
+              ))}
+            </div>
+            <div className='flex flex-col gap-6 rounded-2xl border border-ba-line p-6 lg:col-span-3'>
+              <span className='flex flex-col gap-3'>
+                <Skeleton className='h-5 w-40' />
+                <Skeleton className='h-11 w-56 rounded-lg' />
+              </span>
+              <span className='flex gap-2'>
+                {[56, 56, 64, 56].map((w, i) => (
+                  <Skeleton
+                    key={i}
+                    className='h-8 rounded-full'
+                    style={{ width: w }}
+                  />
+                ))}
+              </span>
+              <Skeleton className='h-72 rounded-xl' />
+            </div>
           </div>
         ) : error || forexRates.length === 0 ? (
           <div className='rounded-2xl bg-ba-surface p-8 text-center'>

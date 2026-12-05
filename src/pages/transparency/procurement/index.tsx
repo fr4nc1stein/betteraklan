@@ -9,7 +9,7 @@ import {
   SearchIcon,
 } from 'lucide-react';
 
-import { IconTile, buttonSecondary } from '@/components/site';
+import { IconTile, Skeleton, buttonSecondary } from '@/components/site';
 import { SourceBox, StatTile } from '@/components/data-display/DataBlocks';
 import {
   downloadCsv,
@@ -284,10 +284,7 @@ export default function ProcurementPage() {
           ) : loading && results.length === 0 ? (
             <div className='flex flex-col gap-2 border-t border-ba-line p-4 md:p-6'>
               {[1, 2, 3, 4, 5].map(i => (
-                <div
-                  key={i}
-                  className='h-14 animate-pulse rounded-xl bg-ba-surface'
-                />
+                <Skeleton key={i} className='h-14 rounded-xl' />
               ))}
             </div>
           ) : results.length === 0 ? (

@@ -18,11 +18,11 @@
     "brandColor": "#0066eb",
     "footerBrandName": "Better Aklan",
     "logoWhitePath": "/betterklan.png",
-    "navbarLogoPath": "/betterklan.png",
-    "defaultOgImagePath": "/betterklan.png",
-    "faviconPath": "/betterklan.png",
-    "faviconSvgPath": "/betterklan.png",
-    "appleTouchIconPath": "/betterklan.png",
+    "navbarLogoPath": "/betteraklan-logo.webp",
+    "defaultOgImagePath": "/og-image.png",
+    "faviconPath": "/favicon.ico",
+    "faviconSvgPath": "/favicon-96.png",
+    "appleTouchIconPath": "/apple-touch-icon.png",
     "githubUrl": "https://github.com/fr4nc1stein/betteraklan",
     "discordUrl": "https://discord.gg/dA6tkU4FYS",
     "facebookUrl": "https://facebook.com/aklanIMAD",
@@ -59,6 +59,7 @@
     "statistics": true,
     "map": true,
     "airports": true,
-    "citizensCharterChat": false
+    "citizensCharterChat": false,
+    "languageSwitcher": false
   }
 }

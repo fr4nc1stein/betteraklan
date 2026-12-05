@@ -2,26 +2,191 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/betterklan.png" />
-    <link rel="apple-touch-icon" href="/betterklan.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link
+      rel="preload"
+      as="image"
+      href="/betteraklan-logo.webp"
+      type="image/webp"
+    />
+    <meta name="theme-color" content="#0b1b3f" />
+
+    <!-- Defaults; each page replaces these (pre-rendered at build time and
+         kept up to date in the browser by <SEO />). -->
+    <title>BetterAklan: Aklan Services, Towns, Tourism &amp; Open Data</title>
+    <meta
+      data-rh="true"
+      name="description"
+      content="Community portal for the Province of Aklan: step-by-step government services, all 17 towns, tourism, the provincial budget and public data. Free and volunteer-run."
+    />
+
+    <meta data-rh="true" property="og:site_name" content="BetterAklan" />
+    <meta data-rh="true" property="og:type" content="website" />
+    <meta property="og:locale" content="en_PH" />
+    <meta
+      data-rh="true"
+      property="og:image"
+      content="https://betteraklan.org/og-image.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="BetterAklan: Aklan's services, towns and tourism, explained simply."
+    />
+    <meta data-rh="true" name="twitter:card" content="summary_large_image" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
 
-    <meta property="og:image" content="/betterklan.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="664" />
-    <meta property="og:image:height" content="376" />
-    <meta property="og:type" content="website" />
+    <!-- Who publishes this site (schema.org). Page-level data is added per page. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://betteraklan.org/#website",
+            "url": "https://betteraklan.org/",
+            "name": "BetterAklan",
+            "alternateName": ["Better Aklan", "BetterAklan.org"],
+            "description": "Volunteer-run community portal for the Province of Aklan, Philippines.",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://betteraklan.org/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://betteraklan.org/#organization",
+            "name": "BetterAklan",
+            "url": "https://betteraklan.org/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://betteraklan.org/betteraklan-logo.png"
+            },
+            "sameAs": ["https://github.com/betteraklan/betteraklan"]
+          }
+        ]
+      }
+    </script>
+    <!-- First-load splash (shown inside #root until the app starts; pages
+         pre-rendered at build time replace it with real content). -->
+    <style>
+      .ba-splash {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        background: #fff;
+        color: #0f172a;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          sans-serif;
+        animation: ba-fade 0.3s ease-out 0.15s both;
+      }
+      .ba-splash img {
+        width: 101px;
+        height: 60px;
+        margin-bottom: 12px;
+        animation: ba-float 2.4s ease-in-out infinite;
+      }
+      .ba-splash-name {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.4px;
+      }
+      .ba-splash-tag {
+        margin: 0;
+        font-size: 13px;
+        color: #5b6474;
+      }
+      .ba-splash-bar {
+        position: relative;
+        width: 160px;
+        height: 4px;
+        margin-top: 20px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #eef1f6;
+      }
+      .ba-splash-bar span {
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #ffc531, #f59e0b, #0b5cdb);
+        animation: ba-slide 1.2s ease-in-out infinite;
+      }
+      .ba-splash-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      @keyframes ba-slide {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(250%);
+        }
+      }
+      @keyframes ba-float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-4px);
+        }
+      }
+      @keyframes ba-fade {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ba-splash,
+        .ba-splash img,
+        .ba-splash-bar span {
+          animation: none;
+        }
+        .ba-splash-bar span {
+          width: 60%;
+        }
+      }
+    </style>
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="ba-splash" role="status">
+        <img src="/betteraklan-logo.webp" width="202" height="120" alt="" />
+        <p class="ba-splash-name">BetterAklan</p>
+        <p class="ba-splash-tag">Community portal of Aklan</p>
+        <span class="ba-splash-bar" aria-hidden="true"><span></span></span>
+        <span class="ba-splash-sr">Loading BetterAklan…</span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

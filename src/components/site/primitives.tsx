@@ -165,6 +165,8 @@ interface PhotoCardProps {
   to?: string;
   /** Eager-load above-the-fold images */
   priority?: boolean;
+  /** How wide the card shows, so the browser picks the right file */
+  sizes?: string;
 }
 
 /** Figma: "Photo card / …" — 20px radius, gradient shade, white caption. */
@@ -176,11 +178,14 @@ export const PhotoCard: FC<PhotoCardProps> = ({
   className,
   to,
   priority,
+  sizes = '(min-width: 1024px) 50vw, 100vw',
 }) => {
   const body = (
     <>
       <img
         src={photo.src}
+        srcSet={photo.srcSet}
+        sizes={sizes}
         alt={photo.title}
         title={photoCredit(photo)}
         loading={priority ? 'eager' : 'lazy'}

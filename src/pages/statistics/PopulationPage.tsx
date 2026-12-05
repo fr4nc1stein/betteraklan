@@ -281,7 +281,7 @@ export default function PopulationPage() {
                       tickFormatter={(v: number) =>
                         v === 0 ? '0' : `${v / 1000}k`
                       }
-                      tick={{ fontSize: 11, fill: '#8a93a3' }}
+                      tick={{ fontSize: 11, fill: '#667085' }}
                     />
                     <Tooltip
                       cursor={{ fill: 'rgba(11, 92, 219, 0.06)' }}

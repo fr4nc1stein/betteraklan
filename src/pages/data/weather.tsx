@@ -2,7 +2,7 @@ import { FC, useEffect, useState } from 'react';
 
 import * as LucideIcons from 'lucide-react';
 
-import { PageHead } from '@/components/site';
+import { PageHead, Skeleton } from '@/components/site';
 
 import { fetchWeatherData } from '../../lib/weather';
 import { WeatherData } from '../../types';
@@ -87,12 +87,42 @@ const WeatherPage: FC = () => {
       <PageHead
         breadcrumbs={[{ label: 'Data' }, { label: 'Weather' }]}
         title='Weather'
-        description='Current weather conditions across major Philippine cities.'
+        description='Current weather and forecast for Kalibo and the towns of Aklan.'
       />
       <div className='ba-container pb-16'>
         {isLoading ? (
-          <div className='flex h-64 items-center justify-center'>
-            <div className='h-12 w-12 animate-spin rounded-full border-t-2 border-b-2 border-ba-blue'></div>
+          <div
+            className='grid grid-cols-1 gap-8 lg:grid-cols-3'
+            aria-busy='true'
+          >
+            <span className='sr-only' role='status'>
+              Loading the weather…
+            </span>
+            <div className='flex flex-col gap-3 rounded-2xl border border-ba-line p-6'>
+              <Skeleton className='mb-2 h-6 w-24' />
+              {Array.from({ length: 4 }, (_, i) => (
+                <span key={i} className='flex items-center gap-3 px-1 py-2'>
+                  <Skeleton className='size-6 rounded-full' />
+                  <Skeleton className='h-4 flex-1' />
+                  <Skeleton className='h-4 w-10' />
+                </span>
+              ))}
+            </div>
+            <div className='flex flex-col gap-6 rounded-2xl border border-ba-line p-6 lg:col-span-2'>
+              <span className='flex items-center gap-5'>
+                <Skeleton className='size-16 rounded-2xl' />
+                <span className='flex flex-col gap-3'>
+                  <Skeleton className='h-10 w-32 rounded-lg' />
+                  <Skeleton className='h-4 w-44' />
+                </span>
+              </span>
+              <span className='grid grid-cols-2 gap-4 sm:grid-cols-4'>
+                {Array.from({ length: 4 }, (_, i) => (
+                  <Skeleton key={i} className='h-20 rounded-xl' />
+                ))}
+              </span>
+              <Skeleton className='h-40 rounded-xl' />
+            </div>
           </div>
         ) : error || weatherData.length === 0 ? (
           <div className='rounded-2xl bg-ba-surface p-8 text-center'>

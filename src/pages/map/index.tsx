@@ -349,7 +349,7 @@ interface CardContent {
   title: string;
   meta: string;
   description?: ReactNode;
-  photo?: { src: string; title: string; credit: string };
+  photo?: { src: string; srcSet: string; title: string; credit: string };
   link?: { to: string; label: string };
   extra?: ReactNode;
 }
@@ -384,6 +384,8 @@ const describe = (
         ),
         photo: t.photo && {
           src: t.photo.src,
+
+          srcSet: t.photo.srcSet,
           title: t.photo.title,
           credit: photoCredit(t.photo),
         },
@@ -399,6 +401,8 @@ const describe = (
         description: p.notes,
         photo: p.photo && {
           src: p.photo.src,
+
+          srcSet: p.photo.srcSet,
           title: p.photo.title,
           credit: photoCredit(p.photo),
         },
@@ -417,6 +421,8 @@ const describe = (
         description: a.shortName ? a.name : undefined,
         photo: a.photo && {
           src: a.photo.src,
+
+          srcSet: a.photo.srcSet,
           title: a.photo.title,
           credit: photoCredit(a.photo),
         },
@@ -489,6 +495,8 @@ const SelectedCard: FC<{
     {content.photo && (
       <img
         src={content.photo.src}
+        srcSet={content.photo.srcSet}
+        sizes='320px'
         alt={content.photo.title}
         title={content.photo.credit}
         className='h-[130px] w-full object-cover'
@@ -718,7 +726,7 @@ export default function MapPage() {
   /* Render ----------------------------------------------------------------- */
 
   return (
-    <div className='relative flex flex-col bg-white md:block md:h-[calc(100svh-114px)] md:min-h-[680px]'>
+    <main className='relative flex flex-col bg-white md:block md:h-[calc(100svh-114px)] md:min-h-[680px]'>
       {/* Map */}
       <div className='relative order-2 h-[62svh] min-h-[380px] md:absolute md:inset-0 md:h-auto md:min-h-0'>
         <MapContainer
@@ -1072,6 +1080,6 @@ export default function MapPage() {
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

@@ -134,6 +134,7 @@ const HomeHero: FC = () => {
         <div className='-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:snap-none md:grid-cols-2 md:gap-3 md:overflow-visible md:px-0 lg:w-[540px] lg:shrink-0 [&::-webkit-scrollbar]:hidden'>
           <PhotoCard
             photo={photos['atiatihan-1']}
+            sizes='(min-width: 1024px) 540px, 70vw'
             to='/tourism#festivals'
             priority
             title={
@@ -147,6 +148,7 @@ const HomeHero: FC = () => {
           />
           <PhotoCard
             photo={photos['boracay-1']}
+            sizes='(min-width: 1024px) 264px, 45vw'
             to='/tourism/malay'
             priority
             title='Boracay'
@@ -154,6 +156,7 @@ const HomeHero: FC = () => {
           />
           <PhotoCard
             photo={photos['cathedral-0']}
+            sizes='(min-width: 1024px) 264px, 45vw'
             to='/tourism/kalibo'
             priority
             title='Kalibo Cathedral'

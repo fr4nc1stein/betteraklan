@@ -1,4 +1,6 @@
-User-Agent: *
+User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /api/
 
-Sitemap: https://bettergov.ph/sitemap.xml
+Sitemap: https://betteraklan.org/sitemap.xml

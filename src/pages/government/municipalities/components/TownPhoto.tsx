@@ -19,6 +19,8 @@ export default function TownPhoto({
   return town.photo ? (
     <img
       src={town.photo.src}
+      srcSet={town.photo.srcSet}
+      sizes='(min-width: 1024px) 384px, (min-width: 640px) 50vw, 100vw'
       alt={town.photo.title}
       title={photoCredit(town.photo)}
       loading={priority ? 'eager' : 'lazy'}

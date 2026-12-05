@@ -14,6 +14,8 @@ import {
   SunIcon,
 } from 'lucide-react';
 
+import { Skeleton } from '@/components/site';
+
 import { cn } from '@/lib/utils';
 import { fetchFlightsData } from '@/lib/flights';
 import { fetchForexData } from '@/lib/forex';
@@ -37,8 +39,11 @@ const manilaToday = () =>
     new Date()
   );
 
-function useFlightsToday(): FlightsToday | null {
-  const [flights, setFlights] = useState<FlightsToday | null>(null);
+/** undefined while loading, null when there's nothing to show */
+function useFlightsToday(): FlightsToday | null | undefined {
+  const [flights, setFlights] = useState<FlightsToday | null | undefined>(
+    undefined
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -54,15 +59,18 @@ function useFlightsToday(): FlightsToday | null {
           ).length,
         }));
         const total = counts.reduce((sum, c) => sum + c.n, 0);
-        if (!cancelled && total > 0) {
-          setFlights({
-            total,
-            byAirport: counts.map(c => `${c.iata} ${c.n}`).join(' · '),
-          });
-        }
+        if (cancelled) return;
+        setFlights(
+          total > 0
+            ? {
+                total,
+                byAirport: counts.map(c => `${c.iata} ${c.n}`).join(' · '),
+              }
+            : null
+        );
       })
       .catch(() => {
-        /* calm fallback below */
+        if (!cancelled) setFlights(null); // calm fallback below
       });
     return () => {
       cancelled = true;
@@ -72,18 +80,19 @@ function useFlightsToday(): FlightsToday | null {
   return flights;
 }
 
-function useUsdRate(): number | null {
-  const [rate, setRate] = useState<number | null>(null);
+/** undefined while loading, null when unavailable */
+function useUsdRate(): number | null | undefined {
+  const [rate, setRate] = useState<number | null | undefined>(undefined);
 
   useEffect(() => {
     let cancelled = false;
     fetchForexData(['USD'])
       .then(rates => {
         const usd = rates.find(r => r.code === 'USD')?.rate;
-        if (!cancelled && usd && usd > 0) setRate(usd);
+        if (!cancelled) setRate(usd && usd > 0 ? usd : null);
       })
       .catch(() => {
-        /* calm fallback below */
+        if (!cancelled) setRate(null); // calm fallback below
       });
     return () => {
       cancelled = true;
@@ -116,6 +125,8 @@ interface TodayCardProps {
   /** Phone variant (2×2 grid): shorter value + sub, no label */
   phoneValue: ReactNode;
   phoneSub: ReactNode;
+  /** Data still loading: show skeleton lines instead of value and sub */
+  loading?: boolean;
 }
 
 const TodayCard: FC<TodayCardProps> = ({
@@ -127,6 +138,7 @@ const TodayCard: FC<TodayCardProps> = ({
   sub,
   phoneValue,
   phoneSub,
+  loading,
 }) => {
   const cls =
     'group flex min-w-0 items-center gap-2.5 rounded-[14px] border border-ba-line bg-white p-3 transition-colors hover:border-ba-blue-line hover:bg-ba-blue-weak/40 focus-visible:ring-2 focus-visible:ring-ba-blue focus-visible:outline-none md:gap-3.5 md:rounded-2xl md:px-[18px] md:py-4';
@@ -147,14 +159,23 @@ const TodayCard: FC<TodayCardProps> = ({
         <span className='hidden text-[12px] font-semibold text-ba-muted md:block'>
           {label}
         </span>
-        <span className='truncate text-[15px] font-bold text-ba-ink md:text-[17px]'>
-          <span className='md:hidden'>{phoneValue}</span>
-          <span className='hidden md:inline'>{value}</span>
-        </span>
-        <span className='truncate text-[12px] text-ba-muted md:text-ba-faint'>
-          <span className='md:hidden'>{phoneSub}</span>
-          <span className='hidden md:inline'>{sub}</span>
-        </span>
+        {loading ? (
+          <>
+            <Skeleton className='my-[3px] h-4 w-4/5 md:h-[18px]' />
+            <Skeleton className='mt-0.5 h-3 w-3/5' />
+          </>
+        ) : (
+          <>
+            <span className='truncate text-[15px] font-bold text-ba-ink md:text-[17px]'>
+              <span className='md:hidden'>{phoneValue}</span>
+              <span className='hidden md:inline'>{value}</span>
+            </span>
+            <span className='truncate text-[12px] text-ba-muted md:text-ba-faint'>
+              <span className='md:hidden'>{phoneSub}</span>
+              <span className='hidden md:inline'>{sub}</span>
+            </span>
+          </>
+        )}
       </span>
     </>
   );
@@ -188,6 +209,7 @@ const TodayStrip: FC = () => {
       <div className='ba-container grid grid-cols-2 gap-2.5 py-4 md:grid-cols-2 md:gap-4 md:pt-0 md:pb-2 lg:grid-cols-4'>
         <TodayCard
           to='/data/weather'
+          loading={weather === undefined}
           icon={weatherIcon(weather?.condition)}
           label='Weather now'
           value={
@@ -201,6 +223,7 @@ const TodayStrip: FC = () => {
         />
         <TodayCard
           to='/tourism/getting-here'
+          loading={flights === undefined}
           icon={PlaneIcon}
           label='Flights today'
           value={
@@ -222,6 +245,7 @@ const TodayStrip: FC = () => {
         />
         <TodayCard
           to='/data/forex'
+          loading={usd === undefined}
           icon={CoinsIcon}
           label='Exchange rate'
           value={usd ? `US$1 = ₱${usd.toFixed(2)}` : 'Peso exchange rates'}

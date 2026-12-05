@@ -55,7 +55,7 @@ const HistoryCulture: FC = () => (
           ))}
         </ol>
 
-        <ArrowLink to='/about#history'>Read the full history</ArrowLink>
+        <ArrowLink to='/about-aklan#history'>Read the full history</ArrowLink>
       </div>
     </div>
   </section>

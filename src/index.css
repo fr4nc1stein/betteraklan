@@ -24,7 +24,7 @@
   --color-ba-text: #1f2937;
   --color-ba-body: #344054;
   --color-ba-muted: #5b6474;
-  --color-ba-faint: #8a93a3;
+  --color-ba-faint: #667085; /* 4.5:1+ on white, ba-surface and ba-blue-weak */
   --color-ba-line: #e3e8ef;
   --color-ba-surface: #f6f8fb;
   --color-ba-blue: #0b5cdb;
@@ -108,6 +108,29 @@
 
 /* --- ANIMATIONS --- */
 @theme {
+  /* Loading skeletons: a soft highlight sweeping across (see <Skeleton />) */
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  @keyframes shimmer {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  /* Top route-loading bar: slow creep while a page loads */
+  --animate-route-progress: route-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1)
+    forwards;
+  @keyframes route-progress {
+    0% {
+      transform: scaleX(0);
+    }
+    10% {
+      transform: scaleX(0.3);
+    }
+    100% {
+      transform: scaleX(0.92);
+    }
+  }
+
   @keyframes marquee {
     0% {
       transform: translateX(100%);

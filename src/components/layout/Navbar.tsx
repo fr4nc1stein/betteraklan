@@ -192,7 +192,7 @@ export const Navbar: FC = () => {
                 className='text-[13px] font-medium whitespace-nowrap text-ba-notice-link hover:text-white hover:underline'
               />
             ))}
-            <LanguageSelect tone='dark' />
+            {config.features.languageSwitcher && <LanguageSelect tone='dark' />}
           </div>
         </div>
       </div>
@@ -435,7 +435,9 @@ export const Navbar: FC = () => {
                 >
                   Contact
                 </Link>
-                <LanguageSelect tone='light' className='text-[15px]' />
+                {config.features.languageSwitcher && (
+                  <LanguageSelect tone='light' className='text-[15px]' />
+                )}
               </div>
             </div>
           </div>
