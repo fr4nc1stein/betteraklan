@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { TourismEntry } from '@/types/tourism';
+import type { DateStatus, TourismEntry } from '@/types/tourism';
 
 import {
   festivalBuckets,
