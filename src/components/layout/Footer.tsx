@@ -51,7 +51,7 @@ export const Footer: FC = () => {
           {/* Brand */}
           <div className='flex flex-col gap-3.5 lg:w-[320px] lg:shrink-0'>
             <Link to='/' aria-label={`${config.portal.name} home`}>
-              <Logo theme='dark' />
+              <Logo theme='dark' lazy />
             </Link>
             <p className='text-[15px] leading-[22px] text-ba-footer-text md:text-[14px]'>
               {brand.description}

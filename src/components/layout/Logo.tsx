@@ -11,6 +11,8 @@ interface LogoProps {
   theme?: 'light' | 'dark';
   /** large = desktop, small = phone */
   size?: 'large' | 'small';
+  /** Below the fold (e.g. the footer): let the browser defer the image */
+  lazy?: boolean;
   className?: string;
 }
 
@@ -21,6 +23,7 @@ interface LogoProps {
 export const Logo: FC<LogoProps> = ({
   theme = 'light',
   size = 'large',
+  lazy = false,
   className,
 }) => {
   const small = size === 'small';
@@ -34,6 +37,7 @@ export const Logo: FC<LogoProps> = ({
       alt=''
       aria-hidden='true'
       decoding='async'
+      loading={lazy ? 'lazy' : undefined}
       className={cn(
         'object-contain',
         dark ? 'h-8 w-[54px]' : small ? 'h-9 w-[60px]' : 'h-10 w-[67px]'
