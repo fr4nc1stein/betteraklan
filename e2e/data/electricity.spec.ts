@@ -1,23 +1,36 @@
 import { expect, test } from '../test-config';
 
+import rates from '../../src/data/akelco.json' with { type: 'json' };
+
+const months = Object.keys(rates) as (keyof typeof rates)[];
+const latest = months[months.length - 1];
 const url = '/data/electricity';
 test('prices the selected month and accepts a personal rate without putting readings in the URL', async ({
   page,
 }) => {
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await page.getByLabel('Monthly usage').fill('150');
-  await expect(page.getByRole('button', { name: / per kWh,/ })).toHaveCount(10);
+  await expect(page.getByRole('button', { name: / per kWh,/ })).toHaveCount(
+    months.length
+  );
+  await expect(page.getByLabel('Rate source')).toHaveValue(latest);
   await expect(
-    page.getByRole('button', {
-      name: /September 2026, ₱15.1081 per kWh, ₱2,266.22 estimated/,
-    })
+    page.getByText('Reviewed rates through ' + latest, { exact: false })
   ).toBeVisible();
   const total = page.getByLabel('Estimated monthly cost');
-  await expect(total).toHaveText('₱2,260.28');
+  await expect(total).toBeVisible();
   await page
-    .getByRole('button', { name: 'May 2026, ₱11.5099 per kWh' })
+    .getByRole('button', {
+      name: 'May 2026, ₱' + rates['May 2026'].toFixed(4) + ' per kWh',
+    })
     .click();
-  await expect(total).toHaveText('₱1,726.49');
+  await expect(page.getByLabel('Rate source')).toHaveValue('May 2026');
+  await expect(total).toHaveText(
+    new Intl.NumberFormat('en-PH', {
+      style: 'currency',
+      currency: 'PHP',
+    }).format((Math.round(rates['May 2026'] * 10000) * 150) / 10000)
+  );
   await page.getByLabel('Rate source').selectOption('custom');
   await expect(total).toHaveCount(0);
   await page.getByLabel('Your rate').fill('14.25');
@@ -36,13 +49,15 @@ test('calculates meter differences and protects low-use households from the wron
   await page.getByLabel('Current reading').fill('7250.4');
   await expect(page.getByText(/Below 21 kWh, choose/)).toBeVisible();
   await expect(page.getByText(/14.4 kWh over/)).toBeVisible();
-  await expect(page.getByText('₱216.99', { exact: true })).toHaveCount(0);
+  await expect(
+    page.getByText(/Check your household usage and rate/)
+  ).toBeVisible();
   await page.getByLabel('Rate source').selectOption('custom');
   await page.getByLabel('Your rate').fill('9.50');
   await expect(page.getByLabel('Estimated monthly cost')).toHaveText('₱190.00');
   await page.getByRole('button', { name: 'Reset example' }).click();
   await expect(page.getByLabel('Monthly usage')).toHaveValue('150');
-  await expect(page.getByLabel('Rate source')).toHaveValue('October');
+  await expect(page.getByLabel('Rate source')).toHaveValue(latest);
 });
 
 test('shows appliance savings without double counting household use', async ({

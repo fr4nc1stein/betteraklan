@@ -1,18 +1,6 @@
-// AKELCO Power Rates, residential “21 KWH UP” column, checked 6 Dec 2026.
-// Use the monthly rows, not the conflicting September headline.
-export const rateYear = 2026;
-export const rates = {
-  January: 14.8495,
-  February: 12.6455,
-  March: 12.9426,
-  April: 12.0974,
-  May: 11.5099,
-  June: 12.1061,
-  July: 13.3448,
-  August: 15.1481,
-  September: 15.1081,
-  October: 15.0685,
-};
+import rates from '@/data/akelco.json';
+
+export { rates };
 
 export type RateChoice = keyof typeof rates | 'custom';
 

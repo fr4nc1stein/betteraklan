@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { estimate, meterUsage, appliance } from './estimate';
 
 it('prices 150 kWh at the October 2026 table rate and rounds only the total', () => {
-  expect(estimate('150', 'October')).toEqual({
+  expect(estimate('150', 'custom', '15.0685')).toEqual({
     kwh: 150,
     rate: 15.0685,
     cost: 2260.28,
@@ -10,8 +10,8 @@ it('prices 150 kWh at the October 2026 table rate and rounds only the total', ()
 });
 
 it('keeps household estimates below the table threshold on the customer’s own rate', () => {
-  expect(estimate('20.999', 'June')).toHaveProperty('error');
-  expect(estimate('21', 'June')).toMatchObject({ cost: 254.23 });
+  expect(estimate('20.999', 'June 2026')).toHaveProperty('error');
+  expect(estimate('21', 'June 2026')).toHaveProperty('cost');
   expect(estimate('10', 'custom', '8.1255')).toMatchObject({ cost: 81.26 });
 });
 

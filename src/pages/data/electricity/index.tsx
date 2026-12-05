@@ -6,17 +6,11 @@ import { Panel, SegmentedSwitch } from '@/components/data-display/DataBlocks';
 import { PageHead } from '@/components/site';
 import { cn } from '@/lib/utils';
 
-import {
-  appliance,
-  estimate,
-  meterUsage,
-  RateChoice,
-  rates,
-  rateYear,
-} from './estimate';
+import { appliance, estimate, meterUsage, RateChoice, rates } from './estimate';
 
 const months = Object.keys(rates) as (keyof typeof rates)[];
 const latestMonth = months[months.length - 1];
+const years = [...new Set(months.map(m => m.slice(-4)))];
 const peak = Math.max(...Object.values(rates));
 const money = new Intl.NumberFormat('en-PH', {
   style: 'currency',
@@ -156,7 +150,7 @@ function History({
       title='AKELCO residential rates'
       action={
         <span className='text-sm font-medium text-ba-muted'>
-          {rateYear} · ₱/kWh
+          {years.length === 1 ? years[0] + ' · ' : ''}₱/kWh
         </span>
       }
     >
@@ -174,8 +168,6 @@ function History({
               aria-pressed={choice === month}
               aria-label={
                 month +
-                ' ' +
-                rateYear +
                 ', ₱' +
                 rates[month].toFixed(4) +
                 ' per kWh' +
@@ -191,7 +183,12 @@ function History({
                   : 'text-ba-body'
               )}
             >
-              <span>{month.slice(0, 3)}</span>
+              <span>
+                {month.slice(0, 3)}
+                {years.length > 1 && (
+                  <span className='block text-xs'>{month.slice(-4)}</span>
+                )}
+              </span>
               <span className='rounded-full bg-ba-surface'>
                 <span
                   className={cn(
@@ -234,7 +231,7 @@ export default function ElectricityPage() {
         }
       : estimate(kwh, choice, custom);
   const rate = 'error' in bill ? null : bill.rate;
-  const source = choice === 'custom' ? 'My bill rate' : choice + ' ' + rateYear;
+  const source = choice === 'custom' ? 'My bill rate' : choice;
   function reset() {
     setMode('usage');
     setUsage('150');
@@ -311,7 +308,7 @@ export default function ElectricityPage() {
                   <option value='custom'>My bill rate</option>
                   {[...months].reverse().map(m => (
                     <option key={m} value={m}>
-                      {m.slice(0, 3)} {rateYear} · ₱{rates[m].toFixed(4)}/kWh
+                      {m.slice(0, 3)} {m.slice(-4)} · ₱{rates[m].toFixed(4)}/kWh
                     </option>
                   ))}
                 </select>
@@ -386,11 +383,11 @@ export default function ElectricityPage() {
           >
             AKELCO power rates <ArrowUpRight aria-hidden className='size-4' />
           </a>
-          <span> · Checked 6 December 2026</span>
+          <span> · Reviewed rates through {latestMonth}</span>
           <p>
-            We use the monthly residential table. AKELCO’s September banner
-            shows ₱15.0685, which matches the October row. The September row
-            shows ₱15.1081. Rates after October were unavailable when checked.
+            We use the monthly residential table. New rates appear after review.
+            On 6 December 2026, the September banner showed ₱15.0685, matching
+            the October row. The September row showed ₱15.1081.
           </p>
           <p>
             For use below 21 kWh or a discounted rate, enter the rate from your
