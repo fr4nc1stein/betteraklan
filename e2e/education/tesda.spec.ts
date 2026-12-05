@@ -58,9 +58,14 @@ test('chart filters the download and empty searches can be cleared', async ({
   await page
     .getByRole('button', { name: 'Qualification', exact: true })
     .press('Enter');
-  await page.getByRole('button', { name: 'NC III', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'NC III', exact: true })
+    .press('Enter');
+  await expect(page.getByLabel('Qualification', { exact: true })).toHaveValue(
+    'NC III'
+  );
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download CSV' }).click();
+  await page.getByRole('button', { name: 'Download CSV' }).press('Enter');
   const csv = await readFile(await (await download).path(), 'utf8');
   const records = csv.trimEnd().split('\n').slice(1);
   expect(records).toHaveLength(
