@@ -71,6 +71,7 @@ const PREVIEW: Record<SearchKind, number> = {
   getting: 4,
   services: 3,
   offices: 3,
+  health: 3,
 };
 const PAGE_SIZE = 20;
 
@@ -87,9 +88,13 @@ const BROWSE: Record<SearchKind, { href: string; text: string }> = {
     href: '/tourism/getting-here',
     text: 'Airports, flights and the jetty port',
   },
+  health: {
+    href: '/map?directory=health',
+    text: 'Hospitals and health centres on the map',
+  },
   offices: {
     href: '/government/departments',
-    text: 'Provincial offices and town halls',
+    text: 'Provincial departments and offices',
   },
 };
 
@@ -188,7 +193,7 @@ const ResultList: FC<{ kind: SearchKind; hits: SearchHit[] }> = ({
       </ul>
     );
   }
-  if (kind === 'stays' || kind === 'offices') {
+  if (kind === 'stays' || kind === 'offices' || kind === 'health') {
     return (
       <ul className='flex flex-col divide-y divide-ba-line overflow-hidden rounded-2xl border border-ba-line bg-white'>
         {hits.map(h => (

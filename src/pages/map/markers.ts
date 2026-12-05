@@ -95,3 +95,13 @@ export const youAreHereIcon = L.divIcon({
   iconSize: [18, 18],
   iconAnchor: [9, 9],
 });
+
+/** Distinguish civic buildings from health facilities even without colour. */
+export const hallIcon = roundIcon(
+  'ba-pin--hall',
+  svg('<path d="M3 9h18L12 3 3 9ZM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20"/>')
+);
+export const healthIcon = roundIcon(
+  'ba-pin--health',
+  svg('<path d="M3 12h5l3-8 3 16 3-8h4"/>')
+);

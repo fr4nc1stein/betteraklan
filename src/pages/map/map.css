@@ -88,6 +88,20 @@
   box-shadow: 0 2px 6px rgba(10, 23, 51, 0.18);
 }
 
+@media (max-width: 1199px) {
+  .ba-selected__label {
+    top: 48px;
+    left: 50%;
+    width: max-content;
+    max-width: min(270px, 80vw);
+    transform: translateX(-50%);
+    border-radius: 12px;
+    white-space: normal;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
+
 .ba-town-label {
   position: absolute;
   display: flex;
@@ -144,4 +158,12 @@
 
 .ba-map .leaflet-control-attribution a {
   color: #5b6474;
+}
+
+.ba-pin--hall {
+  background: var(--color-ba-navy);
+}
+
+.ba-pin--health {
+  background: var(--color-ba-red);
 }

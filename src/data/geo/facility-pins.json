@@ -1,0 +1,217 @@
+{
+  "hall-makato": {
+    "lat": 11.712456,
+    "lon": 122.29285,
+    "osm": "way/546876578"
+  },
+  "hall-tangalan": {
+    "lat": 11.777419,
+    "lon": 122.260851,
+    "osm": "way/561408625"
+  },
+  "hall-ibajay": {
+    "lat": 11.82184,
+    "lon": 122.161402,
+    "osm": "way/881189002"
+  },
+  "hall-buruanga": {
+    "lat": 11.844668,
+    "lon": 121.888664,
+    "osm": "way/245879616"
+  },
+  "hall-madalag": {
+    "lat": 11.527286,
+    "lon": 122.30618,
+    "osm": "way/676963366"
+  },
+  "hall-altavas": {
+    "lat": 11.538425,
+    "lon": 122.487691,
+    "osm": "way/959005877"
+  },
+  "hall-batan": {
+    "lat": 11.586959,
+    "lon": 122.4964,
+    "osm": "way/246505631"
+  },
+  "hall-banga": {
+    "lat": 11.639796,
+    "lon": 122.332348,
+    "osm": "way/616461676"
+  },
+  "hall-malinao": {
+    "lat": 11.6432,
+    "lon": 122.309095,
+    "osm": "way/876571653"
+  },
+  "hall-new-washington": {
+    "lat": 11.647973,
+    "lon": 122.433774,
+    "osm": "way/246418743"
+  },
+  "hall-lezo": {
+    "lat": 11.666374,
+    "lon": 122.328144,
+    "osm": "way/246740541"
+  },
+  "hall-numancia": {
+    "lat": 11.703831,
+    "lon": 122.328728,
+    "osm": "way/646650687"
+  },
+  "hall-kalibo": {
+    "lat": 11.708661,
+    "lon": 122.366893,
+    "osm": "way/50898392"
+  },
+  "acmh": {
+    "lat": 11.70091,
+    "lon": 122.37765,
+    "webgis": "Aklan Cooperative Mission Hospital"
+  },
+  "apmc": {
+    "lat": 11.698321,
+    "lon": 122.374273,
+    "osm": "way/1357718378"
+  },
+  "buruanga-hospital": {
+    "lat": 11.843873,
+    "lon": 121.888697,
+    "osm": "way/245879619"
+  },
+  "tirol": {
+    "lat": 11.960748,
+    "lon": 121.927707,
+    "osm": "way/1548060546"
+  },
+  "diapo": {
+    "lat": 11.523634,
+    "lon": 122.304348,
+    "osm": "relation/14107694"
+  },
+  "drstmh": {
+    "lat": 11.70562,
+    "lon": 122.365867,
+    "osm": "way/583105655"
+  },
+  "ramos": {
+    "lat": 11.534443,
+    "lon": 122.479735,
+    "osm": "way/1391753602"
+  },
+  "ibajay-hospital": {
+    "lat": 11.81124,
+    "lon": 122.153571,
+    "osm": "way/1452246974"
+  },
+  "libacao-infirmary": {
+    "lat": 11.480322,
+    "lon": 122.305468,
+    "osm": "way/1454089438"
+  },
+  "malay-hospital": {
+    "lat": 11.903857,
+    "lon": 121.925542,
+    "osm": "node/4110754257"
+  },
+  "panay-health": {
+    "lat": 11.691588,
+    "lon": 122.36799,
+    "osm": "way/791925491"
+  },
+  "saint-gabriel-boracay": {
+    "lat": 11.95172,
+    "lon": 121.933149,
+    "osm": "way/684303396"
+  },
+  "saint-gabriel-kalibo": {
+    "lat": 11.708921,
+    "lon": 122.364664,
+    "osm": "way/563915649"
+  },
+  "saint-jude": {
+    "lat": 11.708095,
+    "lon": 122.362103,
+    "osm": "way/793946581"
+  },
+  "altavas-rhu": {
+    "lat": 11.53907,
+    "lon": 122.4867,
+    "webgis": "Altavas Rural Health Unit"
+  },
+  "banga-rhu": {
+    "lat": 11.639934,
+    "lon": 122.332561,
+    "osm": "way/616461675"
+  },
+  "batan-health": {
+    "lat": 11.58651,
+    "lon": 122.49545,
+    "webgis": "Batan Rural Health Unit"
+  },
+  "buruanga-pcf": {
+    "lat": 11.84367,
+    "lon": 121.88874,
+    "webgis": "Buruanga Municipal Health Office And Birthing Facility"
+  },
+  "makato-rhu": {
+    "lat": 11.711956,
+    "lon": 122.292811,
+    "osm": "way/547083358"
+  },
+  "ibajay-rhu-2": {
+    "lat": 11.82163,
+    "lon": 122.16083,
+    "webgis": "Ibajay Rural Health Unit Ii"
+  },
+  "kalibo-birthing": {
+    "lat": 11.708342,
+    "lon": 122.367611,
+    "osm": "way/930666878"
+  },
+  "kalibo-rhu-1": {
+    "lat": 11.708925,
+    "lon": 122.366904,
+    "osm": "node/12884695949"
+  },
+  "lezo-rhu": {
+    "lat": 11.66685,
+    "lon": 122.32853,
+    "webgis": "Lezo Rural Health Unit"
+  },
+  "libacao-health": {
+    "lat": 11.48197,
+    "lon": 122.30512,
+    "webgis": "Libacao Rural Health Unit"
+  },
+  "madalag-pcf": {
+    "lat": 11.52377,
+    "lon": 122.3076,
+    "webgis": "Madalag Rural Health Unit"
+  },
+  "malinao-pcf": {
+    "lat": 11.64524,
+    "lon": 122.30347,
+    "webgis": "Malinao Main Health Center"
+  },
+  "nabas-pcf": {
+    "lat": 11.82599,
+    "lon": 122.09401,
+    "webgis": "Nabas Rural Health Unit"
+  },
+  "numancia-pcf": {
+    "lat": 11.70348,
+    "lon": 122.32869,
+    "webgis": "Numancia Rural Health Unit"
+  },
+  "balete-health": {
+    "lat": 11.55508,
+    "lon": 122.37914,
+    "webgis": "Balete Rural Health Unit"
+  },
+  "tangalan-rhu": {
+    "lat": 11.77721,
+    "lon": 122.2608,
+    "webgis": "Tangalan Rural Health Unit"
+  }
+}

@@ -1,6 +1,6 @@
 /**
  * Static, in-browser search across the whole site: services, things to do,
- * places to stay, towns, getting here and government offices.
+ * places to stay, towns, getting here, government offices and health facilities.
  *
  * Works with no server (the Meilisearch instance only indexes procurement /
  * DPWH data, see src/lib/meilisearch.ts). Matching is word-based across all
@@ -11,6 +11,7 @@
 import Fuse from 'fuse.js';
 import {
   BuildingIcon,
+  HeartPulseIcon,
   FileTextIcon,
   LucideIcon,
   MapPinIcon,
@@ -19,6 +20,12 @@ import {
   BedIcon,
 } from 'lucide-react';
 
+import { config } from '@/lib/lguConfig';
+import {
+  facilities,
+  facilityKeywords,
+  facilityType,
+} from '@/pages/map/facilities';
 import {
   cleanText,
   getServiceEntries,
@@ -43,7 +50,8 @@ export type SearchKind =
   | 'towns'
   | 'getting'
   | 'services'
-  | 'offices';
+  | 'offices'
+  | 'health';
 
 interface BaseItem {
   id: string;
@@ -79,7 +87,7 @@ export interface ServiceItem extends BaseItem {
 }
 
 export interface PlainItem extends BaseItem {
-  kind: 'getting' | 'offices';
+  kind: 'getting' | 'offices' | 'health';
 }
 
 export type SearchItem =
@@ -104,6 +112,13 @@ export const SEARCH_KINDS: SearchKindInfo[] = [
   { kind: 'services', label: 'Services', icon: FileTextIcon },
   { kind: 'offices', label: 'Offices', icon: BuildingIcon },
 ];
+if (config.features.map) {
+  SEARCH_KINDS.push({
+    kind: 'health',
+    label: 'Health facilities',
+    icon: HeartPulseIcon,
+  });
+}
 
 /* -------------------------------------------------------------------------- */
 /* Building the index                                                         */
@@ -380,6 +395,28 @@ function buildIndex(): Indexed[] {
     );
   }
 
+  // Town halls already have directory results below.
+  if (config.features.map) {
+    for (const f of facilities) {
+      if (!f.record) continue;
+      out.push(
+        indexed(
+          {
+            id: 'facility-' + f.id,
+            kind: 'health',
+            title: f.name,
+            subtitle: facilityType(f) + ' · ' + f.address,
+            href: '/map?facility=' + f.id,
+          },
+          [
+            [f.name, 4],
+            [facilityKeywords(f), 2],
+          ]
+        )
+      );
+    }
+  }
+
   // Offices: provincial departments and municipal halls
   for (const d of departmentsData) {
     out.push(
@@ -494,6 +531,7 @@ const emptyHits = (): Record<SearchKind, SearchHit[]> => ({
   getting: [],
   services: [],
   offices: [],
+  health: [],
 });
 
 let fuse: Fuse<Indexed> | null = null;
