@@ -1,7 +1,8 @@
 /**
  * Static, in-browser search across the whole site: services, things to do,
- * places to stay, TESDA training, towns, getting here and government offices.
+ * places to stay, towns, getting here and government offices.
  *
+ * TESDA training results include the provider and municipality for each course.
  * Works with no server (the Meilisearch instance only indexes procurement /
  * DPWH data, see src/lib/meilisearch.ts). Matching is word-based across all
  * fields of an item ("boracay resort" finds a resort whose address says
