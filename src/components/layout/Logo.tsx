@@ -3,7 +3,8 @@ import { FC } from 'react';
 import { config } from '@/lib/lguConfig';
 import { cn } from '@/lib/utils';
 
-const LOGO_ART = '/betteraklan-logo.png';
+/** 202×120 WebP (~13 KB); the 597px PNG stays for social cards. */
+const LOGO_ART = '/betteraklan-logo.webp';
 
 interface LogoProps {
   /** light = for white headers; dark = artwork on a white tile for navy */
@@ -28,8 +29,11 @@ export const Logo: FC<LogoProps> = ({
   const art = (
     <img
       src={LOGO_ART}
+      width={202}
+      height={120}
       alt=''
       aria-hidden='true'
+      decoding='async'
       className={cn(
         'object-contain',
         dark ? 'h-8 w-[54px]' : small ? 'h-9 w-[60px]' : 'h-10 w-[67px]'

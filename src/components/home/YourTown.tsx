@@ -63,6 +63,8 @@ const TownCard: FC<{ town: Town }> = ({ town }) => (
       {town.photo && (
         <img
           src={town.photo.src}
+          srcSet={town.photo.srcSet}
+          sizes='(min-width: 1024px) 230px, 180px'
           alt={town.photo.title}
           title={photoCredit(town.photo)}
           loading='lazy'

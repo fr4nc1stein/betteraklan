@@ -164,7 +164,7 @@ export default function CompetitivenessPage() {
                     axisLine={false}
                     tickLine={false}
                     domain={[0, scoreMax]}
-                    tick={{ fontSize: 11, fill: '#8a93a3' }}
+                    tick={{ fontSize: 11, fill: '#667085' }}
                   />
                   <Tooltip
                     cursor={{ fill: 'rgba(11, 92, 219, 0.06)' }}
@@ -228,7 +228,7 @@ export default function CompetitivenessPage() {
                     tickLine={false}
                     domain={[1, rankMax]}
                     ticks={rankTicks}
-                    tick={{ fontSize: 11, fill: '#8a93a3' }}
+                    tick={{ fontSize: 11, fill: '#667085' }}
                   />
                   <Tooltip
                     cursor={{ stroke: '#c9d0da' }}

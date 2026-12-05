@@ -204,6 +204,7 @@ export const footerNavigation = {
     {
       title: 'Resources',
       links: [
+        { label: `About ${config.lgu.name}`, href: '/about-aklan' },
         {
           label: config.lgu.officialWebsite.replace(/^https?:\/\//, ''),
           href: config.lgu.officialWebsite,

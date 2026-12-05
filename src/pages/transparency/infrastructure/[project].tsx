@@ -14,6 +14,7 @@ import {
 import {
   NotListed,
   PageHead,
+  Skeleton,
   buttonPrimary,
   buttonSecondary,
 } from '@/components/site';
@@ -245,9 +246,9 @@ export default function InfrastructureDetail() {
   if (loading)
     return (
       <div className='ba-container flex flex-col gap-4 pt-9'>
-        <div className='h-5 w-1/3 animate-pulse rounded bg-ba-surface' />
-        <div className='h-12 w-2/3 animate-pulse rounded bg-ba-surface' />
-        <div className='h-64 w-full animate-pulse rounded-[18px] bg-ba-surface' />
+        <Skeleton className='h-5 w-1/3 rounded' />
+        <Skeleton className='h-12 w-2/3 rounded' />
+        <Skeleton className='h-64 w-full rounded-[18px]' />
       </div>
     );
 

@@ -112,6 +112,8 @@ const Thumb: FC<{
     {photo ? (
       <img
         src={photo.src}
+        srcSet={photo.srcSet}
+        sizes='120px'
         alt=''
         title={photoCredit(photo)}
         loading='lazy'
