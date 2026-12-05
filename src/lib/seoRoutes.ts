@@ -85,6 +85,10 @@ const STATIC: Record<string, RouteSeo> = {
     title: withBrand(`${lgu} Tourism: Boracay, Ati-Atihan & 17 Towns`),
     description: `Plan a trip to ${lgu}: Boracay's beaches, waterfalls and mangroves, the Ati-Atihan and town festival calendar, places to stay and how to get here.`,
   },
+  '/tourism/explore': {
+    title: withBrand(`Explore ${lgu}: Interactive Tourism Map`),
+    description: `An interactive map of ${lgu}'s tourist spots, festivals, places to stay and local products across all 17 towns, with search, Near me and a trip planner.`,
+  },
   '/tourism/accommodations/boracay': {
     title: withBrand('Where to Stay in Boracay: DOT-Listed Hotels'),
     description:

@@ -46,6 +46,7 @@ export function getSiteRoutes(): SiteRoute[] {
 
   if (f.tourism) {
     paths.add('/tourism');
+    paths.add('/tourism/explore');
     paths.add('/tourism/accommodations/boracay');
     paths.add('/tourism/accommodations/mainland');
     for (const t of towns) paths.add(`/tourism/${t.slug}`);
