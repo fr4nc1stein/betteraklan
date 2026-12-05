@@ -100,10 +100,11 @@ test('site search links to a registered provider', async ({ page }) => {
 test('opens training from Services and filters by a municipality bar', async ({
   page,
 }) => {
-  await page.goto('/services', { waitUntil: 'domcontentloaded' });
+  await page.goto('/services', { waitUntil: 'load' });
   const menu = page.getByRole('button', { name: 'Open menu' });
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
-  if (await menu.isVisible()) await menu.click();
+  if (await page.evaluate(() => matchMedia('(width < 80rem)').matches))
+    await menu.click();
   await page
     .getByRole('button', { name: 'Services', exact: true })
     .press('Enter');

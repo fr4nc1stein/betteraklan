@@ -1,6 +1,6 @@
 /**
  * Static, in-browser search across the whole site: services, things to do,
- * places to stay, towns, getting here and government offices.
+ * places to stay, TESDA training, towns, getting here and government offices.
  *
  * Works with no server (the Meilisearch instance only indexes procurement /
  * DPWH data, see src/lib/meilisearch.ts). Matching is word-based across all
@@ -28,7 +28,7 @@ import {
 } from '@/pages/services/serviceModel';
 
 import airportsData from '@/data/airports.json';
-import { programs, finder } from '@/pages/education/tesda/training';
+import { finder, ncLevel, programs } from '@/pages/education/tesda/training';
 import departmentsData from '@/data/directory/departments.json';
 import municipalOffices from '@/data/directory/municipal.json';
 import { municipalityPhotos, Photo, photos } from '@/data/photos';
@@ -553,6 +553,15 @@ export function searchSite(query: string): SiteSearchResult {
     scored = fuse
       .search(tokens.join(' '), { limit: 60 })
       .map(r => ({ item: r.item.item, score: 1 - (r.score ?? 1) }));
+  }
+
+  // Prefix and fuzzy matches must not turn NC I into NC II or NC III.
+  const qualification = ncLevel(query);
+  if (qualification) {
+    scored = scored.filter(
+      ({ item }) =>
+        item.kind !== 'training' || ncLevel(item.title) === qualification
+    );
   }
 
   scored.sort(

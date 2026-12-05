@@ -9,6 +9,14 @@ export const checked = '2026-12-05';
 export const verifyUrl = (name = '') =>
   registry + encodeURIComponent(name) + '&SearchLoc=Aklan';
 
+/** Extract an explicit National Certificate level from a title or search query. */
+export const ncLevel = (text: string) =>
+  text
+    .match(/\bNC\s+(IV|III|II|I)\b/i)?.[0]
+    .toUpperCase()
+    .replace(/\s+/g, ' ');
+
+/** Only TESDA's explicit MTP prefix indicates mobile training in this snapshot. */
 export const isMobileTraining = (course: string) => /^MTP-/.test(course);
 
 export const programs = providers
@@ -20,8 +28,7 @@ export const programs = providers
         ...location,
         course,
         mobile: isMobileTraining(course),
-        level:
-          course.match(/\bNC (?:IV|III|II|I)\b/i)?.[0].toUpperCase() ?? 'Other',
+        level: ncLevel(course) ?? 'Other',
       }))
     )
   )

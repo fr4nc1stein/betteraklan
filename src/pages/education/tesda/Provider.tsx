@@ -12,7 +12,12 @@ import { finder, isMobileTraining, providers, verifyUrl } from './training';
 import { RegistryNote } from './RegistryNote';
 
 /** Keep numbers tied to the exact address and courses printed alongside them. */
-export function Provider({ slug }: { slug: string }) {
+export function Provider({
+  slug,
+}: {
+  /** Provider name slug from the route. */
+  slug: string;
+}) {
   const { search } = useLocation();
   const provider = providers.find(p => p.slug === slug);
   const title = provider?.name ?? 'Training provider not found';

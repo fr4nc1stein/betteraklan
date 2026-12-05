@@ -12,7 +12,9 @@ export function ProgramStats({
   rows,
   select,
 }: {
+  /** Every match, including rows beyond the current page. */
   rows: Program[];
+  /** Apply the selected bar as a directory filter. */
   select: (key: 'town' | 'level', value: string) => void;
 }) {
   const [group, setGroup] = useState<'town' | 'level'>('town');

@@ -60,7 +60,7 @@ export default function TrainingFinder() {
             <select
               key={key}
               aria-label={key === 'town' ? 'Municipality' : 'Qualification'}
-              className='min-h-11 rounded-[10px] border border-ba-line bg-white px-3'
+              className='min-h-11 rounded-[10px] border border-ba-line bg-ba-surface px-3'
               value={params.get(key) ?? ''}
               onChange={event => update(key, event.target.value)}
             >
