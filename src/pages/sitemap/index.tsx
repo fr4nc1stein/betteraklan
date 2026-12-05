@@ -219,6 +219,12 @@ const SitemapPage: FC = () => {
           description: 'Educational services and scholarships',
         },
         {
+          title: 'TESDA training',
+          url: '/education/tesda',
+          description:
+            'Find registered programs and training providers in Aklan',
+        },
+        {
           title: 'Employment',
           url: '/services?category=employment',
           description: 'Job search and employment services',

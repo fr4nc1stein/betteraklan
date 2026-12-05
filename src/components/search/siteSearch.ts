@@ -17,6 +17,7 @@ import {
   PlaneIcon,
   SparklesIcon,
   BedIcon,
+  GraduationCapIcon,
 } from 'lucide-react';
 
 import {
@@ -27,6 +28,7 @@ import {
 } from '@/pages/services/serviceModel';
 
 import airportsData from '@/data/airports.json';
+import { programs, finder } from '@/pages/education/tesda/training';
 import departmentsData from '@/data/directory/departments.json';
 import municipalOffices from '@/data/directory/municipal.json';
 import { municipalityPhotos, Photo, photos } from '@/data/photos';
@@ -40,6 +42,7 @@ import municipalitiesData from '@/data/tourism/municipalities.json';
 export type SearchKind =
   | 'things'
   | 'stays'
+  | 'training'
   | 'towns'
   | 'getting'
   | 'services'
@@ -85,6 +88,7 @@ export interface PlainItem extends BaseItem {
 export type SearchItem =
   | ThingItem
   | StayItem
+  | (BaseItem & { kind: 'training' })
   | TownItem
   | ServiceItem
   | PlainItem;
@@ -99,6 +103,7 @@ export interface SearchKindInfo {
 export const SEARCH_KINDS: SearchKindInfo[] = [
   { kind: 'things', label: 'Things to do', icon: SparklesIcon },
   { kind: 'stays', label: 'Places to stay', icon: BedIcon },
+  { kind: 'training', label: 'TESDA training', icon: GraduationCapIcon },
   { kind: 'towns', label: 'Towns', icon: MapPinIcon },
   { kind: 'getting', label: 'Getting here', icon: PlaneIcon },
   { kind: 'services', label: 'Services', icon: FileTextIcon },
@@ -181,6 +186,25 @@ const indexed = (item: SearchItem, fields: [string, number][]): Indexed => {
 
 function buildIndex(): Indexed[] {
   const out: Indexed[] = [];
+  programs.forEach(({ name, course, slug, town, mobile }, i) => {
+    out.push(
+      indexed(
+        {
+          id: `training-${i}`,
+          kind: 'training',
+          title: course,
+          subtitle: `${name} · ${town}`,
+          href: `${finder}/${slug}?q=${encodeURIComponent(course)}`,
+        },
+        [
+          [course, 4],
+          [name, 2],
+          [town, 1],
+          [mobile ? 'TESDA mobile training program' : 'TESDA training', 1],
+        ]
+      )
+    );
+  });
 
   const stays = accommodationsData as {
     name: string;
@@ -490,6 +514,7 @@ export interface SiteSearchResult {
 const emptyHits = (): Record<SearchKind, SearchHit[]> => ({
   things: [],
   stays: [],
+  training: [],
   towns: [],
   getting: [],
   services: [],

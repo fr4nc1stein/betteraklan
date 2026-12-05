@@ -1,0 +1,820 @@
+[
+  {
+    "name": "ADC Farm",
+    "slug": "adc-farm",
+    "listings": [
+      {
+        "town": "Balete",
+        "address": "Calizo, Balete, Aklan",
+        "phone": "9184979126",
+        "courses": [
+          "Coco Husk Production Processing and Marketing",
+          "Coco Shell Accessories Production and Marketing"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ADC Farm Training and Assessment Center Inc.",
+    "slug": "adc-farm-training-and-assessment-center-inc",
+    "listings": [
+      {
+        "town": "Balete",
+        "address": "Calizo, Balete, Aklan",
+        "phone": "9184979126",
+        "courses": ["Coconut Production Level II"]
+      }
+    ]
+  },
+  {
+    "name": "Adolphus International Technical Institute, Inc.",
+    "slug": "adolphus-international-technical-institute-inc",
+    "listings": [
+      {
+        "town": "Numancia",
+        "address": "222 Laguinbanua West, Numancia, Aklan",
+        "phone": "09338640098/09778408829",
+        "courses": [
+          "Driving (Passenger Bus/Straight Truck) NC III",
+          "Driving NC II",
+          "MTP-Driving (Passenger Bus/Straight Truck) NC III",
+          "MTP-Driving NC II"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Aklan Catholic College, Inc.",
+    "slug": "aklan-catholic-college-inc",
+    "listings": [
+      {
+        "town": "Kalibo",
+        "address": "Archbishop Gabriel M. Reyes St., Kalibo, Aklan",
+        "phone": "(036)268-4152/268-4010",
+        "courses": [
+          "Bartending NC II",
+          "Bread and Pastry Production NC II",
+          "Cookery NC II",
+          "English Language Proficiency",
+          "Food and Beverage Services NC II",
+          "Health Care Services NC II",
+          "Housekeeping NC II"
+        ]
+      },
+      {
+        "town": "Kalibo",
+        "address": "Archbishop Gabriel M. Reyes St., Kalibo, Aklan",
+        "phone": "268-4152/268-9171",
+        "courses": [
+          "Bookkeeping NC III",
+          "Computer Systems Servicing NC II",
+          "Events Management Services NC III",
+          "Hilot (Wellness Massage) NC II",
+          "Security Services NC I",
+          "Security Services NC II",
+          "Tourism Promotion Services NC II"
+        ]
+      },
+      {
+        "town": "Kalibo",
+        "address": "Archbishop Gabriel Reyes St., Kalibo, Aklan",
+        "phone": "(036)268-4152/268-4010",
+        "courses": ["Driving NC II", "Front Office Services NC II"]
+      }
+    ]
+  },
+  {
+    "name": "Aklan State University",
+    "slug": "aklan-state-university",
+    "listings": [
+      {
+        "town": "Banga",
+        "address": "Main Campus, Banga, Aklan",
+        "phone": "036-272-5277",
+        "courses": [
+          "Abaca Fiber Classifying and Grading Level II",
+          "Agricultural Crops Production NC I",
+          "Agricultural Crops Production NC II",
+          "Agricultural Crops Production NC III",
+          "Organic Agriculture Production NC II"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Arwan Cristan Japanese Language Traiing Center Inc.",
+    "slug": "arwan-cristan-japanese-language-traiing-center-inc",
+    "listings": [
+      {
+        "town": "Kalibo",
+        "address": "Jaime Cardinal Sin Aee., Andagao Kalibo Aklan",
+        "phone": "9621162170",
+        "courses": ["Japanese Language A1 Level", "Japanese Language A2 Level"]
+      }
+    ]
+  },
+  {
+    "name": "Arwan Cristan Japanese Language Traiing Center Inc.-Buruanga Branch",
+    "slug": "arwan-cristan-japanese-language-traiing-center-inc-buruanga-branch",
+    "listings": [
+      {
+        "town": "Buruanga",
+        "address": "Katipunan, Buruanga, Aklan",
+        "phone": "9630303116",
+        "courses": ["Japanese Language A1 Level", "Japanese Language A2 Level"]
+      }
+    ]
+  },
+  {
+    "name": "Boracay Coco English Corporation",
+    "slug": "boracay-coco-english-corporation",
+    "listings": [
+      {
+        "town": "Malay",
+        "address": "Brgy. Manocmanoc, Boracay Island, Malay,Aklan, Philippines",
+        "phone": "9397933377",
+        "courses": [
+          "English as Second Language Advanced (C1) Level",
+          "English as a Second Language Beginner (A1 And A2) Level",
+          "English as a Second Language Intermediate (B1 and B2) Level"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Boracay Skills Academy Corp.",
+    "slug": "boracay-skills-academy-corp",
+    "listings": [
+      {
+        "town": "Malay",
+        "address": "Station 2, Sitio Manggayad, Brgy., Balabag, Boracay Island, Malay Aklan",
+        "phone": "9189856347",
+        "courses": ["E-Commerce Operations Level III"]
+      }
+    ]
+  },
+  {
+    "name": "Colegio De Santa Ana De Nabas Inc.",
+    "slug": "colegio-de-santa-ana-de-nabas-inc",
+    "listings": [
+      {
+        "town": "Nabas",
+        "address": "Toledo, Nabas, Aklan",
+        "phone": "9305985018",
+        "courses": ["Bookkeeping NC III"]
+      }
+    ]
+  },
+  {
+    "name": "Cruziseden Integrated Farm Training Center Inc.",
+    "slug": "cruziseden-integrated-farm-training-center-inc",
+    "listings": [
+      {
+        "town": "Malinao",
+        "address": "102 Cogon Elawod Cogon, Malinao, Aklan",
+        "phone": "0916301822 7",
+        "courses": [
+          "Bookkeeping NC III",
+          "MTP-Bookkeeping NC III",
+          "MTP-Organic Agriculture Production NC II",
+          "Organic Agriculture Production NC II"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Fitworks Institute of Technology Inc.",
+    "slug": "fitworks-institute-of-technology-inc",
+    "listings": [
+      {
+        "town": "Altavas",
+        "address": "Greencafe and Integrated Farm, Sitio Ma-Abaca, Barangay Lupo, Altavas, Aklan",
+        "phone": "099 1667 6219",
+        "courses": [
+          "Agricultural Crops Production NC II",
+          "Hilot (Wellness Massage) NC II"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "GLS Training Center Inc.",
+    "slug": "gls-training-center-inc",
+    "listings": [
+      {
+        "town": "New Washington",
+        "address": "GLS Agricultural Integrated Farm Tabiling Mataphao 1, New Washington, Aklan",
+        "phone": "9985690319",
+        "courses": ["Agricultural Crops Production NC II"]
+      }
+    ]
+  },
+  {
+    "name": "Golden Rule Training and Assessment Center Inc.",
+    "slug": "golden-rule-training-and-assessment-center-inc",
+    "listings": [
+      {
+        "town": "Kalibo",
+        "address": "Ground Floor Jaime Cardinal Sin Avenue Andagaw, Kalibo, Aklan",
+        "phone": "9622846650",
+        "courses": [
+          "Bookkeeping NC III",
+          "MTP-Bookkeeping NC III",
+          "MTP-Trainers Methodology Level I",
+          "Trainers Methodology Level I"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Golez Carillo Career Center Inc.",
+    "slug": "golez-carillo-career-center-inc",
+    "listings": [
+      {
+        "town": "Kalibo",
+        "address": "Starglow Compound, Old Buswang, Kalibo, Aklan",
+        "phone": "034-447-5430",
+        "courses": [
+          "Caregiving NC II",
+          "Early Childhood Care and Development Services NC III",
+          "MTP-Caregiving NC II",
+          "MTP-Early Childhood Care and Development Services NC III"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Hospitality Academy Inc.",
+    "slug": "hospitality-academy-inc",
+    "listings": [
+      {
+        "town": "Malay",
+        "address": "Station 1 Balabag, Malay, Aklan",
+        "phone": "9690276152",
+        "courses": ["Food and Beverage Services NC II", "Housekeeping NC II"]
+      }
+    ]
+  },
+  {
+    "name": "Ibajay Academy, Inc.",
+    "slug": "ibajay-academy-inc",
+    "listings": [
+      {
+        "town": "Ibajay",
+        "address": "Solidum Street, Poblacion, Ibajay, Aklan",
+        "phone": "(036)289-2795",
+        "courses": [
+          "Driving NC II",
+          "MTP-Driving NC II",
+          "MTP-Shielded Metal Arc Welding (SMAW) NC I",
+          "MTP-Shielded Metal Arc Welding (SMAW) NC II",
+          "Shielded Metal Arc Welding (SMAW) NC I",
+          "Shielded Metal Arc Welding (SMAW) NC II"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Irenaeus College Inc. - Aklan Branch",
+    "slug": "irenaeus-college-inc-aklan-branch",
+    "listings": [
+      {
+        "town": "Banga",
+        "address": "Lapnag, Banga, Aklan",
+        "phone": "09338646737/ 09204044415",
+        "courses": [
+          "Agricultural Crops Production NC I",
+          "Agricultural Crops Production NC II",
+          "MTP-Agricultural Crops Production NC I",
+          "MTP-Agricultural Crops Production NC II"
+        ]
+      },
+      {
+        "town": "Banga",
+        "address": "Lapnag, Banga, Aklan",
+        "phone": "9338646737",
+        "courses": ["Barista NC II"]
+      }
+    ]
+  },
+  {
+    "name": "Irenaeus College Inc. - Numancia Branch",
+    "slug": "irenaeus-college-inc-numancia-branch",
+    "listings": [
+      {
+        "town": "Numancia",
+        "address": "Bulwang, Numancia, Aklan",
+        "phone": "9338646737",
+        "courses": [
+          "Agricultural Crops Production NC II",
+          "MTP-Agricultural Crops Production NC II"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Joselito Alba Vocational and Technical School, Inc.",
+    "slug": "joselito-alba-vocational-and-technical-school-inc",
+    "listings": [
+      {
+        "town": "Kalibo",
+        "address": "Arch. Bishop Reyes St. Poblacion, Kalibo, Aklan",
+        "phone": "(036) 268-4320",
+        "courses": ["Food and Beverage Services NC II"]
+      }
+    ]
+  },
+  {
+    "name": "JVS Integrated Farm",
+    "slug": "jvs-integrated-farm",
+    "listings": [
+      {
+        "town": "Libacao",
+        "address": "Brgy. Guadalupe, Libacao, Aklan",
+        "phone": "9070667044",
+        "courses": [
+          "Production of High-Quality Inbred Rice, and Seed Certification, and Farm Mechanization"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Lezo MPC Farm and Gardens",
+    "slug": "lezo-mpc-farm-and-gardens",
+    "listings": [
+      {
+        "town": "Lezo",
+        "address": "Brgy. Tayhawan, Lezo, Aklan",
+        "phone": "(036)274-7282",
+        "courses": [
+          "Production of High-Quality Inbred Rice, and Seed Certification, and Farm Mechanization"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LEZO Multi-Purpose Cooperative",
+    "slug": "lezo-multi-purpose-cooperative",
+    "listings": [
+      {
+        "town": "Lezo",
+        "address": "Poblacion, Lezo, Aklan",
+        "phone": "036-274-7282/ 09097626605",
+        "courses": ["Organic Agriculture Production NC II"]
+      }
+    ]
+  },
+  {
+    "name": "Lezo Technical College, Inc.",
+    "slug": "lezo-technical-college-inc",
+    "listings": [
+      {
+        "town": "Lezo",
+        "address": "Poblacion, Lezo, Aklan",
+        "phone": "(036) 274-7021",
+        "courses": ["Food and Beverage Services NC II", "Housekeeping NC II"]
+      }
+    ]
+  },
+  {
+    "name": "Libacao College of Science and Technology",
+    "slug": "libacao-college-of-science-and-technology",
+    "listings": [
+      {
+        "town": "Libacao",
+        "address": "Poblacion, Libacao, Aklan",
+        "phone": "9177248921/ (036) -237-22-24",
+        "courses": ["Housekeeping NC II"]
+      }
+    ]
+  },
+  {
+    "name": "Life Long Education and Training Center Inc.",
+    "slug": "life-long-education-and-training-center-inc",
+    "listings": [
+      {
+        "town": "Numancia",
+        "address": "F. Carillo St., Poblacion Numancia, Aklan",
+        "phone": "9690348515",
+        "courses": [
+          "Bookkeeping NC III",
+          "MTP-Bookkeeping NC III",
+          "MTP-Trainers Methodology Level I",
+          "Trainers Methodology Level I"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Malay College",
+    "slug": "malay-college",
+    "listings": [
+      {
+        "town": "Malay",
+        "address": "Brgy. Balusbos, Malay, Aklan",
+        "phone": "288 8903",
+        "courses": ["Tourism Promotion Services NC II"]
+      }
+    ]
+  },
+  {
+    "name": "Meliton Farm and Technological Institute, Inc.",
+    "slug": "meliton-farm-and-technological-institute-inc",
+    "listings": [
+      {
+        "town": "Banga",
+        "address": "0153 Sitio Centro, Libas, Banga, Aklan",
+        "phone": "9205403386",
+        "courses": ["Organic Agriculture Production NC II"]
+      }
+    ]
+  },
+  {
+    "name": "Meliton Integrated Organic Farm",
+    "slug": "meliton-integrated-organic-farm",
+    "listings": [
+      {
+        "town": "Banga",
+        "address": "Libas, Banga, Aklan",
+        "phone": "9205403386",
+        "courses": [
+          "Production of High-Quality Inbred Rice, and Seed Certification, and Farm Mechanization"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Montfort Technical Institute (MTI), Inc.",
+    "slug": "montfort-technical-institute-mti-inc",
+    "listings": [
+      {
+        "town": "New Washington",
+        "address": "Poblacion, New Washington, Aklan",
+        "phone": "(036) 2643965/ 264-4302",
+        "courses": [
+          "Computer Systems Servicing NC II",
+          "Dressmaking NC II",
+          "Driving NC II",
+          "Electronic Products Assembly and Servicing NC II"
+        ]
+      },
+      {
+        "town": "New Washington",
+        "address": "Poblacion, New Washington, Aklan",
+        "phone": "(036) 2643965 / 36-2643403",
+        "courses": [
+          "Motorcycle/Small Engine Servicing NC II",
+          "Organic Agriculture Production NC II",
+          "Visual Graphic Design NC III"
+        ]
+      },
+      {
+        "town": "New Washington",
+        "address": "Poblacion, New Washington, Aklan",
+        "phone": "264-4302",
+        "courses": [
+          "Automotive Servicing (Chassis Repair) NC II",
+          "Automotive Servicing (Electrical Repair) NC II",
+          "Automotive Servicing (Engine Repair) NC II",
+          "Automotive Servicing NC I",
+          "Beauty Care (Nail Care) Services NC II",
+          "Driving (Passenger Bus/Straight Truck) NC III",
+          "Hairdressing NC II",
+          "Hilot (Wellness Massage) NC II",
+          "MTP-Beauty Care (Nail Care) Services NC II",
+          "MTP-Hairdressing NC II"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Motosafe Driving School Inc.",
+    "slug": "motosafe-driving-school-inc",
+    "listings": [
+      {
+        "town": "Kalibo",
+        "address": "Eastern Terminal, San Lorenzo Drive, Andagaw, Kalibo, Aklan",
+        "phone": "9985502101",
+        "courses": [
+          "Bookkeeping NC III",
+          "Driving (Passenger Bus/Straight Truck) NC III",
+          "Driving NC II",
+          "Heavy Equipment Operation (Forklift) NC II",
+          "MTP-Bookkeeping NC III",
+          "MTP-Driving (Passenger Bus/Straight Truck) NC III",
+          "MTP-Driving NC II",
+          "MTP-Heavy Equipment Operation (Forklift) NC II",
+          "Motorcycle Driving Level II"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Northwestern Training Center Inc.",
+    "slug": "northwestern-training-center-inc",
+    "listings": [
+      {
+        "town": "Kalibo",
+        "address": "16 Jaime Cardinal Sin., Estancia, Kalibo, Kalibo (Capital) Aklan",
+        "phone": "9192469279",
+        "courses": [
+          "Electrical Installation and Maintenance NC II",
+          "MTP-Electrical Installation and Maintenance NC II",
+          "Shielded Metal Arc Welding (SMAW) NC I",
+          "Shielded Metal Arc Welding (SMAW) NC II"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Northwestern Visayan Colleges",
+    "slug": "northwestern-visayan-colleges",
+    "listings": [
+      {
+        "town": "Kalibo",
+        "address": "F. Quimpo Avenue, Estancia, Kalibo Aklan",
+        "phone": "36-2685153 / 36-2623439",
+        "courses": [
+          "Bookkeeping NC III",
+          "Events Management Services NC III",
+          "Food and Beverage Services NC II",
+          "Housekeeping NC II",
+          "MTP-Bookkeeping NC III"
+        ]
+      },
+      {
+        "town": "Kalibo",
+        "address": "F. Quimpo Avenue, Estancia, Kalibo Aklan",
+        "phone": "(036)262-3439/268-5153",
+        "courses": [
+          "Computer Systems Servicing NC II",
+          "Contact Center Services NC II",
+          "Customer Services NC II",
+          "Driving NC II",
+          "Food and Beverage Services NC III",
+          "Housekeeping NC III",
+          "Real Estate Services NC II",
+          "Tourism Promotion Services NC II",
+          "Visual Graphic Design NC III"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Philippine Pacific International Training School Inc.",
+    "slug": "philippine-pacific-international-training-school-inc",
+    "listings": [
+      {
+        "town": "Kalibo",
+        "address": "APC Compound San Lorenzo Drive Andagaw, Kalibo, Aklan",
+        "phone": "268-9386",
+        "courses": [
+          "Computer Systems Servicing NC II",
+          "Tourism Promotion Services NC II"
+        ]
+      },
+      {
+        "town": "Kalibo",
+        "address": "APC Compound San Lorenzo Drive Andagaw, Kalibo, Aklan",
+        "phone": "268-9383",
+        "courses": ["Food and Beverage Services NC II"]
+      },
+      {
+        "town": "Kalibo",
+        "address": "APC Compound San Lorenzo Drive Andagaw, Kalibo, Aklan",
+        "phone": "268-9384",
+        "courses": ["Housekeeping NC II"]
+      },
+      {
+        "town": "Kalibo",
+        "address": "APC Compound San Lorenzo Drive Andagaw, Kalibo, Aklan",
+        "phone": "268-9385",
+        "courses": ["Events Management Services NC III"]
+      }
+    ]
+  },
+  {
+    "name": "Provincial Training Center - Aklan",
+    "slug": "provincial-training-center-aklan",
+    "listings": [
+      {
+        "town": "Numancia",
+        "address": "PEO Compound Laguinbanua East Numancia, Aklan",
+        "phone": "(036) 268-1137",
+        "courses": ["Carpentry NC III"]
+      },
+      {
+        "town": "Numancia",
+        "address": "PEO Compound Laguinbanua East Numancia, Aklan",
+        "phone": "36-2681137",
+        "courses": [
+          "Agricultural Crops Production NC I",
+          "Agricultural Crops Production NC II",
+          "Agricultural Crops Production NC III",
+          "Automotive Servicing NC I",
+          "Carpentry NC II",
+          "Driving NC II",
+          "MTP-Agricultural Crops Production NC I",
+          "MTP-Carpentry NC II",
+          "MTP-Driving NC II",
+          "MTP-Electrical Installation and Maintenance NC II",
+          "MTP-Masonry NC I",
+          "MTP-Masonry NC II",
+          "MTP-Motorcycle/Small Engine Servicing NC II",
+          "MTP-Organic Agriculture Production NC II",
+          "MTP-Plumbing NC I",
+          "MTP-Plumbing NC II",
+          "MTP-Shielded Metal Arc Welding (SMAW) NC I",
+          "Masonry NC I",
+          "Motorcycle/Small Engine Servicing NC II",
+          "Organic Agriculture Production NC II",
+          "Trainers Methodology Level I"
+        ]
+      },
+      {
+        "town": "Numancia",
+        "address": "PEO Compound Laguinbanua East Numancia, Aklan",
+        "phone": "(036) 2656782/ 268-1137",
+        "courses": [
+          "Electrical Installation and Maintenance NC II",
+          "Masonry NC II",
+          "Plumbing NC I",
+          "Plumbing NC II",
+          "Shielded Metal Arc Welding (SMAW) NC I",
+          "Shielded Metal Arc Welding (SMAW) NC II"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "PS Farm Training and Assessment Center Inc.",
+    "slug": "ps-farm-training-and-assessment-center-inc",
+    "listings": [
+      {
+        "town": "Ibajay",
+        "address": "Purok 1, Baybay San Isidro, Ibajay, Aklan",
+        "phone": "036-268-8936",
+        "courses": [
+          "Agricultural Crops Production NC II",
+          "Organic Agriculture Production NC II"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "RN International Training & Assessment Center, Inc.",
+    "slug": "rn-international-training-assessment-center-inc",
+    "listings": [
+      {
+        "town": "Kalibo",
+        "address": "Jaime Cardinal Sin Avenue, Diversion Road Brgy. Caano, Kalibo, Aklan",
+        "phone": "9487526296",
+        "courses": [
+          "Caregiving NC II",
+          "Domestic Work NC II",
+          "Housekeeping NC II",
+          "MTP-Caregiving NC II",
+          "MTP-Domestic Work NC II",
+          "MTP-Housekeeping NC II"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Saint Gabriel College, Inc.",
+    "slug": "saint-gabriel-college-inc",
+    "listings": [
+      {
+        "town": "Kalibo",
+        "address": "Old Buswang, Kalibo, Aklan",
+        "phone": "(036) 2689055",
+        "courses": [
+          "Barangay Health Services NC II",
+          "Bookkeeping NC III",
+          "Caregiving NC II",
+          "Driving NC II",
+          "Early Childhood Care and Development Services NC III",
+          "Emergency Medical Services NC II",
+          "Emergency Medical Services NC III",
+          "Health Care Services NC II",
+          "MTP-Bookkeeping NC III",
+          "MTP-Early Childhood Care and Development Services NC III",
+          "MTP-Emergency Medical Services NC II",
+          "MTP-Emergency Medical Services NC III",
+          "MTP-Massage Therapy NC II",
+          "Massage Therapy NC II",
+          "Pharmacy Services NC III"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "San Lorenzo College of Iloilo City, Inc.",
+    "slug": "san-lorenzo-college-of-iloilo-city-inc",
+    "listings": [
+      {
+        "town": "Kalibo",
+        "address": "0749 D. Maagma St., Kalibo, Aklan",
+        "phone": "36-2686541",
+        "courses": ["Caregiving NC II"]
+      }
+    ]
+  },
+  {
+    "name": "St. Anne Business Institute Inc.",
+    "slug": "st-anne-business-institute-inc",
+    "listings": [
+      {
+        "town": "Nabas",
+        "address": "Brgy. Toledo, Nabas, Aklan",
+        "phone": "0928-9023961",
+        "courses": ["Food and Beverage Services NC II"]
+      }
+    ]
+  },
+  {
+    "name": "St. Mary Technical Institute Inc.",
+    "slug": "st-mary-technical-institute-inc",
+    "listings": [
+      {
+        "town": "Ibajay",
+        "address": "National Highway, Aquino, Ibajay, Aklan",
+        "phone": "9774767863",
+        "courses": [
+          "Driving (Passenger Bus/Straight Truck) NC III",
+          "Driving NC II",
+          "MTP-Driving (Passenger Bus/Straight Truck) NC III",
+          "MTP-Driving NC II"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "STI Education Services Group, Inc STI College-Kalibo",
+    "slug": "sti-education-services-group-inc-sti-college-kalibo",
+    "listings": [
+      {
+        "town": "Kalibo",
+        "address": "Capitol Site, Kalibo, Aklan",
+        "phone": "9998856056",
+        "courses": [
+          "Artificial Intelligence (AI) Prompting for Automation Level III",
+          "Data Collection and Annotation (Data Science/Artificial Intelligence) Level II"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "TC1 Academy Inc.",
+    "slug": "tc1-academy-inc",
+    "listings": [
+      {
+        "town": "Malay",
+        "address": "Zone 6, Balabag, Malay, Aklan",
+        "phone": "28802578",
+        "courses": ["English as Second Language Basic (A1 and A2) Level"]
+      }
+    ]
+  },
+  {
+    "name": "Verde Grande College Inc.",
+    "slug": "verde-grande-college-inc",
+    "listings": [
+      {
+        "town": "Kalibo",
+        "address": "645 Bayanihan Road, Pook, Kalibo, Aklan",
+        "phone": "(036) 268-5936",
+        "courses": [
+          "Bookkeeping NC III",
+          "Bread and Pastry Production NC II",
+          "Cookery NC II",
+          "Food Processing NC II",
+          "Food and Beverage Services NC II",
+          "Food and Beverage Services NC IV",
+          "Housekeeping NC II",
+          "Housekeeping NC III",
+          "Ship's Catering Services NC I",
+          "Trainers Methodology Level I"
+        ]
+      },
+      {
+        "town": "Kalibo",
+        "address": "645 Bayanihan Road, Pook, Kalibo, Aklan",
+        "phone": "36-2688936",
+        "courses": ["Bartending NC II", "Food and Beverage Services NC III"]
+      }
+    ]
+  },
+  {
+    "name": "Workforce Career Institute Inc.",
+    "slug": "workforce-career-institute-inc",
+    "listings": [
+      {
+        "town": "Ibajay",
+        "address": "0370 P. Tumbukon Street, Poblacion, Ibajay, Aklan",
+        "phone": "(036) 500 - 0526 / 09171553325",
+        "courses": ["Bookkeeping NC III", "Events Management Services NC III"]
+      }
+    ]
+  }
+]
