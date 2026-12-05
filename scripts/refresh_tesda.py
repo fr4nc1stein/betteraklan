@@ -23,7 +23,9 @@ def pack(rows):
     for name, course, town, address, phone in rows:
         groups[name, town, address, phone].add(course)
     providers = {}
-    for (name, town, address, phone), courses in groups.items():
+    for (name, town, address, phone), courses in sorted(
+        groups.items(), key=lambda item: (item[0][0].casefold(), item[0])
+    ):
         slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
         provider = providers.setdefault(
             slug, {"name": name, "slug": slug, "listings": []}

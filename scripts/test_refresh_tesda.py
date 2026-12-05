@@ -6,7 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock
 
-from refresh_tesda import refresh
+from refresh_tesda import pack, refresh
+from tesda_registry import collect
 
 
 def card(
@@ -133,3 +134,31 @@ class RefreshTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "slug"):
             refresh(self.folder, fetch)
         self.assertEqual([call.args[0] for call in fetch.call_args_list], [1, 2, 1, 2])
+
+    def test_complete_international_phone_is_preserved_and_partial_numbers_fail(self):
+        for phone in ["1", "1234567/09", "+63 91", "+63=1234567", "=1234567"]:
+            with (
+                self.subTest(phone=phone),
+                self.assertRaisesRegex(ValueError, "contact"),
+            ):
+                refresh(self.folder, Mock(return_value=page(card(phone=phone))))
+        updated = card(phone="+63 917 123 4567")
+        fetch = Mock(
+            side_effect=[
+                page(updated),
+                page(updated),
+                page(updated, school="Test Institute"),
+            ]
+        )
+        refresh(self.folder, fetch)
+        self.assertEqual(
+            json.loads(self.data.read_text())[0]["listings"][0]["phone"],
+            "+63 917 123 4567",
+        )
+
+    def test_reordered_contacts_and_schools_produce_identical_files(self):
+        data = page(
+            card(), card("Plumbing NC II", "7654321"), card(name="Another School")
+        )
+        rows, _ = collect(Mock(return_value=data))
+        self.assertEqual(pack(rows), pack(reversed(rows)))

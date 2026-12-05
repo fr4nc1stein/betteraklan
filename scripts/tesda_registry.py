@@ -58,6 +58,19 @@ def field(source, pattern):
     return " ".join(html.unescape(match[1]).split())
 
 
+def valid_phone(phone):
+    # Keep TESDA's punctuation and local numbers, but reject truncated components.
+    for part in phone.split("/"):
+        value = part.strip()
+        if not re.fullmatch(r"(?:\+63[ -]?)?[0-9(][0-9() -]*", value):
+            return False
+        digits = re.sub(r"\D", "", value)
+        minimum, maximum = (11, 12) if value.startswith("+63") else (7, 11)
+        if not minimum <= len(digits) <= maximum:
+            return False
+    return True
+
+
 def parse_page(page, number, total, school):
     current = int(field(page, r"Page (\d+) of \d+"))
     pages = int(field(page, r"Page \d+ of (\d+)"))
@@ -92,10 +105,14 @@ def parse_page(page, number, total, school):
                 continue
             raise ValueError("Unrecognized province in TESDA results")
         towns = [t for t in TOWNS if re.search(rf"\b{t}\b", address, re.IGNORECASE)]
-        if len(towns) != 1 or not re.search(r"\d", phone):
+        if len(towns) != 1 or not valid_phone(phone) or len(phone) > 500:
             raise ValueError("Check TESDA municipality and contact fields")
         row = Listing(name, course, towns[0], address, phone)
-        if any(not v or v[0] in "=+-@" or len(v) > 500 for v in row):
+        # These fields appear in CSV cells. A leading formula marker is unsafe.
+        # International numbers are separately validated and escaped at export.
+        if any(
+            not v or v[0] in "=+-@" or len(v) > 500 for v in (name, course, address)
+        ):
             raise ValueError("Empty or unsafe TESDA field")
         rows.append(row)
     return pages, rows, count

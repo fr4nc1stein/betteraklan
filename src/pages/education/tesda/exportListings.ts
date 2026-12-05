@@ -21,7 +21,8 @@ export function exportListings(rows: Program[]) {
       p.name,
       p.town,
       p.address,
-      p.phone,
+      // Keep the +63 prefix as text instead of a spreadsheet expression.
+      p.phone.startsWith('+') ? "'" + p.phone : p.phone,
       p.level,
       p.mobile ? 'MTP' : '',
       verifyUrl(p.name),

@@ -18,7 +18,8 @@ describe('TESDA training directory', () => {
       snapshot.checked
     );
     for (const p of programs) {
-      for (const field of [p.name, p.course, p.address, p.phone])
+      expect(p.phone).toMatch(/^(?:\+63|[0-9(])/);
+      for (const field of [p.name, p.course, p.address])
         expect(field).not.toMatch(/^[=+@-]/);
     }
   });
