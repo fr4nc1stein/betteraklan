@@ -286,38 +286,36 @@ function MapEffects({
   });
 
   useEffect(() => {
-    if (!focus) map.fitBounds(aklanBounds, fitPadding());
     map.attributionControl?.setPrefix(false);
     updateFar();
-    // Only on first render: later focus changes are handled below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map]);
+  }, [map, updateFar]);
 
   useEffect(() => {
-    if (!focus) return;
-    const s = focus.sel;
+    const s = focus?.sel;
     const town =
-      s.kind === 'town'
+      s?.kind === 'town'
         ? s.slug
-        : s.kind === 'facility' && !s.place.pin
+        : s?.kind === 'facility' && !s.place.pin
           ? s.place.town.slug
           : null;
-    if (town && townBounds[town]) {
-      map.flyToBounds(townBounds[town], {
-        ...fitPadding(),
-        maxZoom: 12,
-        duration: 0.8,
+    const point = s && !town ? positionOf(s) : null;
+    const closeUp = s?.kind === 'stay' || s?.kind === 'facility';
+    const bounds = town
+      ? townBounds[town]
+      : point
+        ? L.latLng(point).toBounds(closeUp ? 400 : 3000)
+        : aklanBounds;
+    if (!bounds) return;
+    const maxZoom = town ? 12 : closeUp ? 17 : 14;
+    if (!focus || focus.n === 0) {
+      // WebKit can mount Leaflet before the lazy page styles set the map height.
+      const frame = requestAnimationFrame(() => {
+        map.invalidateSize({ pan: false });
+        map.fitBounds(bounds, { ...fitPadding(), maxZoom, animate: false });
       });
-      return;
+      return () => cancelAnimationFrame(frame);
     }
-    const p = positionOf(s);
-    if (!p) return;
-    const closeUp = s.kind === 'stay' || s.kind === 'facility';
-    map.flyToBounds(L.latLng(p).toBounds(closeUp ? 400 : 3000), {
-      ...fitPadding(),
-      maxZoom: closeUp ? 17 : 14,
-      duration: 0.8,
-    });
+    map.flyToBounds(bounds, { ...fitPadding(), maxZoom, duration: 0.8 });
   }, [focus, map]);
 
   return null;
@@ -794,12 +792,18 @@ export default function MapPage() {
 
   const card = selection ? describe(selection, weather) : null;
 
-  // Bring the card into view when something new is picked.
+  // A second pick can interrupt smooth scrolling from the directory.
   const cardRef = useRef<HTMLDivElement>(null);
   const currentKey = selectionKey(selection);
   useEffect(() => {
-    if (currentKey)
-      cardRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (!currentKey) return;
+    const frame = requestAnimationFrame(() => {
+      cardRef.current?.scrollIntoView({
+        block: 'nearest',
+        behavior: focus?.sel.kind === 'facility' ? 'instant' : 'smooth',
+      });
+    });
+    return () => cancelAnimationFrame(frame);
   }, [currentKey, focus]);
   const pinPosition =
     selection && selection.kind !== 'town' ? positionOf(selection) : null;

@@ -129,7 +129,11 @@ export function FacilityDirectory({
   const [type, setType] = useState(browseHealth ? 'health' : '');
   const directory = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    if (browseHealth) directory.current?.scrollIntoView({ block: 'nearest' });
+    if (!browseHealth) return;
+    const frame = requestAnimationFrame(() => {
+      directory.current?.scrollIntoView({ block: 'nearest' });
+    });
+    return () => cancelAnimationFrame(frame);
   }, [browseHealth]);
   const matches = facilities.filter(
     f =>
