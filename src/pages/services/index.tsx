@@ -1,17 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRef } from 'react';
 
-import {
-  parseAsArrayOf,
-  parseAsString,
-  parseAsStringLiteral,
-  useQueryState,
-} from 'nuqs';
+import { Link } from 'react-router-dom';
 
 import { ChevronDownIcon, SearchXIcon } from 'lucide-react';
 
 import { SEO } from '@/components/layout/SEO';
 import { PopularSearches, SearchField } from '@/components/search';
-import { searchServiceEntries } from '@/components/search/siteSearch';
 import {
   buttonPrimary,
   buttonSecondary,
@@ -21,21 +15,19 @@ import {
 
 import { CannotFindIt } from './components/CannotFindIt';
 import {
-  ModeFilter,
+  CharterFilters,
   ServiceFilterBar,
   ServiceFilterSidebar,
-  SourceFilter,
 } from './components/ServiceFilters';
 import { ServiceResult } from './components/ServiceResult';
-import {
-  findCategory,
-  getServiceEntries,
-  ServiceEntry,
-  suggestServiceUrl,
-  timeWeight,
-} from './serviceModel';
+import { suggestServiceUrl } from './serviceModel';
 
-const PAGE_SIZE = 10;
+import {
+  PAGE_SIZE,
+  SORTS,
+  Sort,
+  useServiceCatalogue,
+} from './useServiceCatalogue';
 
 const POPULAR = [
   'Birth certificate',
@@ -45,99 +37,31 @@ const POPULAR = [
   'Scholarships',
 ];
 
-const SORTS = ['relevance', 'az', 'za', 'quickest'] as const;
-type Sort = (typeof SORTS)[number];
-
 const SORT_LABELS: Record<Sort, string> = {
   relevance: 'Best match',
   az: 'A–Z',
   za: 'Z–A',
-  quickest: 'Quickest first',
+  quickest: 'By classification',
 };
 
-const matchesMode = (e: ServiceEntry, modes: ModeFilter[]) =>
-  modes.length === 0 ||
-  modes.some(m =>
-    m === 'online'
-      ? e.mode === 'online' || e.mode === 'both'
-      : e.mode === 'walk-in' || e.mode === 'both'
-  );
-
-const matchesSource = (e: ServiceEntry, sources: SourceFilter[]) =>
-  sources.length === 0 ||
-  sources.includes(e.official ? 'official' : 'community');
-
 export default function ServicesPage() {
-  /* URL state: ?search=…&category=…&mode=…&source=…&sort=… */
-  const [search, setSearch] = useQueryState(
-    'search',
-    parseAsString.withDefault('').withOptions({ throttleMs: 300 })
-  );
-  const [categoryParam, setCategoryParam] = useQueryState('category');
-  const [modes, setModes] = useQueryState(
-    'mode',
-    parseAsArrayOf(
-      parseAsStringLiteral(['walk-in', 'online'] as const)
-    ).withDefault([])
-  );
-  const [sources, setSources] = useQueryState(
-    'source',
-    parseAsArrayOf(
-      parseAsStringLiteral(['official', 'community'] as const)
-    ).withDefault([])
-  );
-  const [sortParam, setSortParam] = useQueryState(
-    'sort',
-    parseAsStringLiteral(SORTS)
-  );
-
-  const category = findCategory(categoryParam)?.slug ?? 'all';
-  const query = search.trim();
-  const sort: Sort = sortParam ?? (query ? 'relevance' : 'az');
-
-  const allEntries = getServiceEntries();
-
-  /* Search first, then mode/source; categories are counted on what is left */
-  const searched = useMemo(
-    () => (query ? searchServiceEntries(query) : allEntries),
-    [query, allEntries]
-  );
-  const narrowed = useMemo(
-    () =>
-      searched.filter(e => matchesMode(e, modes) && matchesSource(e, sources)),
-    [searched, modes, sources]
-  );
-  const counts = useMemo(() => {
-    const c: Record<string, number> = { all: narrowed.length };
-    for (const e of narrowed)
-      c[e.category.slug] = (c[e.category.slug] ?? 0) + 1;
-    return c;
-  }, [narrowed]);
-
-  const results = useMemo(() => {
-    const list =
-      category === 'all'
-        ? [...narrowed]
-        : narrowed.filter(e => e.category.slug === category);
-    if (sort === 'az') list.sort((a, b) => a.title.localeCompare(b.title));
-    if (sort === 'za') list.sort((a, b) => b.title.localeCompare(a.title));
-    if (sort === 'quickest')
-      list.sort(
-        (a, b) =>
-          timeWeight(a.classification) - timeWeight(b.classification) ||
-          a.title.localeCompare(b.title)
-      );
-    return list;
-  }, [narrowed, category, sort]);
-
-  /* Load more instead of pages */
-  const [visible, setVisible] = useState(PAGE_SIZE);
-  const filterKey = [query, category, modes.join(), sources.join(), sort].join(
-    '|'
-  );
-  useEffect(() => setVisible(PAGE_SIZE), [filterKey]);
-  const shown = results.slice(0, visible);
-
+  const {
+    search,
+    setSearch,
+    category,
+    categoryInfo,
+    query,
+    sort,
+    setSortParam,
+    allEntries,
+    charterOnly,
+    charterFilters,
+    filterProps,
+    results,
+    shown,
+    clearAll,
+    loadMore,
+  } = useServiceCatalogue();
   const resultsRef = useRef<HTMLDivElement>(null);
   const scrollToResults = () => {
     if (window.matchMedia('(max-width: 1023px)').matches) {
@@ -148,38 +72,27 @@ export default function ServicesPage() {
     }
   };
 
-  const clearFilters = () => {
-    setCategoryParam(null);
-    setModes(null);
-    setSources(null);
-  };
-  const clearAll = () => {
-    clearFilters();
-    setSearch(null);
-  };
-
-  const filterProps = {
-    category,
-    modes,
-    sources,
-    counts,
-    onCategory: (slug: string) =>
-      setCategoryParam(slug === 'all' ? null : slug),
-    onModes: (m: ModeFilter[]) => setModes(m.length ? m : null),
-    onSources: (s: SourceFilter[]) => setSources(s.length ? s : null),
-    onClear: clearFilters,
-  };
-
-  const categoryInfo = findCategory(category);
-  const heading = categoryInfo ? categoryInfo.label : 'Government services';
-  const description = categoryInfo
-    ? `${allEntries.filter(e => e.category.slug === category).length} services about ${categoryInfo.label.toLowerCase()} from the Province and the municipalities of Aklan: what you need, where to go and how long it takes.`
-    : `${allEntries.length} services from the Province and the municipalities of Aklan: what you need, where to go and how long it takes.`;
+  const heading = charterOnly
+    ? '2026 Aklan Citizen’s Charter'
+    : categoryInfo
+      ? categoryInfo.label
+      : 'Government services';
+  const description = charterOnly
+    ? 'Fourth edition · Provincial Government of Aklan'
+    : categoryInfo
+      ? `${allEntries.filter(e => e.category.slug === category).length} services about ${categoryInfo.label.toLowerCase()} from the Province and the municipalities of Aklan: what you need, where to go and how long it takes.`
+      : `${allEntries.length} services from the Province and the municipalities of Aklan: what you need, where to go and how long it takes.`;
 
   return (
     <>
       <SEO
-        title={categoryInfo ? `${categoryInfo.label} services` : 'Services'}
+        title={
+          charterOnly
+            ? heading
+            : categoryInfo
+              ? `${categoryInfo.label} services`
+              : 'Services'
+        }
         description={`${allEntries.length} government services in Aklan: what you need, where to go and how long it takes.`}
         keywords={[
           'Aklan services',
@@ -211,14 +124,26 @@ export default function ServicesPage() {
               label='Search services'
               placeholder='Search services, e.g. “birth certificate” or “business permit”'
             />
-            <PopularSearches
-              items={POPULAR}
-              current={query}
-              onPick={term => {
-                setSearch(term);
-                scrollToResults();
-              }}
-            />
+            {charterOnly ? (
+              <CharterFilters {...charterFilters} />
+            ) : (
+              <PopularSearches
+                items={POPULAR}
+                current={query}
+                onPick={term => {
+                  setSearch(term);
+                  scrollToResults();
+                }}
+              />
+            )}
+            <Link
+              className='w-fit text-sm font-semibold text-ba-blue hover:underline'
+              to={charterOnly ? '/services' : '/services?source=aklan-2026'}
+            >
+              {charterOnly
+                ? 'Back to public services'
+                : 'Browse the 2026 Aklan Citizen’s Charter'}
+            </Link>
           </div>
         </PageHead>
       </div>
@@ -234,12 +159,12 @@ export default function ServicesPage() {
         <section
           ref={resultsRef}
           aria-labelledby='services-results-heading'
-          className='flex scroll-mt-24 flex-col gap-3.5'
+          className='flex min-w-0 scroll-mt-24 flex-col gap-3.5'
         >
-          <div className='flex items-center justify-between gap-4'>
+          <div className='flex flex-wrap items-center justify-between gap-4'>
             <h2
               id='services-results-heading'
-              className='text-[18px] font-bold text-ba-ink'
+              className='text-[18px] font-bold text-ba-ink [overflow-wrap:anywhere]'
               aria-live='polite'
             >
               {results.length} {results.length === 1 ? 'service' : 'services'}
@@ -271,36 +196,7 @@ export default function ServicesPage() {
           </div>
 
           {results.length === 0 ? (
-            <div className='flex flex-col items-start gap-4 rounded-2xl border border-dashed border-ba-line bg-white p-6 md:flex-row md:items-center md:p-7'>
-              <IconTile icon={SearchXIcon} />
-              <div className='flex min-w-0 flex-1 flex-col gap-1'>
-                <p className='text-[17px] font-bold text-ba-ink'>
-                  Not listed yet{query ? `: “${query}”` : ''}
-                </p>
-                <p className='text-[14px] leading-[21px] text-ba-muted'>
-                  We could not find a service that matches. Try fewer words or
-                  another category, or help us add it so the next person finds
-                  it.
-                </p>
-              </div>
-              <div className='flex flex-wrap gap-2'>
-                <a
-                  href={suggestServiceUrl(query || undefined)}
-                  target='_blank'
-                  rel='noreferrer'
-                  className={buttonPrimary}
-                >
-                  Add it
-                </a>
-                <button
-                  type='button'
-                  onClick={clearAll}
-                  className={buttonSecondary}
-                >
-                  Clear search
-                </button>
-              </div>
-            </div>
+            <EmptyResults query={query} clearAll={clearAll} />
           ) : (
             <>
               <ul className='flex flex-col gap-3.5'>
@@ -318,7 +214,7 @@ export default function ServicesPage() {
                 {shown.length < results.length && (
                   <button
                     type='button'
-                    onClick={() => setVisible(v => v + PAGE_SIZE)}
+                    onClick={loadMore}
                     className={buttonSecondary}
                   >
                     Load {Math.min(PAGE_SIZE, results.length - shown.length)}{' '}
@@ -333,5 +229,41 @@ export default function ServicesPage() {
         </section>
       </div>
     </>
+  );
+}
+
+function EmptyResults({
+  query,
+  clearAll,
+}: {
+  query: string;
+  clearAll: () => void;
+}) {
+  return (
+    <div className='flex flex-col items-start gap-4 rounded-2xl border border-dashed border-ba-line bg-white p-6 md:flex-row md:items-center md:p-7'>
+      <IconTile icon={SearchXIcon} />
+      <div className='flex min-w-0 flex-1 flex-col gap-1'>
+        <p className='text-[17px] font-bold text-ba-ink'>
+          Not listed yet{query ? `: “${query}”` : ''}
+        </p>
+        <p className='text-[14px] leading-[21px] text-ba-muted'>
+          We could not find a service that matches. Try fewer words or another
+          category, or help us add it so the next person finds it.
+        </p>
+      </div>
+      <div className='flex flex-wrap gap-2'>
+        <a
+          href={suggestServiceUrl(query || undefined)}
+          target='_blank'
+          rel='noreferrer'
+          className={buttonPrimary}
+        >
+          Add it
+        </a>
+        <button type='button' onClick={clearAll} className={buttonSecondary}>
+          Clear search
+        </button>
+      </div>
+    </div>
   );
 }

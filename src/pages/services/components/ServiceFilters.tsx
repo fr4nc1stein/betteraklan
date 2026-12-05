@@ -19,6 +19,7 @@ export interface ServiceFilterState {
 interface ServiceFiltersProps extends ServiceFilterState {
   /** Number of matching services per category slug, plus 'all' */
   counts: Record<string, number>;
+  charterOnly: boolean;
   onCategory: (slug: string) => void;
   onModes: (modes: ModeFilter[]) => void;
   onSources: (sources: SourceFilter[]) => void;
@@ -192,7 +193,7 @@ export const ServiceFilterSidebar: FC<ServiceFiltersProps> = props => {
         </ul>
       </nav>
 
-      <CheckGroups {...props} />
+      {!props.charterOnly && <CheckGroups {...props} />}
     </div>
   );
 };
@@ -235,33 +236,35 @@ export const ServiceFilterBar: FC<ServiceFiltersProps> = props => {
           );
         })}
       </div>
-      <div className='flex items-center gap-3'>
-        <button
-          type='button'
-          onClick={() => setOpen(o => !o)}
-          aria-expanded={open}
-          data-testid='filter-bar-toggle'
-          className={cn(chipClass(open || checks > 0), 'rounded-[10px]')}
-        >
-          <SlidersHorizontalIcon className='size-4' aria-hidden='true' />
-          More filters
-          {checks > 0 && (
-            <span className='flex size-5 items-center justify-center rounded-full bg-ba-blue text-[11px] font-bold text-white'>
-              {checks}
-            </span>
-          )}
-        </button>
-        {(category !== 'all' || checks > 0) && (
+      {!props.charterOnly && (
+        <div className='flex items-center gap-3'>
           <button
             type='button'
-            onClick={onClear}
-            className='text-[14px] font-semibold text-ba-blue hover:underline'
+            onClick={() => setOpen(o => !o)}
+            aria-expanded={open}
+            data-testid='filter-bar-toggle'
+            className={cn(chipClass(open || checks > 0), 'rounded-[10px]')}
           >
-            Clear all
+            <SlidersHorizontalIcon className='size-4' aria-hidden='true' />
+            More filters
+            {checks > 0 && (
+              <span className='flex size-5 items-center justify-center rounded-full bg-ba-blue text-[11px] font-bold text-white'>
+                {checks}
+              </span>
+            )}
           </button>
-        )}
-      </div>
-      {open && (
+          {(category !== 'all' || checks > 0) && (
+            <button
+              type='button'
+              onClick={onClear}
+              className='text-[14px] font-semibold text-ba-blue hover:underline'
+            >
+              Clear all
+            </button>
+          )}
+        </div>
+      )}
+      {open && !props.charterOnly && (
         <div className='grid grid-cols-1 gap-5 rounded-2xl border border-ba-line bg-white p-4 sm:grid-cols-2'>
           <CheckGroups {...props} />
         </div>
@@ -269,3 +272,50 @@ export const ServiceFilterBar: FC<ServiceFiltersProps> = props => {
     </div>
   );
 };
+
+type Audience = 'public' | 'internal' | 'all';
+
+/** Narrow the published edition to an office or audience. */
+export function CharterFilters({
+  offices,
+  selectedOffice,
+  audience,
+  onOffice,
+  onAudience,
+}: {
+  offices: string[];
+  selectedOffice: string | null;
+  audience: Audience;
+  onOffice: (office: string | null) => void;
+  onAudience: (audience: Audience) => void;
+}) {
+  return (
+    <div className='grid gap-3 sm:grid-cols-2'>
+      <label className='flex min-w-0 flex-col gap-1 text-sm font-semibold text-ba-ink'>
+        Office or facility
+        <select
+          className='w-full truncate rounded-[10px] border border-ba-line bg-ba-surface p-3'
+          value={selectedOffice ?? ''}
+          onChange={e => onOffice(e.target.value || null)}
+        >
+          <option value=''>All offices and facilities</option>
+          {offices.map(name => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
+      </label>
+      <label className='flex min-w-0 flex-col gap-1 text-sm font-semibold text-ba-ink'>
+        Audience
+        <select
+          className='rounded-[10px] border border-ba-line bg-ba-surface p-3'
+          value={audience}
+          onChange={e => onAudience(e.target.value as typeof audience)}
+        >
+          <option value='all'>All audiences</option>
+          <option value='public'>Public services</option>
+          <option value='internal'>Internal services</option>
+        </select>
+      </label>
+    </div>
+  );
+}

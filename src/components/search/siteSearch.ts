@@ -19,6 +19,7 @@ import {
   BedIcon,
 } from 'lucide-react';
 
+import { isPublicAudience } from '@/lib/services';
 import {
   cleanText,
   getServiceEntries,
@@ -356,7 +357,7 @@ function buildIndex(): Indexed[] {
   );
 
   // Services
-  for (const entry of getServiceEntries()) {
+  for (const entry of getServiceEntries('all')) {
     out.push(
       indexed(
         {
@@ -421,8 +422,20 @@ function buildIndex(): Indexed[] {
   return out;
 }
 
-let index: Indexed[] | null = null;
-const getIndex = () => (index ??= buildIndex());
+function buildSearchIndex() {
+  const items = buildIndex();
+  return {
+    public: items.filter(
+      ({ item }) =>
+        item.kind !== 'services' || isPublicAudience(item.entry.audience)
+    ),
+    charter: items.filter(
+      ({ item }) => item.kind === 'services' && item.entry.audience
+    ),
+  };
+}
+
+let index: ReturnType<typeof buildSearchIndex> | undefined;
 
 /* -------------------------------------------------------------------------- */
 /* Searching                                                                  */
@@ -496,15 +509,20 @@ const emptyHits = (): Record<SearchKind, SearchHit[]> => ({
   offices: [],
 });
 
-let fuse: Fuse<Indexed> | null = null;
+type SearchScope = 'public' | 'charter';
+const matchers: Partial<Record<SearchScope, Fuse<Indexed>>> = {};
 
-/** Search everything. Results are grouped by kind, best first. */
-export function searchSite(query: string): SiteSearchResult {
+/** Search the public site or the full provincial Charter, best matches first. */
+export function searchSite(
+  query: string,
+  scope: SearchScope = 'public'
+): SiteSearchResult {
   const tokens = tokenize(query);
   const hits = emptyHits();
   if (tokens.length === 0) return { query, hits, total: 0, fuzzy: false };
 
-  const all = getIndex();
+  index ??= buildSearchIndex();
+  const all = index[scope];
   let fuzzy = false;
   let scored: SearchHit[] = [];
 
@@ -518,14 +536,14 @@ export function searchSite(query: string): SiteSearchResult {
 
   if (scored.length === 0) {
     fuzzy = true;
-    fuse ??= new Fuse(all, {
+    const matcher = (matchers[scope] ??= new Fuse(all, {
       keys: ['all'],
       threshold: 0.34,
       ignoreLocation: true,
       includeScore: true,
       minMatchCharLength: 3,
-    });
-    scored = fuse
+    }));
+    scored = matcher
       .search(tokens.join(' '), { limit: 60 })
       .map(r => ({ item: r.item.item, score: 1 - (r.score ?? 1) }));
   }
@@ -539,8 +557,11 @@ export function searchSite(query: string): SiteSearchResult {
 }
 
 /** Services only, ranked: used by the Services page search box. */
-export function searchServiceEntries(query: string): ServiceEntry[] {
-  const result = searchSite(query);
+export function searchServiceEntries(
+  query: string,
+  scope: SearchScope = 'public'
+): ServiceEntry[] {
+  const result = searchSite(query, scope);
   return result.hits.services.map(h => (h.item as ServiceItem).entry);
 }
 

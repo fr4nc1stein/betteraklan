@@ -82,8 +82,19 @@ export const ServiceTags: FC<{ entry: ServiceEntry; className?: string }> = ({
   className,
 }) => (
   <div className={cn('flex flex-wrap items-center gap-2', className)}>
-    <TimeTag classification={entry.classification} />
-    <ModeTag mode={entry.mode} />
+    {!entry.audience && <TimeTag classification={entry.classification} />}
+    {entry.mode && <ModeTag mode={entry.mode} />}
+    {entry.audience && (
+      <Tag icon={UsersIcon}>
+        {
+          {
+            external: 'Public service',
+            internal: 'Internal service',
+            mixed: 'Public and internal',
+          }[entry.audience]
+        }
+      </Tag>
+    )}
     <TrustTag official={entry.official} />
   </div>
 );
@@ -114,7 +125,7 @@ export const ServiceResult: FC<ServiceResultProps> = ({ entry, className }) => {
     >
       <IconTile icon={entry.category.icon} className='hidden sm:flex' />
       <div className='flex min-w-0 flex-1 flex-col gap-1.5'>
-        <h3 className='text-[16px] leading-[22px] font-bold text-ba-ink group-hover:text-ba-blue md:text-[17px]'>
+        <h3 className='text-[16px] leading-[22px] font-bold text-ba-ink [overflow-wrap:anywhere] group-hover:text-ba-blue md:text-[17px]'>
           {entry.title}
         </h3>
         {(meta || merged > 1) && (

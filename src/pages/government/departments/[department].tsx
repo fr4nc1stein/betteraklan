@@ -18,7 +18,7 @@ import {
   buttonSecondary,
 } from '@/components/site';
 
-import mergedServicesData from '@/data/citizens-charter/merged-services.json';
+import { getOfficeDivisionServices, isPublicAudience } from '@/lib/services';
 
 import {
   HelpWanted,
@@ -33,16 +33,6 @@ import {
   splitLocal,
   telHref,
 } from '../lib/directory';
-
-interface ServiceRecord {
-  slug: string;
-  service: string;
-  plainLanguageName?: string;
-  officeSlug?: string | string[];
-  category?: { name: string; slug: string };
-}
-
-const services = mergedServicesData as ServiceRecord[];
 
 const crumbs = [
   { label: 'Government', href: '/government' },
@@ -70,14 +60,9 @@ export default function DepartmentDetail() {
     );
   }
 
-  const officeServices = services.filter(s => {
-    const slugs = Array.isArray(s.officeSlug)
-      ? s.officeSlug
-      : s.officeSlug
-        ? [s.officeSlug]
-        : [];
-    return slugs.includes(office.slug);
-  });
+  const officeServices = getOfficeDivisionServices(office.slug).filter(s =>
+    isPublicAudience(s.charter?.audience)
+  );
 
   const related = offices.filter(
     o => o.group.id === office.group.id && o.slug !== office.slug

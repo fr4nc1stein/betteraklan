@@ -14,6 +14,13 @@ import type {
 // Import the merged services data
 import mergedServicesData from '@/data/citizens-charter/merged-services.json';
 
+/** Older listings and mixed procedures are available to the public. */
+export function isPublicAudience(
+  audience?: NonNullable<Service['charter']>['audience']
+) {
+  return audience !== 'internal';
+}
+
 /**
  * Get all merged services (Citizens Charter + community)
  * @returns Array of all services
@@ -234,6 +241,8 @@ export function getRelatedServices(service: Service, limit = 4): Service[] {
   const related = getMergedServices().filter(
     s =>
       s.slug !== service.slug &&
+      (service.charter?.audience === 'internal' ||
+        isPublicAudience(s.charter?.audience)) &&
       (s.category.slug === service.category.slug ||
         s.officeDivision === service.officeDivision)
   );

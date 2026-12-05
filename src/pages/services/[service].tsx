@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router-dom';
 import { format, isValid } from 'date-fns';
 import {
   ArrowRightIcon,
+  BanknoteIcon,
   BookOpenIcon,
   Building2Icon,
   CalendarCheckIcon,
@@ -166,6 +167,7 @@ function ServiceDetailView({
 }) {
   const title = cleanText(service.plainLanguageName || service.service);
   const officialName = cleanText(service.service);
+  const { charter } = service;
   const isOfficialSource = service.source !== 'community';
   const isTransaction = service.type === 'transaction';
   const needsVerification = service.needsVerification === true;
@@ -207,17 +209,24 @@ function ServiceDetailView({
   const facts: Fact[] = isOfficialSource
     ? [
         {
-          label: 'Time at the counter',
+          label: charter?.stepTimes
+            ? 'Time by step'
+            : charter
+              ? 'Processing time'
+              : 'Time at the counter',
           icon: ClockIcon,
-          value: service.processingTime,
+          value:
+            service.processingTime ??
+            charter?.stepTimes?.join(' · ') ??
+            (charter ? 'See the cited Charter pages' : undefined),
         },
         {
-          label: 'Legal time limit',
+          label: charter ? 'Classification' : 'Legal time limit',
           icon: TimerIcon,
-          value:
-            timeLimitLabel(
-              service.classification as ServiceEntry['classification']
-            ) ?? service.turnaroundTime,
+          value: charter
+            ? (service.classification ?? 'See the cited Charter pages')
+            : (timeLimitLabel(service.classification) ??
+              service.turnaroundTime),
         },
         {
           label: 'Who can apply',
@@ -250,13 +259,13 @@ function ServiceDetailView({
   const listingEntry: ServiceEntry = {
     ...entry,
     mode: listingMode(service),
-    classification:
-      (service.classification as ServiceEntry['classification']) ?? null,
+    classification: service.classification ?? null,
   };
 
   const onlineUrl = service.website || service.url;
   const description =
     service.description ||
+    (charter && entry.office) ||
     (entry.office
       ? `From the ${entry.office}: what you need, the steps, the fees and how long it takes.`
       : 'What you need, the steps, the fees and how long it takes.');
@@ -281,7 +290,7 @@ function ServiceDetailView({
         keywords={[title, entry.category.label, 'Aklan', 'requirements']}
       />
 
-      <div className='bg-ba-surface'>
+      <div className='bg-ba-surface [overflow-wrap:anywhere]'>
         <PageHead
           breadcrumbs={[
             { label: 'Services', href: '/services' },
@@ -339,7 +348,7 @@ function ServiceDetailView({
       </div>
 
       <div className='ba-container grid grid-cols-1 gap-6 pt-6 pb-16 md:pt-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8 lg:pb-[72px]'>
-        <div className='flex min-w-0 flex-col gap-6'>
+        <div className='flex min-w-0 flex-col gap-6 [overflow-wrap:anywhere]'>
           {facts.length > 0 && (
             <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
               {facts.map(f => (
@@ -364,10 +373,34 @@ function ServiceDetailView({
             </div>
           )}
 
+          {charter && !service.fees && (
+            <DetailCard title='Fees' icon={BanknoteIcon}>
+              {charter.feeLines?.length ? (
+                <ul className='space-y-2 text-[15px] text-ba-body'>
+                  {charter.feeLines.map((line, i) => (
+                    <li key={i}>{line}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p>Check the cited Charter pages for applicable fees.</p>
+              )}
+            </DetailCard>
+          )}
+
           {isOfficialSource && service.fees && <FeesCard fees={service.fees} />}
 
+          {charter && !service.detailedRequirements?.length && (
+            <DetailCard title='What you need' icon={ClipboardListIcon}>
+              {service.detailedRequirements
+                ? 'The Charter checklist lists no documents.'
+                : 'Check the cited Charter pages for requirements.'}
+            </DetailCard>
+          )}
           {isOfficialSource && service.detailedRequirements?.length ? (
-            <RequirementGrid requirements={service.detailedRequirements} />
+            <RequirementGrid
+              requirements={service.detailedRequirements}
+              showCount={!charter}
+            />
           ) : null}
 
           {isOfficialSource &&
@@ -423,6 +456,11 @@ function ServiceDetailView({
 
           {service.sources && service.sources.length > 0 && (
             <DetailCard title='Sources' icon={BookOpenIcon}>
+              {charter?.notes?.map(note => (
+                <p key={note} className='mb-3 text-[15px] text-ba-body'>
+                  {note}
+                </p>
+              ))}
               <ul className='flex flex-col gap-2.5'>
                 {service.sources.map((source: Source, idx: number) => (
                   <li
@@ -478,7 +516,7 @@ function ServiceDetailView({
           )}
         </div>
 
-        <aside className='flex flex-col gap-5'>
+        <aside className='flex min-w-0 flex-col gap-5 [overflow-wrap:anywhere]'>
           <SideCard title='Where this comes from'>
             <div className='flex items-start gap-3'>
               <IconTile
@@ -495,9 +533,11 @@ function ServiceDetailView({
                     : 'Community-added · not verified yet'}
                 </p>
                 <p className='text-[14px] leading-5 text-ba-muted'>
-                  {isOfficialSource
-                    ? `Copied from the office’s citizen’s charter${service.serviceNumber ? ` (service ${service.serviceNumber})` : ''}. Check with the office before you go.`
-                    : 'Added by volunteers from public information. Please check with the office before you go.'}
+                  {charter
+                    ? 'From the 2026 Aklan Citizen’s Charter. See Sources for the full procedure and page numbers.'
+                    : isOfficialSource
+                      ? `Copied from the office’s citizen’s charter${service.serviceNumber ? ` (service ${service.serviceNumber})` : ''}. Check with the office before you go.`
+                      : 'Added by volunteers from public information. Please check with the office before you go.'}
                 </p>
                 {hasUpdated && (
                   <p className='text-[13px] text-ba-faint'>
@@ -515,6 +555,15 @@ function ServiceDetailView({
 
           {(involvedOffices.length > 0 || entry.office) && (
             <SideCard title='Where to go'>
+              {charter &&
+                entry.office &&
+                involvedOffices.length > 0 &&
+                !involvedOffices.some(o => o.name === entry.office) && (
+                  <p className='font-semibold text-ba-ink'>{entry.office}</p>
+                )}
+              {charter?.division && charter.division !== entry.office && (
+                <p className='text-sm text-ba-body'>{charter.division}</p>
+              )}
               {involvedOffices.length > 0 ? (
                 <ul className='flex flex-col divide-y divide-ba-line'>
                   {involvedOffices.map(off => (
