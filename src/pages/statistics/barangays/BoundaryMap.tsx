@@ -15,6 +15,7 @@ const bands = [
   { label: '3,000+', color: 'var(--color-ba-navy)' },
 ];
 
+/** @param props.codes - PSGCs included in the current map extent. */
 function Boundaries({ codes }: { codes: Set<string> }) {
   const map = useMap();
   const navigate = useNavigate();

@@ -1,3 +1,4 @@
+import { normalize } from '@/lib/stringUtils';
 import census from '@/data/statistics/barangays.json';
 
 /** Stable codes distinguish barangays that share a name across municipalities. */
@@ -15,6 +16,7 @@ export const barangays = census.map(b => {
   return {
     ...b,
     town: slug(b.municipality),
+    townSize: peers.length,
     rank: 1 + peers.filter(p => p.population[2024] > b.population[2024]).length,
     change: (b.population[2024] - b.population[2020]) / b.population[2020],
   };
@@ -22,28 +24,22 @@ export const barangays = census.map(b => {
 export type Barangay = (typeof barangays)[number];
 export const byCode = new Map(barangays.map(b => [b.code, b]));
 
-const words = (value: string) =>
-  value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-
 /** Match all words in any order, including a municipality or a PSGC code. */
 export function filterBarangays(
   query: string,
   town: string,
   classification: string
 ) {
-  const tokens = words(query).split(' ');
+  const tokens = normalize(query)
+    .split(' ')
+    .filter(t => t !== 'brgy' && t !== 'barangay');
   return barangays.filter(b => {
     if (
       (town && b.town !== town) ||
       (classification && b.classification !== classification)
     )
       return false;
-    const haystack = words([b.name, b.municipality, b.code].join(' '));
+    const haystack = normalize([b.name, b.municipality, b.code].join(' '));
     return tokens.every(t => haystack.includes(t));
   });
 }

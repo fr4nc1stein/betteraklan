@@ -24,7 +24,7 @@ import {
 
 const BoundaryMap = lazy(() => import('./BoundaryMap'));
 const control =
-  'w-full min-w-0 rounded-xl border border-ba-line bg-white px-3 py-3 text-base text-ba-ink focus-visible:outline-ba-blue';
+  'w-full min-w-0 rounded-xl border border-ba-line bg-ba-surface px-3 py-3 text-base text-ba-ink focus-visible:outline-ba-blue';
 const number = (value: number) => value.toLocaleString('en-PH');
 const percent = (value: number) =>
   (value > 0 ? '+' : '') + (value * 100).toFixed(1) + '%';
@@ -52,6 +52,7 @@ function Sources() {
   );
 }
 
+/** @param props.rows - Matching barangays whose boundaries should be visible. */
 function MapPanel({ rows }: { rows: Barangay[] }) {
   return (
     <Suspense fallback={<p role='status'>Loading boundaries…</p>}>
@@ -60,6 +61,7 @@ function MapPanel({ rows }: { rows: Barangay[] }) {
   );
 }
 
+/** @param props.rows - Records in the visible sort order. */
 function Download({ rows }: { rows: Barangay[] }) {
   return (
     <button
@@ -74,8 +76,8 @@ function Download({ rows }: { rows: Barangay[] }) {
   );
 }
 
+/** @param props.place - Census record matched to the exact PSGC in the URL. */
 function Profile({ place: b }: { place: Barangay }) {
-  const peers = barangays.filter(p => p.town === b.town);
   const title = b.name + ', ' + b.municipality;
   const description = `${b.classification} barangay in Aklan · PSGC ${b.code}`;
   return (
@@ -104,7 +106,7 @@ function Profile({ place: b }: { place: Barangay }) {
           />
           <StatTile
             label={'Population rank in ' + b.municipality}
-            value={`#${b.rank} of ${peers.length}`}
+            value={`#${b.rank} of ${b.townSize}`}
             note='Based on 2024 population'
           />
         </section>

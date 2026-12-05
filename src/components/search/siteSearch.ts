@@ -27,7 +27,8 @@ import {
   titleCase,
 } from '@/pages/services/serviceModel';
 
-import { config } from '@/lib/lguConfig';
+import lguConfig from '@/lib/lguConfig';
+import { normalize } from '@/lib/stringUtils';
 import { basePath, barangays } from '@/pages/statistics/barangays/barangays';
 import airportsData from '@/data/airports.json';
 import departmentsData from '@/data/directory/departments.json';
@@ -83,10 +84,11 @@ export interface ServiceItem extends BaseItem {
 }
 
 export interface PlainItem extends BaseItem {
-  kind: 'barangays' | 'getting' | 'offices';
+  kind: 'getting' | 'offices';
 }
 
 export type SearchItem =
+  | (BaseItem & { kind: 'barangays' })
   | ThingItem
   | StayItem
   | TownItem
@@ -104,7 +106,7 @@ export const SEARCH_KINDS: SearchKindInfo[] = [
   { kind: 'things', label: 'Things to do', icon: SparklesIcon },
   { kind: 'stays', label: 'Places to stay', icon: BedIcon },
   { kind: 'towns', label: 'Towns', icon: MapPinIcon },
-  ...(config.features.statistics
+  ...(lguConfig.features.statistics
     ? [{ kind: 'barangays' as const, label: 'Barangays', icon: MapIcon }]
     : []),
   { kind: 'getting', label: 'Getting here', icon: PlaneIcon },
@@ -153,14 +155,7 @@ const THING_PHOTOS: Record<string, keyof typeof photos> = {
   'ibajay ati ati municipal and devotional fiesta': 'ibajay-2',
 };
 
-/** Lower-case, no accents or punctuation: "Piña-Village" → "pina village" */
-export const normalize = (text: string) =>
-  text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
+export { normalize };
 
 const firstSentences = (text: string, max = 190) => {
   const clean = cleanText(text).replace(/\s+/g, ' ');
@@ -196,7 +191,7 @@ function buildIndex(): Indexed[] {
     municipality?: string;
   }[];
 
-  if (config.features.statistics) {
+  if (lguConfig.features.statistics) {
     for (const b of barangays) {
       out.push(
         indexed(

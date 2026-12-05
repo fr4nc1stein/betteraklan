@@ -35,7 +35,7 @@ export const Logo: FC<LogoProps> = ({
         dark
           ? 'h-8 w-[54px]'
           : small
-            ? 'h-9 w-[60px] max-[360px]:hidden'
+            ? 'h-9 w-[60px] max-[360px]:w-11'
             : 'h-10 w-[67px]'
       )}
     />
@@ -69,7 +69,9 @@ export const Logo: FC<LogoProps> = ({
         <span
           className={cn(
             'font-medium',
-            small ? 'text-[11px] leading-[14px]' : 'text-xs leading-[15px]',
+            small
+              ? 'text-[11px] leading-[14px] max-[360px]:hidden'
+              : 'text-xs leading-[15px]',
             dark ? 'text-white/72' : 'text-ba-muted'
           )}
         >

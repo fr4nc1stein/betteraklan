@@ -31,7 +31,8 @@ test('all 327 PSGCs reconcile to the official town and provincial totals for all
 test('disambiguates repeated names and keeps town ranks independent of the filters', () => {
   expect(filterBarangays('poblacion', '', '')).toHaveLength(17);
   const [place] = filterBarangays('kalibo poblacion', 'kalibo', 'Urban');
-  expect(place).toMatchObject({ code: '0600407013', rank: 2 });
+  expect(place).toMatchObject({ code: '0600407013', rank: 2, townSize: 16 });
+  expect(filterBarangays('Brgy. Poblacion Kalibo', '', '')).toEqual([place]);
   expect(filterBarangays('manoc manoc', 'malay', 'Urban')[0]).toMatchObject({
     code: '0600412010',
     rank: 1,
