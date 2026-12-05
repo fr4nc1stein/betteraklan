@@ -161,8 +161,305 @@
   .sidebar-active {
     background-color: var(--color-bg-kapwa-bg-brand-weak);
     color: var(--color-text-kapwa-text-brand);
-    border-color: var(--color-border-kapwa-border-brand);
+    border-color: var(--color-kapwa-border-brand);
     border-left-width: 2px;
     font-weight: 600;
+  }
+}
+
+/* --- MOTION + ELEVATION TOKENS (tourism section) ---
+   Built on kapwa: durations alias --duration-kapwa-*, radii derive from
+   kapwa's --radius (0.625rem), shadows are tinted with the brand navy. */
+@theme {
+  /* Fast settle for entering panels and camera-adjacent UI. Exits use ease-kapwa-in. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Elevation: 1 = resting surface, 2 = floating over content, 3 = sheet/overlay. */
+  --shadow-elev-1:
+    0 1px 2px 0 rgb(15 35 75 / 0.06), 0 1px 3px 0 rgb(15 35 75 / 0.08);
+  --shadow-elev-2:
+    0 4px 12px -2px rgb(15 35 75 / 0.12), 0 2px 4px -2px rgb(15 35 75 / 0.08);
+  --shadow-elev-3:
+    0 16px 32px -8px rgb(15 35 75 / 0.22), 0 6px 12px -6px rgb(15 35 75 / 0.12);
+
+  /* Radii: control = inputs, buttons, chips; panel = floating map UI; card = page sections. */
+  --radius-control: var(--radius);
+  --radius-panel: calc(var(--radius) + 4px);
+  --radius-card: calc(var(--radius) + 6px);
+}
+
+:root {
+  /* Tailwind 4 has no duration namespace; use as duration-(--dur-base). */
+  --dur-fast: var(--duration-kapwa-150, 150ms);
+  --dur-base: var(--duration-kapwa-300, 300ms);
+  --dur-slow: var(--duration-kapwa-500, 500ms);
+}
+
+/* Shared tourism surfaces, composed only from the tokens above. */
+@utility surface-glass {
+  border: 1px solid var(--color-kapwa-border-weak);
+  background-color: rgb(255 255 255 / 0.9);
+  color: var(--color-kapwa-text-strong);
+  box-shadow: var(--shadow-elev-2);
+  border-radius: var(--radius-panel);
+  backdrop-filter: blur(12px);
+}
+
+@utility field-control {
+  min-height: 2.75rem;
+  border: 1px solid var(--color-kapwa-border-weak);
+  border-radius: var(--radius-control);
+  background-color: var(--color-kapwa-bg-surface);
+  color: var(--color-kapwa-text-strong);
+  padding: 0.625rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  transition: border-color var(--dur-fast) var(--ease-out-expo);
+  &:hover {
+    border-color: var(--color-kapwa-border-brand);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* --- TYPE SCALE (tourism section) ---
+   Three heading roles plus body. Body never drops below 16px. */
+@utility type-display {
+  font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.25rem);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+@utility type-title {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+@utility type-meta {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+@utility type-body {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* Explore entrance: header and filter bar rise 12px into place. */
+@keyframes explore-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Explore town card: slides in from the side (desktop) or up as a sheet (phone). */
+@keyframes explore-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes explore-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* --- EXPLORE MICRO-INTERACTIONS (all skipped with reduced motion) --- */
+/* Layer chip icon morph: a quick squash as it switches solid/hollow. */
+@keyframes chip-squash {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.3, 0.7);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Result list crossfade on filter change. */
+@keyframes list-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes list-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Bookmark spring: overshoot, settle. */
+@keyframes bookmark-spring {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.35);
+  }
+  65% {
+    transform: scale(0.9);
+  }
+  85% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Toast enters from below. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* Loading placeholder: a light band sweeping across. Static with reduced motion. */
+@utility skeleton-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgb(255 255 255 / 0.55) 50%,
+    transparent 80%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* --- EXPLORE ATMOSPHERE ---
+   Stepped animations move at most a few times a second, so they cost almost
+   nothing to repaint; both stop with reduced motion and pause when hidden. */
+@keyframes wave-drift {
+  to {
+    background-position: 120px 0;
+  }
+}
+.aklan-waves {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='24'%3E%3Cpath d='M0 12 Q15 2 30 12 T60 12 T90 12 T120 12' fill='none' stroke='%231D4FB0' stroke-width='1' stroke-opacity='.35'/%3E%3C/svg%3E");
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  animation: wave-drift 40s steps(120) infinite;
+}
+@keyframes compass-ring {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.aklan-compass-ring {
+  transform-origin: 22px 22px;
+  animation: compass-ring 240s steps(240) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aklan-waves,
+  .aklan-compass-ring {
+    animation: none;
+  }
+}
+
+/* Tour progress ring: dash offset runs down over one stop. */
+@keyframes tour-ring {
+  from {
+    stroke-dashoffset: var(--ring-len);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* --- TOURISM OVERVIEW: reveal on scroll + Ken Burns hero ---
+   Items rise 12px over 350ms once, as they enter view. They are only hidden
+   after the page script adds .reveal-ready, and never with reduced motion. */
+.reveal-ready [data-reveal]:not([data-revealed]) {
+  opacity: 0;
+  translate: 0 12px;
+}
+.reveal-ready [data-reveal] {
+  transition:
+    opacity 350ms var(--ease-out-expo),
+    translate 350ms var(--ease-out-expo);
+  /* Siblings in a grid start 40ms apart, capped so late items don't lag. */
+  transition-delay: calc(min(var(--i, 0), 6) * 40ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready [data-reveal]:not([data-revealed]) {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes ken-burns {
+  from {
+    transform: scale(1) translate(0, 0);
+  }
+  to {
+    transform: scale(1.1) translate(-2%, -1.5%);
+  }
+}
+.ken-burns {
+  animation: ken-burns 40s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ken-burns {
+    animation: none;
+  }
+}
+
+/* Map layer panel: pops in from its top-left corner when opened or minimized. */
+@keyframes panel-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+/* Tourism: the sticky tab row publishes --tourism-sticky-top (site nav plus
+   tab row), so anchors and focused elements scroll clear of both. */
+html {
+  scroll-padding-top: var(--tourism-sticky-top, 0px);
+}
+
+/* Tourism: room for the phone bottom bar so it never covers the page. */
+@media (width < 48rem) {
+  body.tourism-bottom-bar {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
 }
