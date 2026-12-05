@@ -4,12 +4,16 @@ import { refresh } from './refresh-akelco.mjs';
 const snapshot = { 'January 2026': 14.8495 };
 const today = '2026-12';
 const row = (month, rate) =>
-  '<tr><td>' + month + '</td><td>KWH</td><td>' + rate + '</td></tr>';
+  '<tr><td>' +
+  month +
+  '</td><td>KWH</td><td colspan="22">' +
+  rate +
+  '</td></tr>';
 const source = (rows, month = 'February', rate = '12.6455', year = '2026') => `
 <table><tr><td>${month} ${year}</td></tr><tr><td>Customer type</td><td>Peso per kWh</td></tr>
 <tr><td>Residential 21 kWh and up</td><td>${rate}</td></tr></table>
 <table><tr><td>${year}</td><td></td><td>R E S I D E N T I A L</td></tr>
-<tr><td>Month</td><td></td><td>21 kWh up</td></tr>${rows}</table>`;
+<tr><td>Month</td><td></td><td>21 kWh up</td>${Array.from({ length: 21 }, (_, i) => '<td>' + (20 - i) + ' KWH</td>').join('')}</tr>${rows}</table>`;
 const jan = row('JANUARY', '14.8495');
 const feb = row('February', '\u200b12.6455');
 const html = source(jan + feb);
@@ -42,6 +46,16 @@ it('rejects inconsistent readings and propagates source outages', async () => {
 });
 
 it.each([
+  ['internal space in price', html.replace('14.8495', '1 4.8495')],
+  [
+    'missing 21 kWh cell',
+    source(
+      '<tr><td>January</td><td>KWH</td>' +
+        '<td>14.1879</td>'.repeat(21) +
+        '</tr>' +
+        feb
+    ),
+  ],
   ['commercial only', html.replace('R E S I D E N T I A L', 'commercial')],
   ['wrong column', html.replace('21 kWh up', '20 kWh')],
   ['duplicate row', source(jan + jan + feb)],

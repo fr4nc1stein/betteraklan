@@ -22,11 +22,37 @@ function parse(html) {
           $(tr)
             .children('th,td')
             .toArray()
-            .map(cell => normalize($(cell).text()))
+            .map(cell => {
+              const raw = $(cell)
+                .text()
+                .replace(/^[\s\u200B]+|[\s\u200B]+$/g, '');
+              return raw.includes('.') ? raw : normalize(raw);
+            })
         )
         .filter(row => row.some(Boolean))
     );
-  const residential = tables.filter(rows => rows[0]?.[2] === 'RESIDENTIAL');
+  const residential = tables.filter((rows, index) => {
+    if (rows[0]?.[2] !== 'RESIDENTIAL') return false;
+    // The published layout uses either 22 individual rates or one rate spanning all 22 columns.
+    const body = $('table')
+      .eq(index)
+      .find('tr')
+      .toArray()
+      .filter(tr => normalize($(tr).text()))
+      .slice(1);
+    for (const tr of body) {
+      const spans = $(tr)
+        .children('td,th')
+        .toArray()
+        .map(cell => $(cell).attr('colspan') ?? '1');
+      assert(
+        (spans.length === 24 && spans.every(span => span === '1')) ||
+          spans.join(',') === '1,1,22',
+        'Misaligned rate columns'
+      );
+    }
+    return true;
+  });
   assert(residential.length, 'Missing residential table');
   const rates = {};
   for (const [title, header, ...rows] of residential) {
@@ -78,6 +104,7 @@ function parse(html) {
 export async function refresh(previous, read, today) {
   const rates = parse(await read());
   assert.deepEqual(parse(await read()), rates, 'AKELCO responses differ');
+  // Preserve prior years when AKELCO rolls over. Within a published year every reviewed month must remain.
   const currentYear = Object.keys(previous).at(-1).slice(-4);
   const years = new Set(Object.keys(rates).map(key => key.slice(-4)));
   for (const key of Object.keys(previous)) {
@@ -89,6 +116,7 @@ export async function refresh(previous, read, today) {
     'Stale table'
   );
   const merged = { ...previous, ...rates };
+  // Keep Month YYYY keys in chronological order. The calculator defaults to the last entry.
   const sorted = {};
   let last;
   for (const year of [
