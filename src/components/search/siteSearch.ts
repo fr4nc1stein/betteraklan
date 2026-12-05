@@ -1,6 +1,6 @@
 /**
  * Static, in-browser search across the whole site: services, things to do,
- * places to stay, towns, getting here and government offices.
+ * places to stay, towns, getting here, government offices and health facilities.
  *
  * Works with no server (the Meilisearch instance only indexes procurement /
  * DPWH data, see src/lib/meilisearch.ts). Matching is word-based across all
@@ -11,6 +11,7 @@
 import Fuse from 'fuse.js';
 import {
   BuildingIcon,
+  HeartPulseIcon,
   FileTextIcon,
   LucideIcon,
   MapPinIcon,
@@ -49,7 +50,8 @@ export type SearchKind =
   | 'towns'
   | 'getting'
   | 'services'
-  | 'offices';
+  | 'offices'
+  | 'health';
 
 interface BaseItem {
   id: string;
@@ -85,7 +87,7 @@ export interface ServiceItem extends BaseItem {
 }
 
 export interface PlainItem extends BaseItem {
-  kind: 'getting' | 'offices';
+  kind: 'getting' | 'offices' | 'health';
 }
 
 export type SearchItem =
@@ -108,8 +110,15 @@ export const SEARCH_KINDS: SearchKindInfo[] = [
   { kind: 'towns', label: 'Towns', icon: MapPinIcon },
   { kind: 'getting', label: 'Getting here', icon: PlaneIcon },
   { kind: 'services', label: 'Services', icon: FileTextIcon },
-  { kind: 'offices', label: 'Offices & health facilities', icon: BuildingIcon },
+  { kind: 'offices', label: 'Offices', icon: BuildingIcon },
 ];
+if (config.features.map) {
+  SEARCH_KINDS.push({
+    kind: 'health',
+    label: 'Health facilities',
+    icon: HeartPulseIcon,
+  });
+}
 
 /* -------------------------------------------------------------------------- */
 /* Building the index                                                         */
@@ -394,7 +403,7 @@ function buildIndex(): Indexed[] {
         indexed(
           {
             id: 'facility-' + f.id,
-            kind: 'offices',
+            kind: 'health',
             title: f.name,
             subtitle: facilityType(f) + ' · ' + f.address,
             href: '/map?facility=' + f.id,
@@ -522,6 +531,7 @@ const emptyHits = (): Record<SearchKind, SearchHit[]> => ({
   getting: [],
   services: [],
   offices: [],
+  health: [],
 });
 
 let fuse: Fuse<Indexed> | null = null;

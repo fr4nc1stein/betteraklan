@@ -96,6 +96,9 @@ test('filters all listings without tiles, including places without verified loca
     card.getByRole('button', { name: 'Zoom to town' })
   ).toBeVisible();
   await expect(page.locator('.ba-selected')).toHaveCount(0);
+  await expect(card).toBeInViewport();
+  await list.getByRole('button', { name: /Wellness/ }).click();
+  await expect(card).toBeInViewport();
 });
 
 test('distinguishes approximate health points and restores a municipality link', async ({
@@ -127,6 +130,9 @@ test('activates map pins and keeps long names within a narrow phone screen', asy
     card.getByRole('heading', { name: /Don Leovigildo/ })
   ).toBeVisible();
   await expect(page.locator('.ba-pin--health')).toHaveCount(30);
+  await expect(page.locator('.ba-selected__label')).toBeInViewport({
+    ratio: 1,
+  });
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth)
   ).toBeLessThanOrEqual(360);
@@ -136,4 +142,17 @@ test('activates map pins and keeps long names within a narrow phone screen', asy
   await expect(
     card.getByRole('heading', { name: /Don Leovigildo/ })
   ).toBeVisible();
+});
+
+test('browses health facilities separately from provincial offices', async ({
+  page,
+}) => {
+  await page.goto('/search');
+  await page.getByRole('link', { name: /^Health facilities/ }).click();
+  const list = page.getByRole('list', { name: 'Facility directory' });
+  await expect(list).toBeInViewport();
+  await expect(list.getByRole('button')).toHaveCount(34);
+  await expect(
+    page.getByRole('switch', { name: 'Show hospitals & health centres' })
+  ).toBeChecked();
 });

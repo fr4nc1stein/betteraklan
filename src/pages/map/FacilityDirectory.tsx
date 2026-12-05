@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { telHref, towns } from '@/pages/government/lib/directory';
 
@@ -8,7 +8,9 @@ const philHealth =
   'https://www.philhealth.gov.ph/partners/providers/facilities/accredited/';
 const sourceStyle = 'text-ba-blue underline underline-offset-2';
 
-/** Show a dated source for each listing and distinguish estimated points. */
+/** Show a dated source for each listing and distinguish estimated points.
+ * @param props.place - Selected listing and its location evidence.
+ */
 export function FacilityDetails({ place }: { place: Facility }) {
   const { phone, record, pin } = place;
   const call = telHref(phone);
@@ -112,21 +114,37 @@ export function FacilityDetails({ place }: { place: Facility }) {
   );
 }
 
-/** Keep unpinned listings reachable, including when map tiles are unavailable. */
+/** Keep unpinned listings reachable, including when map tiles are unavailable.
+ * @param props.browseHealth - Start with the health list open from site search.
+ * @param props.onPick - Show the chosen listing on the map.
+ */
 export function FacilityDirectory({
   onPick,
+  browseHealth,
 }: {
+  browseHealth: boolean;
   onPick: (place: Facility) => void;
 }) {
   const [town, setTown] = useState('');
-  const [type, setType] = useState('');
+  const [type, setType] = useState(browseHealth ? 'health' : '');
+  const directory = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (browseHealth) directory.current?.scrollIntoView({ block: 'nearest' });
+  }, [browseHealth]);
   const matches = facilities.filter(
-    f => (!town || f.town.slug === town) && (!type || facilityType(f) === type)
+    f =>
+      (!town || f.town.slug === town) &&
+      (!type ||
+        (type === 'health' ? f.layer === 'health' : facilityType(f) === type))
   );
   const style =
     'min-w-0 w-full rounded-lg border border-ba-line bg-ba-surface px-2 py-2 text-sm';
   return (
-    <details className='mt-3 border-t border-ba-line pt-3 text-ba-ink'>
+    <details
+      ref={directory}
+      open={browseHealth}
+      className='mt-3 border-t border-ba-line pt-3 text-ba-ink'
+    >
       <summary className='cursor-pointer text-sm font-semibold text-ba-blue'>
         Browse all town halls and health facilities
       </summary>
@@ -151,9 +169,10 @@ export function FacilityDirectory({
           onChange={e => setType(e.target.value)}
         >
           <option value=''>All types</option>
-          <option>Town hall</option>
-          <option>Hospital or infirmary</option>
-          <option>Health centre</option>
+          <option value='health'>All health facilities</option>
+          {Array.from(new Set(facilities.map(facilityType))).map(label => (
+            <option key={label}>{label}</option>
+          ))}
         </select>
       </div>
       <p role='status' className='my-2 text-xs text-ba-muted'>

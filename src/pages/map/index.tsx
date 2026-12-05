@@ -60,7 +60,12 @@ import { photoCredit } from '@/data/photos';
 import { sentenceCase } from '@/hooks/useWeatherNow';
 
 import { FacilityDetails, FacilityDirectory } from './FacilityDirectory';
-import { facilities, facilityById, facilityType } from './facilities';
+import {
+  facilities,
+  facilityById,
+  facilityType,
+  type Facility,
+} from './facilities';
 import './map.css';
 import {
   airportIcon,
@@ -316,6 +321,50 @@ function MapEffects({
   }, [focus, map]);
 
   return null;
+}
+
+/**
+ * Render sourced pins for the visible layers.
+ * @param props.layers - Current map visibility by layer.
+ * @param props.onPick - Open the facility card and focus its location.
+ */
+function FacilityMarkers({
+  layers,
+  onPick,
+}: {
+  layers: Record<LayerId, boolean>;
+  onPick: (place: Facility) => void;
+}) {
+  return (
+    <>
+      {facilities.map(
+        place =>
+          place.pin &&
+          layers[place.layer] && (
+            <Marker
+              key={place.id}
+              position={[place.pin.lat, place.pin.lon]}
+              title={place.name}
+              alt={place.name}
+              icon={place.layer === 'townHalls' ? hallIcon : healthIcon}
+              zIndexOffset={400}
+              eventHandlers={{
+                click: () => onPick(place),
+                keydown: e => {
+                  if (
+                    e.originalEvent.key === 'Enter' ||
+                    e.originalEvent.key === ' '
+                  ) {
+                    e.originalEvent.preventDefault();
+                    onPick(place);
+                  }
+                },
+              }}
+            />
+          )
+      )}
+    </>
+  );
 }
 
 /** Places to stay, grouped with leaflet.markercluster. */
@@ -582,6 +631,7 @@ const SelectedCard: FC<{
 
 export default function MapPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const browseHealth = searchParams.get('directory') === 'health';
   const [map, setMap] = useState<L.Map | null>(null);
 
   const [selection, setSelection] = useState<Selection | null>(() =>
@@ -600,7 +650,8 @@ export default function MapPage() {
     townHalls:
       selection?.kind === 'facility' && selection.place.layer === 'townHalls',
     health:
-      selection?.kind === 'facility' && selection.place.layer === 'health',
+      browseHealth ||
+      (selection?.kind === 'facility' && selection.place.layer === 'health'),
   });
 
   // A link can change while this page is already mounted.
@@ -675,6 +726,9 @@ export default function MapPage() {
     [setSearchParams]
   );
 
+  const pickFacility = (place: Facility) =>
+    select({ kind: 'facility', place }, { focus: true });
+
   const chooseHit = (i: number) => {
     const hit = hits[i];
     if (!hit) return;
@@ -746,7 +800,7 @@ export default function MapPage() {
   useEffect(() => {
     if (currentKey)
       cardRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }, [currentKey]);
+  }, [currentKey, focus]);
   const pinPosition =
     selection && selection.kind !== 'town' ? positionOf(selection) : null;
   const showLabels =
@@ -766,7 +820,7 @@ export default function MapPage() {
   /* Render ----------------------------------------------------------------- */
 
   return (
-    <div className='relative flex flex-col bg-white md:block md:h-[calc(100svh-114px)] md:min-h-[680px]'>
+    <div className='relative isolate flex flex-col bg-white md:block md:h-[calc(100svh-114px)] md:min-h-[680px]'>
       {/* Map */}
       <div className='relative order-2 h-[62svh] min-h-[380px] md:absolute md:inset-0 md:h-auto md:min-h-0'>
         <MapContainer
@@ -840,33 +894,7 @@ export default function MapPage() {
                 }}
               />
             ))}
-          {facilities.map(
-            place =>
-              place.pin &&
-              layers[place.layer] && (
-                <Marker
-                  key={place.id}
-                  position={[place.pin.lat, place.pin.lon]}
-                  title={place.name}
-                  alt={place.name}
-                  icon={place.layer === 'townHalls' ? hallIcon : healthIcon}
-                  zIndexOffset={400}
-                  eventHandlers={{
-                    click: () =>
-                      select({ kind: 'facility', place }, { focus: true }),
-                    keydown: e => {
-                      if (
-                        e.originalEvent.key === 'Enter' ||
-                        e.originalEvent.key === ' '
-                      ) {
-                        e.originalEvent.preventDefault();
-                        select({ kind: 'facility', place }, { focus: true });
-                      }
-                    },
-                  }}
-                />
-              )
-          )}
+          <FacilityMarkers layers={layers} onPick={pickFacility} />
           {pinPosition && card && (
             <Marker
               key={selectionKey(selection)}
@@ -1107,9 +1135,8 @@ export default function MapPage() {
             })}
           </ul>
           <FacilityDirectory
-            onPick={place =>
-              select({ kind: 'facility', place }, { focus: true })
-            }
+            browseHealth={browseHealth}
+            onPick={pickFacility}
           />
         </section>
 
