@@ -219,6 +219,14 @@ export default function MunicipalityDetail() {
                   Open on our map
                 </ArrowLink>
               )}
+              {config.features.statistics && (
+                <ArrowLink
+                  to={`/statistics/barangays?town=${town.slug}`}
+                  icon={UsersIcon}
+                >
+                  Barangays in {town.name}
+                </ArrowLink>
+              )}
               {config.features.tourism && (
                 <ArrowLink to={`/tourism/${town.slug}`}>
                   Things to do in {town.name}

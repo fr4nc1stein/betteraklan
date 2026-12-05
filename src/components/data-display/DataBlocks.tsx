@@ -215,7 +215,7 @@ export const TopicChips: FC<{
   const idle = 'border-ba-line bg-white text-ba-body hover:border-ba-blue-line';
   return (
     <nav aria-label={label} className={className}>
-      <ul className='-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden'>
+      <ul className='relative -mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden'>
         {items.map(item => (
           <li key={item.href} className='shrink-0'>
             {/^https?:\/\//.test(item.href) ? (

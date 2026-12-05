@@ -32,7 +32,11 @@ export const Logo: FC<LogoProps> = ({
       aria-hidden='true'
       className={cn(
         'object-contain',
-        dark ? 'h-8 w-[54px]' : small ? 'h-9 w-[60px]' : 'h-10 w-[67px]'
+        dark
+          ? 'h-8 w-[54px]'
+          : small
+            ? 'h-9 w-[60px] max-[360px]:hidden'
+            : 'h-10 w-[67px]'
       )}
     />
   );

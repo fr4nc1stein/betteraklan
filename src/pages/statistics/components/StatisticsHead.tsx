@@ -10,6 +10,7 @@ const statisticsTopics: TopicLink[] = [
     end: true,
     alsoActive: ['/statistics/population'],
   },
+  { label: 'Barangays', href: '/statistics/barangays' },
   { label: 'Competitiveness (CMCI)', href: '/statistics/competitiveness' },
   { label: 'Provincial income', href: '/statistics/provincial-income' },
   { label: 'More data', href: 'https://data.bettergov.ph' },

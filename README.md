@@ -172,7 +172,7 @@ BetterAklan includes structured data for Aklan:
 | **Services** | `/src/data/services/categories/*.json` | Public services by category (BPLO, Assessor, Engineering, etc.) |
 | **Citizens Charter** | `/src/data/citizens-charter/citizens-charter.json` | Service requirements, fees, and client steps |
 | **Legislation** | Cloudflare D1 Database | Ordinances, resolutions, executive orders |
-| **Statistics** | `/src/data/statistics/` | Municipal demographics and indicators |
+| **Statistics** | `/src/data/statistics/` | Municipal demographics, indicators and [barangay census data](src/data/statistics/BARANGAYS.md) |
 
 #### Data Pipeline for Legislative Documents
 

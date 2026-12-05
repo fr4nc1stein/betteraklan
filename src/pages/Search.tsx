@@ -68,6 +68,7 @@ const PREVIEW: Record<SearchKind, number> = {
   things: 4,
   stays: 3,
   towns: 4,
+  barangays: 4,
   getting: 4,
   services: 3,
   offices: 3,
@@ -77,6 +78,10 @@ const PAGE_SIZE = 20;
 /** Where each type lives when browsing instead of searching */
 const BROWSE: Record<SearchKind, { href: string; text: string }> = {
   services: { href: '/services', text: 'Permits, certificates and assistance' },
+  barangays: {
+    href: '/statistics/barangays',
+    text: 'Population, boundaries and PSGC codes',
+  },
   things: { href: '/tourism', text: 'Beaches, falls, churches and festivals' },
   stays: {
     href: '/tourism/accommodations',
