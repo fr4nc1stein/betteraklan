@@ -1,19 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import { Link } from 'react-router-dom';
-
-import {
-  parseAsArrayOf,
-  parseAsString,
-  parseAsStringLiteral,
-  useQueryState,
-} from 'nuqs';
 
 import { ChevronDownIcon, SearchXIcon } from 'lucide-react';
 
 import { SEO } from '@/components/layout/SEO';
 import { PopularSearches, SearchField } from '@/components/search';
-import { searchServiceEntries } from '@/components/search/siteSearch';
 import {
   buttonPrimary,
   buttonSecondary,
@@ -23,21 +15,19 @@ import {
 
 import { CannotFindIt } from './components/CannotFindIt';
 import {
-  ModeFilter,
+  CharterFilters,
   ServiceFilterBar,
   ServiceFilterSidebar,
-  SourceFilter,
 } from './components/ServiceFilters';
 import { ServiceResult } from './components/ServiceResult';
-import {
-  findCategory,
-  getServiceEntries,
-  ServiceEntry,
-  suggestServiceUrl,
-  timeWeight,
-} from './serviceModel';
+import { suggestServiceUrl } from './serviceModel';
 
-const PAGE_SIZE = 10;
+import {
+  PAGE_SIZE,
+  SORTS,
+  Sort,
+  useServiceCatalogue,
+} from './useServiceCatalogue';
 
 const POPULAR = [
   'Birth certificate',
@@ -47,149 +37,31 @@ const POPULAR = [
   'Scholarships',
 ];
 
-const SORTS = ['relevance', 'az', 'za', 'quickest'] as const;
-type Sort = (typeof SORTS)[number];
-
 const SORT_LABELS: Record<Sort, string> = {
   relevance: 'Best match',
   az: 'A–Z',
   za: 'Z–A',
-  quickest: 'Quickest first',
+  quickest: 'By classification',
 };
 
-const matchesMode = (e: ServiceEntry, modes: ModeFilter[]) =>
-  modes.length === 0 ||
-  modes.some(m =>
-    m === 'online'
-      ? e.mode === 'online' || e.mode === 'both'
-      : e.mode === 'walk-in' || e.mode === 'both'
-  );
-
-const matchesSource = (e: ServiceEntry, sources: SourceFilter[]) =>
-  sources.length === 0 ||
-  sources.includes(e.official ? 'official' : 'community');
-
 export default function ServicesPage() {
-  /* URL state: ?search=…&category=…&mode=…&source=…&sort=… */
-  const [search, setSearch] = useQueryState(
-    'search',
-    parseAsString.withDefault('').withOptions({ throttleMs: 300 })
-  );
-  const [categoryParam, setCategoryParam] = useQueryState('category');
-  const [modes, setModes] = useQueryState(
-    'mode',
-    parseAsArrayOf(
-      parseAsStringLiteral(['walk-in', 'online'] as const)
-    ).withDefault([])
-  );
-  const [sourceParam, setSources] = useQueryState(
-    'source',
-    parseAsArrayOf(
-      parseAsStringLiteral(['official', 'community', 'aklan-2026'] as const)
-    ).withDefault([])
-  );
-  const charterOnly = sourceParam.includes('aklan-2026');
-  const sources = useMemo(
-    () => sourceParam.filter((s): s is SourceFilter => s !== 'aklan-2026'),
-    [sourceParam]
-  );
-  const [audience, setAudience] = useQueryState(
-    'audience',
-    parseAsStringLiteral(['public', 'internal', 'all'] as const).withDefault(
-      'all'
-    )
-  );
-  const [office, setOffice] = useQueryState('office');
-  const [sortParam, setSortParam] = useQueryState(
-    'sort',
-    parseAsStringLiteral(SORTS)
-  );
-
-  const category = findCategory(categoryParam)?.slug ?? 'all';
-  const query = search.trim();
-  const sort: Sort = sortParam ?? (query ? 'relevance' : 'az');
-
-  const allEntries = useMemo(
-    () =>
-      charterOnly
-        ? getServiceEntries('all').filter(e => e.audience)
-        : getServiceEntries(),
-    [charterOnly]
-  );
-  const offices = useMemo(
-    () =>
-      !charterOnly
-        ? []
-        : Array.from(
-            new Set(
-              allEntries.map(e => e.office).filter((o): o is string => !!o)
-            )
-          ).sort(),
-    [allEntries, charterOnly]
-  );
-
-  const selectedOffice = office && offices.includes(office) ? office : null;
-
-  /* Search first, then mode/source; categories are counted on what is left */
-  const searched = useMemo(
-    () =>
-      query
-        ? searchServiceEntries(query, charterOnly ? 'charter' : 'public')
-        : allEntries,
-    [query, allEntries, charterOnly]
-  );
-  const narrowed = useMemo(
-    () =>
-      searched.filter(e => {
-        if (!charterOnly)
-          return matchesMode(e, modes) && matchesSource(e, sources);
-        const scope = e.audience;
-        return (
-          (!selectedOffice || e.office === selectedOffice) &&
-          (audience === 'all' ||
-            scope === 'mixed' ||
-            scope === (audience === 'public' ? 'external' : 'internal'))
-        );
-      }),
-    [searched, modes, sources, charterOnly, selectedOffice, audience]
-  );
-  const counts = useMemo(() => {
-    const c: Record<string, number> = { all: narrowed.length };
-    for (const e of narrowed)
-      c[e.category.slug] = (c[e.category.slug] ?? 0) + 1;
-    return c;
-  }, [narrowed]);
-
-  const results = useMemo(() => {
-    const list =
-      category === 'all'
-        ? [...narrowed]
-        : narrowed.filter(e => e.category.slug === category);
-    if (sort === 'az') list.sort((a, b) => a.title.localeCompare(b.title));
-    if (sort === 'za') list.sort((a, b) => b.title.localeCompare(a.title));
-    if (sort === 'quickest')
-      list.sort(
-        (a, b) =>
-          timeWeight(a.classification) - timeWeight(b.classification) ||
-          a.title.localeCompare(b.title)
-      );
-    return list;
-  }, [narrowed, category, sort]);
-
-  /* Load more instead of pages */
-  const [visible, setVisible] = useState(PAGE_SIZE);
-  const filterKey = [
-    query,
+  const {
+    search,
+    setSearch,
     category,
-    modes.join(),
-    sourceParam.join(),
+    categoryInfo,
+    query,
     sort,
-    audience,
-    office,
-  ].join('|');
-  useEffect(() => setVisible(PAGE_SIZE), [filterKey]);
-  const shown = results.slice(0, visible);
-
+    setSortParam,
+    allEntries,
+    charterOnly,
+    charterFilters,
+    filterProps,
+    results,
+    shown,
+    clearAll,
+    loadMore,
+  } = useServiceCatalogue();
   const resultsRef = useRef<HTMLDivElement>(null);
   const scrollToResults = () => {
     if (window.matchMedia('(max-width: 1023px)').matches) {
@@ -200,32 +72,6 @@ export default function ServicesPage() {
     }
   };
 
-  const clearFilters = () => {
-    setCategoryParam(null);
-    setModes(null);
-    if (!charterOnly) setSources(null);
-    setAudience(null);
-    setOffice(null);
-  };
-  const clearAll = () => {
-    clearFilters();
-    setSearch(null);
-  };
-
-  const filterProps = {
-    charterOnly,
-    category,
-    modes,
-    sources,
-    counts,
-    onCategory: (slug: string) =>
-      setCategoryParam(slug === 'all' ? null : slug),
-    onModes: (m: ModeFilter[]) => setModes(m.length ? m : null),
-    onSources: (s: SourceFilter[]) => setSources(s.length ? s : null),
-    onClear: clearFilters,
-  };
-
-  const categoryInfo = findCategory(category);
   const heading = charterOnly
     ? '2026 Aklan Citizen’s Charter'
     : categoryInfo
@@ -279,35 +125,7 @@ export default function ServicesPage() {
               placeholder='Search services, e.g. “birth certificate” or “business permit”'
             />
             {charterOnly ? (
-              <div className='grid gap-3 sm:grid-cols-2'>
-                <label className='flex min-w-0 flex-col gap-1 text-sm font-semibold text-ba-ink'>
-                  Office or facility
-                  <select
-                    className='w-full truncate rounded-[10px] border border-ba-line bg-white p-3'
-                    value={selectedOffice ?? ''}
-                    onChange={e => setOffice(e.target.value || null)}
-                  >
-                    <option value=''>All offices and facilities</option>
-                    {offices.map(name => (
-                      <option key={name}>{name}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className='flex min-w-0 flex-col gap-1 text-sm font-semibold text-ba-ink'>
-                  Audience
-                  <select
-                    className='rounded-[10px] border border-ba-line bg-white p-3'
-                    value={audience}
-                    onChange={e =>
-                      setAudience(e.target.value as typeof audience)
-                    }
-                  >
-                    <option value='all'>All audiences</option>
-                    <option value='public'>Public services</option>
-                    <option value='internal'>Internal services</option>
-                  </select>
-                </label>
-              </div>
+              <CharterFilters {...charterFilters} />
             ) : (
               <PopularSearches
                 items={POPULAR}
@@ -378,36 +196,7 @@ export default function ServicesPage() {
           </div>
 
           {results.length === 0 ? (
-            <div className='flex flex-col items-start gap-4 rounded-2xl border border-dashed border-ba-line bg-white p-6 md:flex-row md:items-center md:p-7'>
-              <IconTile icon={SearchXIcon} />
-              <div className='flex min-w-0 flex-1 flex-col gap-1'>
-                <p className='text-[17px] font-bold text-ba-ink'>
-                  Not listed yet{query ? `: “${query}”` : ''}
-                </p>
-                <p className='text-[14px] leading-[21px] text-ba-muted'>
-                  We could not find a service that matches. Try fewer words or
-                  another category, or help us add it so the next person finds
-                  it.
-                </p>
-              </div>
-              <div className='flex flex-wrap gap-2'>
-                <a
-                  href={suggestServiceUrl(query || undefined)}
-                  target='_blank'
-                  rel='noreferrer'
-                  className={buttonPrimary}
-                >
-                  Add it
-                </a>
-                <button
-                  type='button'
-                  onClick={clearAll}
-                  className={buttonSecondary}
-                >
-                  Clear search
-                </button>
-              </div>
-            </div>
+            <EmptyResults query={query} clearAll={clearAll} />
           ) : (
             <>
               <ul className='flex flex-col gap-3.5'>
@@ -425,7 +214,7 @@ export default function ServicesPage() {
                 {shown.length < results.length && (
                   <button
                     type='button'
-                    onClick={() => setVisible(v => v + PAGE_SIZE)}
+                    onClick={loadMore}
                     className={buttonSecondary}
                   >
                     Load {Math.min(PAGE_SIZE, results.length - shown.length)}{' '}
@@ -440,5 +229,41 @@ export default function ServicesPage() {
         </section>
       </div>
     </>
+  );
+}
+
+function EmptyResults({
+  query,
+  clearAll,
+}: {
+  query: string;
+  clearAll: () => void;
+}) {
+  return (
+    <div className='flex flex-col items-start gap-4 rounded-2xl border border-dashed border-ba-line bg-white p-6 md:flex-row md:items-center md:p-7'>
+      <IconTile icon={SearchXIcon} />
+      <div className='flex min-w-0 flex-1 flex-col gap-1'>
+        <p className='text-[17px] font-bold text-ba-ink'>
+          Not listed yet{query ? `: “${query}”` : ''}
+        </p>
+        <p className='text-[14px] leading-[21px] text-ba-muted'>
+          We could not find a service that matches. Try fewer words or another
+          category, or help us add it so the next person finds it.
+        </p>
+      </div>
+      <div className='flex flex-wrap gap-2'>
+        <a
+          href={suggestServiceUrl(query || undefined)}
+          target='_blank'
+          rel='noreferrer'
+          className={buttonPrimary}
+        >
+          Add it
+        </a>
+        <button type='button' onClick={clearAll} className={buttonSecondary}>
+          Clear search
+        </button>
+      </div>
+    </div>
   );
 }

@@ -19,6 +19,7 @@ import {
   BedIcon,
 } from 'lucide-react';
 
+import { isPublicAudience } from '@/lib/services';
 import {
   cleanText,
   getServiceEntries,
@@ -426,7 +427,7 @@ function buildSearchIndex() {
   return {
     public: items.filter(
       ({ item }) =>
-        item.kind !== 'services' || item.entry.audience !== 'internal'
+        item.kind !== 'services' || isPublicAudience(item.entry.audience)
     ),
     charter: items.filter(
       ({ item }) => item.kind === 'services' && item.entry.audience
@@ -511,7 +512,7 @@ const emptyHits = (): Record<SearchKind, SearchHit[]> => ({
 type SearchScope = 'public' | 'charter';
 const matchers: Partial<Record<SearchScope, Fuse<Indexed>>> = {};
 
-/** Search everything. Results are grouped by kind, best first. */
+/** Search the public site or the full provincial Charter, best matches first. */
 export function searchSite(
   query: string,
   scope: SearchScope = 'public'

@@ -18,7 +18,7 @@ import {
   buttonSecondary,
 } from '@/components/site';
 
-import { getOfficeDivisionServices } from '@/lib/services';
+import { getOfficeDivisionServices, isPublicAudience } from '@/lib/services';
 
 import {
   HelpWanted,
@@ -60,8 +60,8 @@ export default function DepartmentDetail() {
     );
   }
 
-  const officeServices = getOfficeDivisionServices(office.slug).filter(
-    s => s.charter?.audience !== 'internal'
+  const officeServices = getOfficeDivisionServices(office.slug).filter(s =>
+    isPublicAudience(s.charter?.audience)
   );
 
   const related = offices.filter(

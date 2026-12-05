@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 
 import { config } from '@/lib/lguConfig';
-import { getMergedServices } from '@/lib/services';
+import { getMergedServices, isPublicAudience } from '@/lib/services';
 
 import departmentsData from '@/data/directory/departments.json';
 import type { Service } from '@/types/servicesTypes';
@@ -203,6 +203,7 @@ export function officeName(service: Service): string | null {
 export const serviceTitle = (service: Service) =>
   cleanText(service.plainLanguageName || service.service);
 
+/** Return the application mode when the listing supports one. */
 export function listingMode(service: Service): ServiceMode | null {
   if (service.website || service.url) return 'online';
   if (service.type === 'information') return 'information';
@@ -257,7 +258,7 @@ function buildEntries(): ServiceEntry[] {
 let cache: ServiceEntry[] | null = null;
 let publicEntries: ServiceEntry[] | null = null;
 
-/** Every service, duplicates merged, A–Z. */
+/** Public services A–Z by default. Include internal procedures for Charter browsing. */
 export function getServiceEntries(
   scope: 'public' | 'all' = 'public'
 ): ServiceEntry[] {
@@ -265,7 +266,7 @@ export function getServiceEntries(
     cache = buildEntries().sort((a, b) => a.title.localeCompare(b.title));
   }
   if (scope === 'all') return cache;
-  return (publicEntries ??= cache.filter(e => e.audience !== 'internal'));
+  return (publicEntries ??= cache.filter(e => isPublicAudience(e.audience)));
 }
 
 /** The entry that contains a listing slug (detail pages). */
@@ -305,9 +306,13 @@ export const MODE_LABELS: Record<ServiceMode, string> = {
   information: 'Information',
 };
 
-/** Days → numeric weight for "Quickest first" sorting. */
-export const timeWeight = (c: ServiceEntry['classification']) =>
-  c === 'Simple' ? 3 : c === 'Complex' || c === 'Mixed' ? 7 : 99;
+/** Sort by the highest listed complexity, leaving unclassified records last. */
+export function classificationRank(value: ServiceEntry['classification']) {
+  if (!value) return 3;
+  if (/technical/i.test(value)) return 2;
+  if (/complex|mixed/i.test(value)) return 1;
+  return /simple/i.test(value) ? 0 : 3;
+}
 
 /* -------------------------------------------------------------------------- */
 /* Help links                                                                 */
