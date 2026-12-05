@@ -11,7 +11,6 @@ import {
   buttonSecondary,
 } from '@/components/site';
 
-import { monthRange } from '@/lib/tourism/festivalDateText';
 import { cn } from '@/lib/utils';
 
 import { photos } from '@/data/photos';
@@ -26,17 +25,12 @@ import {
 
 import { downloadFestivalCalendar } from './calendarFile';
 import { PlacePhoto } from './kinds';
-import { exploreHref } from './tourismNav';
 
 const townNames = (entry: CalendarEntry) =>
   entry.towns.map(slug => townBySlug(slug)?.name ?? slug).join(', ');
 
 const entryHref = (entry: CalendarEntry) =>
   `/tourism/${entry.towns[0]}#festivals`;
-
-/** That month's festivals on the Explore map (the next one, if it has passed). */
-const monthOnMap = (month: number) =>
-  exploreHref({ layer: 'event', ...monthRange(month) });
 
 const byMonth = MONTHS.map((_, i) =>
   festivalCalendar.filter(e => e.month === i + 1)
@@ -163,11 +157,6 @@ export const FestivalCalendar: FC = () => {
               );
             })}
           </ul>
-          {monthEntries.length > 0 && (
-            <ArrowLink to={monthOnMap(month)} className='text-sm'>
-              See {MONTHS[month - 1]} festivals on the map
-            </ArrowLink>
-          )}
         </div>
 
         {/* Desktop: featured festival + 12 months */}
@@ -220,17 +209,7 @@ export const FestivalCalendar: FC = () => {
                         empty ? 'text-ba-faint' : 'text-ba-ink'
                       )}
                     >
-                      {empty ? (
-                        name
-                      ) : (
-                        <Link
-                          to={monthOnMap(i + 1)}
-                          className='hover:text-ba-blue hover:underline'
-                          aria-label={`${name} festivals on the map`}
-                        >
-                          {name}
-                        </Link>
-                      )}
+                      {name}
                     </h3>
                     {!empty && (
                       <span
