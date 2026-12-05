@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import type { Spot } from '@/data/tourism/towns';
 
 import { FACT_ICONS } from './kindMeta';
+import { exploreHref } from './tourismNav';
 import { KindChip, PlacePhoto } from './kinds';
 
 /**
@@ -83,7 +84,7 @@ export const SpotRow: FC<{
         )}
         <div className='flex items-center gap-4 pt-1'>
           <Link
-            to={`/map?town=${town}`}
+            to={exploreHref({ town, sel: spot.mapId })}
             className='inline-flex items-center gap-1.5 text-sm font-semibold text-ba-blue hover:underline'
           >
             <MapIcon className='size-4' aria-hidden='true' />

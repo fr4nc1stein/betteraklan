@@ -250,6 +250,8 @@ export interface Spot {
   fullDescription?: string;
   facts: Fact[];
   photo?: Photo;
+  /** Its record id on the Explore map, when it has one */
+  mapId?: string;
 }
 
 export interface FestivalDate {
@@ -265,6 +267,8 @@ export interface TownFestival {
   title: string;
   description: string;
   date?: FestivalDate;
+  /** Its record id on the Explore map, when it has one */
+  mapId?: string;
 }
 
 export interface TownProduct {
@@ -367,6 +371,8 @@ function buildTown(m: MunicipalityTourism): Town {
       fullDescription: override.summary ? official : undefined,
       facts: override.facts ?? extractFacts(official),
       photo: override.photo ? photos[override.photo] : undefined,
+      // Explore numbers records by their index in the source list
+      mapId: a.name ? `place-${m.slug}-${index}` : undefined,
     };
   });
 
@@ -383,7 +389,7 @@ function buildTown(m: MunicipalityTourism): Town {
     .map(({ s }) => s);
 
   const festivals: TownFestival[] = [];
-  m.festivals.forEach(f => {
+  m.festivals.forEach((f, index) => {
     const leading = f.name ? null : splitLeadingTitle(f.description);
     // An unnamed entry with no title of its own is a note, not a festival
     // ("For all other festivals and events, see …")
@@ -398,6 +404,7 @@ function buildTown(m: MunicipalityTourism): Town {
       title,
       description: cleanDescription(leading?.rest ?? f.description, title),
       date: festivalDate(m.slug, key),
+      mapId: f.name ? `event-${m.slug}-${index}` : undefined,
     });
   });
   // Dated festivals in calendar order, undated last

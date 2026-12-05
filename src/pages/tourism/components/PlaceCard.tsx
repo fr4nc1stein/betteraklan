@@ -10,6 +10,7 @@ import { photos } from '@/data/photos';
 import { TopPlace, townBySlug } from '@/data/tourism/towns';
 
 import { KindChip, PlacePhoto } from './kinds';
+import { exploreHref } from './tourismNav';
 
 /**
  * Figma: "Place card" — photo, type chip, title, town, one-line description,
@@ -22,6 +23,7 @@ export const PlaceCard: FC<{
 }> = ({ place, className, priority }) => {
   const town = townBySlug(place.town);
   const details = `/tourism/${place.town}#${place.hash}`;
+  const mapId = town?.spots.find(s => s.id === place.hash)?.mapId;
   return (
     <article
       className={cn(
@@ -53,7 +55,7 @@ export const PlaceCard: FC<{
         </p>
         <div className='flex items-center justify-between pt-1.5'>
           <Link
-            to={`/map?town=${place.town}`}
+            to={exploreHref({ town: place.town, sel: mapId })}
             className='inline-flex items-center gap-1.5 text-sm font-semibold text-ba-blue hover:underline'
           >
             <MapIcon className='size-4' aria-hidden='true' />
