@@ -1,12 +1,16 @@
 import { FC } from 'react';
 
-import { BedIcon, MapPinIcon, NavigationIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+import { BedIcon, MapIcon, MapPinIcon, NavigationIcon } from 'lucide-react';
 
 import { IconTile } from '@/components/site';
 
 import { cn } from '@/lib/utils';
 
 import { NotListed } from '@/components/site';
+
+import { exploreHref } from '../../components/tourismNav';
 import { Stay, directionsUrl, hasPin } from './stayData';
 
 /** One trust badge per place: how precise its map pin is. */
@@ -98,6 +102,15 @@ export const StayRow: FC<StayRowProps> = ({ stay, selected, onShowOnMap }) => {
               <NavigationIcon className='size-[15px]' aria-hidden='true' />
               Directions
             </a>
+            <Link
+              // Explore numbers stays by their index in accommodations.json, as stayData does
+              to={exploreHref({ layer: 'stay', sel: `stay-${stay.id}` })}
+              className={linkCls}
+              aria-label={`Plan a trip with ${stay.name} on the Explore map`}
+            >
+              <MapIcon className='size-[15px]' aria-hidden='true' />
+              Explore map
+            </Link>
           </>
         ) : (
           <NotListed label='Pin not listed yet' className='text-[13px]' />

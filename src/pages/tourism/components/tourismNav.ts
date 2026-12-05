@@ -113,3 +113,21 @@ export const HERO_CHIPS = [
     to: '/tourism/explore?layer=product&view=list',
   },
 ] as const;
+
+/** A link into the Explore map, e.g. one town, one record, or one month. */
+export function exploreHref(p: {
+  town?: string;
+  sel?: string;
+  layer?: 'place' | 'event' | 'stay' | 'product';
+  from?: string;
+  to?: string;
+  view?: 'map' | 'list';
+}): string {
+  const q = new URLSearchParams();
+  for (const k of ['layer', 'town', 'from', 'to', 'sel'] as const) {
+    const v = p[k];
+    if (v) q.set(k, v);
+  }
+  q.set('view', p.view ?? 'map');
+  return `/tourism/explore?${q}`;
+}

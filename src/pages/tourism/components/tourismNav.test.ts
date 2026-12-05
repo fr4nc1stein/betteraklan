@@ -4,10 +4,16 @@ import {
   activeBottom,
   activeTab,
   BOTTOM_ITEMS,
+  exploreHref,
   showBottomBar,
   STAY_LINKS,
   TABS,
 } from './tourismNav';
+
+import { towns } from '@/data/tourism/towns';
+
+import { allStays } from '../accommodations/components/stayData';
+import { BY_ID, KNOWN_IDS } from './tourismData';
 
 describe('tourism tabs', () => {
   it('has the six tabs in order', () => {
@@ -84,5 +90,30 @@ describe('tourism tabs', () => {
     expect(activeBottom('/tourism/accommodations/boracay', '')).toBe('stay');
     expect(activeBottom('/tourism', '')).toBeNull();
     expect(activeBottom('/tourism/kalibo', '')).toBeNull();
+  });
+});
+
+describe('exploreHref', () => {
+  it('builds an Explore link and defaults to the map view', () => {
+    expect(exploreHref({ town: 'batan', sel: 'place-batan-5' })).toBe(
+      '/tourism/explore?town=batan&sel=place-batan-5&view=map'
+    );
+    expect(
+      exploreHref({ layer: 'event', from: '2027-01-01', to: '2027-01-31' })
+    ).toBe(
+      '/tourism/explore?layer=event&from=2027-01-01&to=2027-01-31&view=map'
+    );
+  });
+
+  it('points every town spot, festival and stay at a record Explore has', () => {
+    const missing = [
+      ...towns.flatMap(t => [...t.spots, ...t.festivals]).map(r => r.mapId),
+      ...allStays.map(s => `stay-${s.id}`),
+    ].filter(id => id && !KNOWN_IDS.has(id));
+    expect(missing).toEqual([]);
+    // A spot's record is in the same town, not just any valid id
+    for (const t of towns)
+      for (const s of t.spots)
+        if (s.mapId) expect(BY_ID.get(s.mapId)?.town).toBe(t.slug);
   });
 });

@@ -48,6 +48,7 @@ import { HeroBreadcrumbs } from './components/HeroBreadcrumbs';
 import { PlacePhoto } from './components/kinds';
 import { SpotRow } from './components/SpotRow';
 import { TownCard } from './components/TownCard';
+import { exploreHref } from './components/tourismNav';
 
 const SPOTS_SHOWN = 5;
 const gettingHereHref = config.features.airports
@@ -192,7 +193,7 @@ function TownHero({ town }: { town: Town }) {
           </div>
           <div className='hidden shrink-0 gap-2.5 md:flex'>
             <Link
-              to={`/map?town=${town.slug}`}
+              to={exploreHref({ town: town.slug })}
               className='inline-flex items-center gap-2 rounded-[10px] bg-white px-5 py-3 text-[15px] font-semibold whitespace-nowrap text-ba-navy transition-colors hover:bg-ba-blue-weak'
             >
               <MapIcon className='size-[18px]' aria-hidden='true' />
@@ -449,7 +450,13 @@ function DateBox({ festival }: { festival: TownFestival }) {
   );
 }
 
-function FestivalCard({ festival }: { festival: TownFestival }) {
+function FestivalCard({
+  festival,
+  town,
+}: {
+  festival: TownFestival;
+  town: string;
+}) {
   const [open, setOpen] = useState(false);
   const long = festival.description.length > 150;
   return (
@@ -480,6 +487,15 @@ function FestivalCard({ festival }: { festival: TownFestival }) {
             {open ? 'Show less' : 'Read more'}
           </button>
         )}
+        {festival.mapId && (
+          <Link
+            to={exploreHref({ town, sel: festival.mapId })}
+            className='inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-ba-blue hover:underline'
+          >
+            <MapIcon className='size-[15px]' aria-hidden='true' />
+            See on map
+          </Link>
+        )}
       </div>
     </article>
   );
@@ -508,7 +524,7 @@ function FestivalsSection({ town }: { town: Town }) {
         <ul className='grid gap-3 md:grid-cols-2 md:gap-5'>
           {town.festivals.map(f => (
             <li key={f.id} className='flex [&>article]:w-full'>
-              <FestivalCard festival={f} />
+              <FestivalCard festival={f} town={town.slug} />
             </li>
           ))}
         </ul>
@@ -731,7 +747,7 @@ const PINS = [
 function MapCard({ town }: { town: Town }) {
   return (
     <Link
-      to={`/map?town=${town.slug}`}
+      to={exploreHref({ town: town.slug })}
       className='group hidden overflow-hidden rounded-[20px] border border-ba-line bg-white lg:block'
     >
       <span
