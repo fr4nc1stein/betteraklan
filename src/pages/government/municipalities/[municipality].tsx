@@ -224,6 +224,14 @@ export default function MunicipalityDetail() {
                   Things to do in {town.name}
                 </ArrowLink>
               )}
+              {config.features.statistics && (
+                <ArrowLink
+                  to={`/statistics/barangays?town=${town.slug}`}
+                  icon={UsersIcon}
+                >
+                  Barangays in {town.name}
+                </ArrowLink>
+              )}
             </div>
           </section>
         </div>

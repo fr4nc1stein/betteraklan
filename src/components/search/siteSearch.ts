@@ -14,6 +14,7 @@ import {
   FileTextIcon,
   LucideIcon,
   MapPinIcon,
+  MapIcon,
   PlaneIcon,
   SparklesIcon,
   BedIcon,
@@ -26,6 +27,9 @@ import {
   titleCase,
 } from '@/pages/services/serviceModel';
 
+import lguConfig from '@/lib/lguConfig';
+import { normalize } from '@/lib/stringUtils';
+import { basePath, barangays } from '@/pages/statistics/barangays/barangays';
 import airportsData from '@/data/airports.json';
 import departmentsData from '@/data/directory/departments.json';
 import municipalOffices from '@/data/directory/municipal.json';
@@ -38,6 +42,7 @@ import municipalitiesData from '@/data/tourism/municipalities.json';
 /* -------------------------------------------------------------------------- */
 
 export type SearchKind =
+  | 'barangays'
   | 'things'
   | 'stays'
   | 'towns'
@@ -83,6 +88,7 @@ export interface PlainItem extends BaseItem {
 }
 
 export type SearchItem =
+  | (BaseItem & { kind: 'barangays' })
   | ThingItem
   | StayItem
   | TownItem
@@ -100,6 +106,9 @@ export const SEARCH_KINDS: SearchKindInfo[] = [
   { kind: 'things', label: 'Things to do', icon: SparklesIcon },
   { kind: 'stays', label: 'Places to stay', icon: BedIcon },
   { kind: 'towns', label: 'Towns', icon: MapPinIcon },
+  ...(lguConfig.features.statistics
+    ? [{ kind: 'barangays' as const, label: 'Barangays', icon: MapIcon }]
+    : []),
   { kind: 'getting', label: 'Getting here', icon: PlaneIcon },
   { kind: 'services', label: 'Services', icon: FileTextIcon },
   { kind: 'offices', label: 'Offices', icon: BuildingIcon },
@@ -146,14 +155,7 @@ const THING_PHOTOS: Record<string, keyof typeof photos> = {
   'ibajay ati ati municipal and devotional fiesta': 'ibajay-2',
 };
 
-/** Lower-case, no accents or punctuation: "Piña-Village" → "pina village" */
-export const normalize = (text: string) =>
-  text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
+export { normalize };
 
 const firstSentences = (text: string, max = 190) => {
   const clean = cleanText(text).replace(/\s+/g, ' ');
@@ -188,6 +190,28 @@ function buildIndex(): Indexed[] {
     area: 'boracay' | 'mainland';
     municipality?: string;
   }[];
+
+  if (lguConfig.features.statistics) {
+    for (const b of barangays) {
+      out.push(
+        indexed(
+          {
+            id: 'barangay-' + b.code,
+            kind: 'barangays',
+            title: b.name + ', ' + b.municipality,
+            subtitle: 'Barangay · PSGC ' + b.code,
+            href: basePath + '/' + b.code,
+          },
+          [
+            [b.name, 4],
+            [b.code, 4],
+            [b.municipality, 1],
+            ['barangay brgy', 1],
+          ]
+        )
+      );
+    }
+  }
 
   // Towns, things to do and festivals
   for (const town of municipalitiesData) {
@@ -491,6 +515,7 @@ const emptyHits = (): Record<SearchKind, SearchHit[]> => ({
   things: [],
   stays: [],
   towns: [],
+  barangays: [],
   getting: [],
   services: [],
   offices: [],

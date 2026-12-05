@@ -33,6 +33,15 @@ const SitemapPage: FC = () => {
       title: 'Main Pages',
       icon: <Home className='w-5 h-5' />,
       links: [
+        ...(config.features.statistics
+          ? [
+              {
+                title: 'Barangays of Aklan',
+                url: '/statistics/barangays',
+                description: 'Explore census figures and barangay boundaries',
+              },
+            ]
+          : []),
         { title: 'Home', url: '/', description: 'Main landing page' },
         {
           title: 'About',

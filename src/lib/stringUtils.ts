@@ -68,3 +68,12 @@ export function toTitleCase(text: string) {
     })
     .join(' ');
 }
+
+/** Lower-case, no accents or punctuation: "Piña-Village" → "pina village" */
+export const normalize = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();

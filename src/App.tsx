@@ -73,6 +73,7 @@ const ReferenceImplementationPage = lazy(
 // Statistics Dashboard
 const StatisticsLayout = lazy(() => import('@/pages/statistics/layout'));
 const PopulationPage = lazy(() => import('@/pages/statistics/PopulationPage'));
+const BarangayExplorer = lazy(() => import('@/pages/statistics/barangays'));
 const ProvincialIncomePage = lazy(
   () => import('@/pages/statistics/ProvincialIncomePage')
 );
@@ -250,6 +251,7 @@ function AppContent() {
             <Route path='statistics' element={<StatisticsLayout />}>
               <Route index element={<PopulationPage />} />
               <Route path='population' element={<PopulationPage />} />
+              <Route path='barangays/:code?' element={<BarangayExplorer />} />
               <Route
                 path='provincial-income'
                 element={<ProvincialIncomePage />}

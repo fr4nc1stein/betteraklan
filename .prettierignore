@@ -36,6 +36,7 @@ public/
 *.map
 # Minified GeoJSON: generated coordinate data, kept on one line on purpose.
 src/data/geo/municipalities-boundaries.json
+src/data/geo/barangays.json
 
 # Markdown files (skip formatting)
 *.md
