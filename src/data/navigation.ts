@@ -120,6 +120,7 @@ export const tourismTabs: NavigationItem[] = [
     ? [{ label: 'Getting here', href: '/tourism/getting-here' }]
     : []),
   { label: 'Towns', href: '/tourism#towns' },
+  { label: 'Explore map', href: '/tourism/explore' },
   ...(config.features.map ? [{ label: 'Map', href: '/map' }] : []),
 ];
 
