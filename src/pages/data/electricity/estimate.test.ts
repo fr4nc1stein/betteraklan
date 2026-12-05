@@ -59,8 +59,15 @@ it('estimates a 60 W fan separately and shows the effect of using it two hours l
     ['0', '8', '30', '2'],
     ['60', '25', '30', '1'],
     ['60', '8', '1.5', '1'],
-    ['60', '1', '31', '2'],
     ['60', '2', '32', '1'],
   ] as const)
     expect(appliance(power, hours, days, less, 15)).toBeNull();
+});
+
+it('keeps an appliance cost available when the savings example exceeds daily use', () => {
+  expect(appliance('1000', '1', '30', '2', 15)).toMatchObject({
+    kwh: 30,
+    cost: 450,
+    savings: null,
+  });
 });

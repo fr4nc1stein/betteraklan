@@ -35,6 +35,8 @@ test('calculates meter differences and protects low-use households from the wron
   await expect(page.getByText(/must be higher/)).toBeVisible();
   await page.getByLabel('Current reading').fill('7250.4');
   await expect(page.getByText(/Below 21 kWh, choose/)).toBeVisible();
+  await expect(page.getByText(/14.4 kWh over/)).toBeVisible();
+  await expect(page.getByText('₱216.99', { exact: true })).toHaveCount(0);
   await page.getByLabel('Rate source').selectOption('custom');
   await page.getByLabel('Your rate').fill('9.50');
   await expect(page.getByLabel('Estimated monthly cost')).toHaveText('₱190.00');
@@ -60,6 +62,7 @@ test('shows appliance savings without double counting household use', async ({
   );
   await page.getByLabel('Hours less per day').fill('4');
   await expect(page.getByText(/Hours saved must/)).toBeVisible();
+  await expect(page.getByText('₱900.00', { exact: true })).toBeVisible();
   await expect(page.getByText('₱600.00', { exact: true })).toHaveCount(0);
 });
 

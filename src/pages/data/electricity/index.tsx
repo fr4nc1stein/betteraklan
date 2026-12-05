@@ -12,10 +12,11 @@ import {
   meterUsage,
   RateChoice,
   rates,
-  selectedRate,
+  rateYear,
 } from './estimate';
 
 const months = Object.keys(rates) as (keyof typeof rates)[];
+const latestMonth = months[months.length - 1];
 const peak = Math.max(...Object.values(rates));
 const money = new Intl.NumberFormat('en-PH', {
   style: 'currency',
@@ -24,6 +25,7 @@ const money = new Intl.NumberFormat('en-PH', {
 const fieldStyle =
   'mt-1.5 flex w-full min-w-0 items-center rounded-[10px] border border-ba-line bg-white px-3.5 py-3 text-base font-semibold text-ba-ink focus-within:border-ba-blue focus-within:ring-2 focus-within:ring-ba-blue-line';
 
+/** A decimal input with a visible unit and a matching accessible description. */
 function Field({
   label,
   unit,
@@ -40,6 +42,7 @@ function Field({
       {label}
       <span className={fieldStyle}>
         <input
+          aria-description={unit}
           inputMode='decimal'
           autoComplete='off'
           maxLength={18}
@@ -60,6 +63,7 @@ function Field({
   );
 }
 
+/** The household rate in pesos per kWh, or null when no price applies. */
 function ApplianceCalculator({ rate }: { rate: number | null }) {
   const [watts, setWatts] = useState('60');
   const [hours, setHours] = useState('8');
@@ -106,13 +110,15 @@ function ApplianceCalculator({ rate }: { rate: number | null }) {
               )}
             </div>
             <p className='mt-1'>
-              {result.savings === null ? (
-                'Enter a valid rate above to see the cost.'
+              {rate === null ? (
+                'Check your household usage and rate above to see the cost.'
+              ) : result.savings === null ? (
+                'Hours saved must be between zero and daily use.'
               ) : (
                 <>
                   Use it {less} {Number(less) === 1 ? 'hour' : 'hours'} less per
                   day to save about{' '}
-                  <strong className='text-emerald-800'>
+                  <strong className='text-ba-blue'>
                     {money.format(result.savings)}
                   </strong>
                   .
@@ -123,7 +129,7 @@ function ApplianceCalculator({ rate }: { rate: number | null }) {
         ) : (
           <p>
             Use 1–31 days, up to 24 hours a day and positive watts up to
-            100,000. Hours saved must be between zero and daily use.
+            100,000.
           </p>
         )}
       </div>
@@ -135,6 +141,7 @@ function ApplianceCalculator({ rate }: { rate: number | null }) {
   );
 }
 
+/** Compare the entered kWh at each table rate and update the shared selection. */
 function History({
   choice,
   choose,
@@ -148,7 +155,9 @@ function History({
     <Panel
       title='AKELCO residential rates'
       action={
-        <span className='text-sm font-medium text-ba-muted'>2026 · ₱/kWh</span>
+        <span className='text-sm font-medium text-ba-muted'>
+          {rateYear} · ₱/kWh
+        </span>
       }
     >
       <p className='text-sm text-ba-muted'>
@@ -165,7 +174,9 @@ function History({
               aria-pressed={choice === month}
               aria-label={
                 month +
-                ' 2026, ₱' +
+                ' ' +
+                rateYear +
+                ', ₱' +
                 rates[month].toFixed(4) +
                 ' per kWh' +
                 ('error' in comparison
@@ -206,12 +217,13 @@ function History({
   );
 }
 
+/** Compare household electricity estimates locally, without storing meter readings. */
 export default function ElectricityPage() {
   const [mode, setMode] = useState<'usage' | 'meter'>('usage');
   const [usage, setUsage] = useState('150');
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
-  const [choice, setChoice] = useState<RateChoice>('October');
+  const [choice, setChoice] = useState<RateChoice>(latestMonth);
   const [custom, setCustom] = useState('');
   const kwh = mode === 'usage' ? usage : meterUsage(start, end);
   const bill =
@@ -221,14 +233,14 @@ export default function ElectricityPage() {
             'Enter both meter readings. The current reading must be higher than the previous one.',
         }
       : estimate(kwh, choice, custom);
-  const rate = selectedRate(choice, custom);
-  const source = choice === 'custom' ? 'My bill rate' : choice + ' 2026';
+  const rate = 'error' in bill ? null : bill.rate;
+  const source = choice === 'custom' ? 'My bill rate' : choice + ' ' + rateYear;
   function reset() {
     setMode('usage');
     setUsage('150');
     setStart('');
     setEnd('');
-    setChoice('October');
+    setChoice(latestMonth);
     setCustom('');
   }
   return (
@@ -299,7 +311,7 @@ export default function ElectricityPage() {
                   <option value='custom'>My bill rate</option>
                   {[...months].reverse().map(m => (
                     <option key={m} value={m}>
-                      {m.slice(0, 3)} 2026 · ₱{rates[m].toFixed(4)}/kWh
+                      {m.slice(0, 3)} {rateYear} · ₱{rates[m].toFixed(4)}/kWh
                     </option>
                   ))}
                 </select>
@@ -336,11 +348,11 @@ export default function ElectricityPage() {
                   >
                     {money.format(bill.cost)}
                   </output>
-                  <p className='mt-2 text-sm text-blue-100'>
+                  <p className='mt-2 text-sm text-ba-notice-link'>
                     {bill.kwh.toLocaleString('en-PH')} kWh × ₱
                     {bill.rate.toFixed(4)}/kWh
                   </p>
-                  <div className='mt-5 grid grid-cols-2 gap-3 border-t border-white/20 pt-4 text-sm text-blue-100'>
+                  <div className='mt-5 grid grid-cols-2 gap-3 border-t border-white/20 pt-4 text-sm text-ba-notice-link'>
                     <div>
                       {choice === 'custom' ? 'Rate source' : 'Historical rate'}
                       <strong className='mt-1 block text-base text-white'>
@@ -357,7 +369,7 @@ export default function ElectricityPage() {
                 </>
               )}
             </div>
-            <p className='text-[13px] leading-5 text-blue-100'>
+            <p className='text-[13px] leading-5 text-ba-notice-link'>
               For planning only. Your bill may differ due to discounts,
               adjustments, fixed charges or previous balances.
             </p>
