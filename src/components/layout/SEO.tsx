@@ -73,6 +73,10 @@ export function SEO({
   };
 
   const normalizedQuery = normalizeQuery(location.search);
+  // The canonical keeps the query string only when that query has metadata of
+  // its own (e.g. /openlgu?type=ordinance). Otherwise ?view=, ?town=, ?utm_*
+  // and the like are the same page, so the canonical is the clean path.
+  let canonicalQuery = '';
   // Pull static metadata for the current pathname, then layer query overrides or defaults
   const routeEntry = routeMetaMap[location.pathname] ?? null;
 
@@ -101,6 +105,9 @@ export function SEO({
       normalizedQuery && entryObj[normalizedQuery]
         ? readMeta(entryObj[normalizedQuery])
         : {};
+    if (normalizedQuery && entryObj[normalizedQuery]) {
+      canonicalQuery = location.search;
+    }
     const defaultMeta = readMeta(entryObj['_default']);
 
     if (queryMeta.title !== undefined) {
@@ -135,7 +142,7 @@ export function SEO({
   // Default values
   const defaultTitle = `${config.portal.name} | Community Powered ${config.lgu.name} Portal`;
   const defaultDescription = `${config.portal.description} Access government services, stay updated with the latest news, and find information about ${config.lgu.fullName}.`;
-  const defaultCanonical = location.pathname + location.search;
+  const defaultCanonical = location.pathname + canonicalQuery;
 
   useEffect(() => {
     // Force a re-render of this component on route or query-string changes
