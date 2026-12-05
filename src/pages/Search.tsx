@@ -67,6 +67,7 @@ const POPULAR = [
 const PREVIEW: Record<SearchKind, number> = {
   things: 4,
   stays: 3,
+  training: 3,
   towns: 4,
   getting: 4,
   services: 3,
@@ -81,6 +82,10 @@ const BROWSE: Record<SearchKind, { href: string; text: string }> = {
   stays: {
     href: '/tourism/accommodations',
     text: 'Accredited hotels and resorts',
+  },
+  training: {
+    href: '/education/tesda',
+    text: 'TESDA programs and training providers',
   },
   towns: { href: '/government/municipalities', text: 'All 17 towns of Aklan' },
   getting: {

@@ -38,6 +38,7 @@ const ForexPage = lazy(() => import('@/pages/data/forex'));
 const ServicesLayout = lazy(() => import('@/pages/services/layout'));
 const Services = lazy(() => import('@/pages/services'));
 const ServiceDetail = lazy(() => import('@/pages/services/[service]'));
+const TrainingFinder = lazy(() => import('@/pages/education/tesda'));
 
 // Government Directory
 const GovernmentRootLayout = lazy(() => import('@/pages/government/layout'));
@@ -205,6 +206,10 @@ function AppContent() {
           <Route path='/data/forex' element={<ForexPage />} />
 
           {/* Services Module */}
+          <Route
+            path='/education/tesda/:provider?'
+            element={<TrainingFinder />}
+          />
           <Route path='/services' element={<ServicesLayout />}>
             <Route index element={<Services />} />
             <Route path=':service' element={<ServiceDetail />} />

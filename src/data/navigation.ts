@@ -14,6 +14,7 @@ export const mainNavigation: NavigationItem[] = [
     href: '/services',
     children: [
       { label: 'All services', href: '/services' },
+      { label: 'TESDA training', href: '/education/tesda' },
       ...(serviceCategories.categories as Category[]).map(category => ({
         label: category.name,
         href: `/services?category=${category.slug}`,
